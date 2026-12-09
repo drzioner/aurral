@@ -63,42 +63,60 @@ RUN --mount=from=cloudflared,target=/src \
     cp /src/usr/local/bin/cloudflared /cloudflared/usr/local/bin/ && \
     find /cloudflared -exec touch -d @0 {} +
 
-ADD --chmod=755 --checksum=sha256:72dc239eb5d7706361f166198753981d5353ef2d44672d0a5034a57ce595b26d \
-    https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp \
+# Standalone Linux build. The plain "yt-dlp" asset is a zipapp that needs Python at runtime.
+ADD --chmod=755 --checksum=sha256:babeaad74de6d6457ea026b3934fff8de57e0d65a353d93895957af07c427046 \
+    https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux \
     /yt-dlp/usr/local/bin/yt-dlp
-RUN find /yt-dlp -exec touch -d @0 {} +
+RUN /yt-dlp/usr/local/bin/yt-dlp --version && \
+    /ffmpeg/usr/local/bin/ffmpeg -version > /dev/null && \
+    /cloudflared/usr/local/bin/cloudflared --version && \
+    find /yt-dlp -exec touch -d @0 {} +
 
-FROM node-base AS runtime
+# Shared libraries, fonts and fontconfig for a shell-less runtime image.
+# Each library is resolved with ldd, so nothing is listed by hand. The glibc and
+# libstdc++ core come from the distroless base and are skipped here.
+FROM node-base AS runtime-libs
 
-WORKDIR /app
-
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     fontconfig \
     fonts-dejavu-core \
     fonts-noto-color-emoji \
-    python3 \
-    ca-certificates \
     libjemalloc2 \
     tini \
     && rm -rf /var/lib/apt/lists/* \
-    && groupadd --gid 1001 nodejs \
-    && useradd --uid 1001 --gid nodejs --shell /usr/sbin/nologin --create-home nodejs \
-    && mkdir -p /config \
-    && chown -R nodejs:nodejs /config
+    && fc-cache -f
 
-# The server never runs npm, npx or corepack. The npm copy shipped with the Node
-# base image carries vulnerable packages (tar), so remove it from the runtime image.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
-    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+RUN set -eu; \
+    root=/rootfs; \
+    mkdir -p "$root"; \
+    libs="$(for f in /usr/bin/tini /usr/lib/x86_64-linux-gnu/libjemalloc.so.2 /usr/lib/x86_64-linux-gnu/libfontconfig.so.1; do echo "$f"; ldd "$f" | awk '/=>/ {print $3}'; done | grep '^/' | sort -u)"; \
+    for lib in $libs; do \
+      case "$(basename "$lib")" in \
+        libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libgcc_s.so.*|libstdc++.so.*|ld-linux*) continue ;; \
+      esac; \
+      cp -L --parents "$lib" "$root/"; \
+    done; \
+    cp -a --parents /etc/fonts /usr/share/fonts /usr/share/fontconfig /var/cache/fontconfig /etc/ssl/certs /usr/share/ca-certificates "$root/"; \
+    mkdir -p "$root/config"; \
+    chown 65532:65532 "$root/config"; \
+    test -x "$root/usr/bin/tini"; \
+    test -f "$root/usr/lib/x86_64-linux-gnu/libjemalloc.so.2"
+
+# Shell-less runtime. The image only receives files: no RUN, no entrypoint script,
+# and no package manager. The container runs node directly, with tini as init.
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9 AS runtime
+
+WORKDIR /app
 
 ENV LD_PRELOAD=libjemalloc.so.2 \
     MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0
 
+COPY --link --from=runtime-libs /rootfs/ /
 COPY --link --from=tools /ffmpeg/ /
 COPY --link --from=tools /cloudflared/ /
 COPY --link --from=tools /yt-dlp/ /
 ENV AURRAL_YTDLP_ASSET=yt-dlp
-RUN yt-dlp --version && ffmpeg -version && cloudflared --version
 
 COPY --link --chown=0:0 --from=backend-deps /app/out/ /
 
@@ -107,7 +125,6 @@ COPY --link backend/ ./backend/
 COPY --link lib/ ./lib/
 COPY --link --from=builder /app/backend/dist ./backend/dist
 COPY --link --from=builder /app/frontend/dist ./frontend/dist
-COPY --link --chmod=755 backend/docker-entrypoint.sh /usr/local/bin/
 
 ARG APP_VERSION=unknown
 ENV APP_VERSION=$APP_VERSION
@@ -116,5 +133,5 @@ ENV GITHUB_REPO=$GITHUB_REPO
 
 EXPOSE 3001
 
-ENTRYPOINT ["tini", "-s", "--", "docker-entrypoint.sh"]
-CMD ["node", "--max-semi-space-size=4", "--optimize-for-size", "backend/dist/server.mjs"]
+ENTRYPOINT ["/usr/bin/tini", "-s", "--"]
+CMD ["/nodejs/bin/node", "--max-semi-space-size=4", "--optimize-for-size", "backend/dist/server.mjs"]
