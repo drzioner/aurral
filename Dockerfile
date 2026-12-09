@@ -109,7 +109,9 @@ FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcf
 
 WORKDIR /app
 
-ENV LD_PRELOAD=libjemalloc.so.2 \
+# The distroless base PATH has no /nodejs/bin, so `node` (used by the compose healthcheck) would not resolve.
+ENV PATH=/nodejs/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LD_PRELOAD=libjemalloc.so.2 \
     MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0
 
 COPY --link --from=runtime-libs /rootfs/ /
