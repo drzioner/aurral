@@ -86,6 +86,11 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     && mkdir -p /config \
     && chown -R nodejs:nodejs /config
 
+# The server never runs npm, npx or corepack. The npm copy shipped with the Node
+# base image carries vulnerable packages (tar), so remove it from the runtime image.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
 ENV LD_PRELOAD=libjemalloc.so.2 \
     MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0
 
