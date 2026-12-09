@@ -2,6 +2,7 @@ import { Search, X } from "../../components/icons";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import TooltipButton from "../../components/TooltipButton";
+import { t } from "../../i18n/index.ts";
 
 interface ActivityToolbarProps {
   filterValue: string;
@@ -14,7 +15,7 @@ export default function ActivityToolbar({
   filterValue,
   onFilterChange,
   action = null,
-  placeholder = "Filter activity",
+  placeholder = t("Filter activity"),
 }: ActivityToolbarProps) {
   const [filterOpen, setFilterOpen] = useState(Boolean(filterValue));
   const isFilterOpen = filterOpen || Boolean(filterValue);
@@ -60,7 +61,7 @@ export default function ActivityToolbar({
           className={`native-library-icon-button${filterOpen ? " is-active" : ""}`}
           onClick={toggleFilter}
           label={filterOpen ? "Close filter" : "Filter"}
-          aria-label={filterOpen ? "Close activity filter" : "Filter activity"}
+          aria-label={filterOpen ? t("Close activity filter") : t("Filter activity")}
           aria-pressed={filterOpen}
         >
           <Search aria-hidden="true" />

@@ -51,6 +51,7 @@ import StatePanel from "../components/StatePanel";
 import { ConfirmModal } from "../components/ConfirmModal";
 import Pagination from "../components/Pagination";
 import { useClampPage, usePageParam } from "../hooks/usePageParam.ts";
+import { t } from "../i18n/index.ts";
 
 type ActivityPageData = Omit<InferResponseType<typeof requestsClient.page.$get, 200>, "items"> & {
   items: ActivityRequest[];
@@ -174,7 +175,7 @@ function ActivityQueueToolbarActions({
           onClick={onConfirmCancelAll}
         >
           <X aria-hidden="true" />
-          <span>Cancel all</span>
+          <span>{t("Cancel all")}</span>
         </button>
       ) : null}
     </div>

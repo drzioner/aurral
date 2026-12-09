@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight } from "./icons";
 import RouteLink from "./RouteLink";
 import { matchMediaQuery } from "../utils/browserCapabilities.ts";
 import TooltipButton from "./TooltipButton";
+import { t } from "../i18n/index.ts";
 
 interface DiscoverRailProps {
   title: string;
@@ -75,8 +76,8 @@ export function DiscoverRail({
 
   const titleText = (
     <>
-      <span className="artist-section-title--discover-mobile">{mobileTitle || title}</span>
-      <span className="artist-section-title--discover-desktop">{title}</span>
+      <span className="artist-section-title--discover-mobile">{t(mobileTitle || title)}</span>
+      <span className="artist-section-title--discover-desktop">{t(title)}</span>
     </>
   );
   const overflows = canScrollLeft || canScrollRight;
@@ -101,20 +102,20 @@ export function DiscoverRail({
           {headerActions}
           {viewAllTo ? (
             <RouteLink to={viewAllTo} className="section-show-all" aria-hidden="true" tabIndex={-1}>
-              Show all
+              {t("Show all")}
             </RouteLink>
           ) : null}
           {overflows ? (
             <div
               className="artist-discover-rail__scroll"
               role="group"
-              aria-label={`Scroll ${title}`}
+              aria-label={`${t("Scroll")} ${t(title)}`}
             >
               <TooltipButton
                 type="button"
                 onClick={() => scrollByAmount(-1)}
                 className="artist-discover-rail__scroll-button"
-                label="Previous"
+                label={t("Previous")}
                 disabled={!canScrollLeft}
               >
                 <ChevronLeft aria-hidden="true" />
@@ -123,7 +124,7 @@ export function DiscoverRail({
                 type="button"
                 onClick={() => scrollByAmount(1)}
                 className="artist-discover-rail__scroll-button"
-                label="Next"
+                label={t("Next")}
                 disabled={!canScrollRight}
               >
                 <ChevronRight aria-hidden="true" />

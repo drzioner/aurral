@@ -26,6 +26,7 @@ import { queryClient, queryKeys } from "../../queryClient.ts";
 import { usePlaylistStatusQuery } from "../../hooks/usePlaylistStatusQuery.ts";
 import { buildWantedPath, WANTED_VIEWS } from "../../navigation/activityNavConfig";
 import ActivityToolbar from "./ActivityToolbar";
+import { t } from "../../i18n/index.ts";
 import ActivityInfoModal from "./ActivityInfoModal";
 import ManualMissingSearchModal from "./ManualMissingSearchModal";
 import { getMissingJobKey, isCutoffUnmetJob, isMissingJob } from "./activityMissingUtils.ts";
@@ -366,7 +367,7 @@ export default function ActivityMissingPage() {
   const error = resolveWantedLoadError(jobsQuery.error, statusQuery.error);
   const activeTab = searchParams.get("tab") === "cutoff" ? "cutoff" : "missing";
   const showingCutoff = activeTab === "cutoff";
-  const filterPlaceholder = showingCutoff ? "Filter cutoff unmet" : "Filter missing tracks";
+  const filterPlaceholder = showingCutoff ? t("Filter cutoff unmet") : t("Filter missing tracks");
   const wantedMobileNav = (
     <PageSectionMobileNav
       sections={WANTED_VIEWS}

@@ -11,6 +11,7 @@ import { playlistJobsClient } from "../../utils/api/clients/playlistJobs.ts";
 import { apiFetchWithin } from "../../utils/api/core.ts";
 import { queryKeys } from "../../queryClient.ts";
 import { getApiErrorMessage } from "../../utils/api/errors.ts";
+import { t } from "../../i18n/index.ts";
 
 const jobRoutes = playlistJobsClient.jobs[":jobId"];
 const manualSearch = jobRoutes["manual-search"];
@@ -108,7 +109,7 @@ function ManualClientsStatus({
         </p>
       ) : null}
       {hasSearch && resultsCount === 0 ? (
-        <p className="manual-search-modal__empty">No results from this client.</p>
+        <p className="manual-search-modal__empty">{t("No results from this client.")}</p>
       ) : null}
     </>
   );

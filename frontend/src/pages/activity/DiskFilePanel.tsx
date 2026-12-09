@@ -9,6 +9,7 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue.ts";
 import { playlistJobsClient } from "../../utils/api/clients/playlistJobs.ts";
 import { getApiErrorMessage } from "../../utils/api/errors.ts";
 import "./DiskFilePanel.css";
+import { t } from "../../i18n/index.ts";
 
 const diskFiles = playlistJobsClient.jobs[":jobId"]["disk-files"];
 
@@ -84,7 +85,7 @@ function DiskSearchStatus({
     );
   }
   if (results.entries.length === 0 && results.complete) {
-    return <p className="disk-file-panel__status">No folders or audio files match.</p>;
+    return <p className="disk-file-panel__status">{t("No folders or audio files match.")}</p>;
   }
   if (!results.complete) {
     return (
@@ -158,7 +159,7 @@ function DiskBrowserBody({
             disabled={busy}
           >
             <ArrowUp aria-hidden="true" />
-            <span>Up one folder</span>
+            <span>{t("Up one folder")}</span>
           </button>
         </li>
       ) : null}
@@ -301,7 +302,7 @@ function DiskBrowserFooterStatus({
         </p>
       ) : null}
       {!searching && hasData && emptyEntries ? (
-        <p className="disk-file-panel__status">No folders or audio files here.</p>
+        <p className="disk-file-panel__status">{t("No folders or audio files here.")}</p>
       ) : null}
       {listingError ? (
         <p className="artist-error-text" role="alert">

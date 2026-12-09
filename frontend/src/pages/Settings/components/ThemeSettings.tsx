@@ -41,6 +41,7 @@ import {
   THEME_GALLERY_URL,
 } from "../../../utils/themeImport.ts";
 import "./themeSettings.css";
+import { t } from "../../../i18n/index.ts";
 
 type Theme = (typeof BUILT_IN_THEMES)[number];
 type ThemeMode = (typeof THEME_MODES)[number];
@@ -397,7 +398,7 @@ function ThemeEditor({
             }}
           />
         </div>
-        <div className="theme-settings__tabs" role="group" aria-label="Colors to edit">
+        <div className="theme-settings__tabs" role="group" aria-label={t("Colors to edit")}>
           {THEME_MODES.slice()
             .reverse()
             .map((tabMode) => (
@@ -408,7 +409,7 @@ function ThemeEditor({
                 className={`theme-settings__tab${mode === tabMode ? " is-active" : ""}`}
                 onClick={() => setMode(tabMode)}
               >
-                {MODE_LABELS[tabMode]}
+                {t(MODE_LABELS[tabMode])}
               </button>
             ))}
         </div>
@@ -457,7 +458,9 @@ function ThemeEditor({
               </button>
             </div>
           )}
-          <p className="settings-page__hint">Text and accent colors adjust for readability.</p>
+          <p className="settings-page__hint">
+            {t("Text and accent colors adjust for readability.")}
+          </p>
         </div>
         {error || validation.error ? (
           <p className="artist-error-text" role="alert">
@@ -500,7 +503,7 @@ function ThemeImport({
   return (
     <ModalShell
       open
-      title="Import theme"
+      title={t("Import theme")}
       description="Paste an Aurral theme file or a base16 or base24 scheme."
       onClose={onClose}
       className="theme-settings__dialog"
@@ -597,7 +600,7 @@ export function ThemeSettings({
     }
     setDialog({
       type: "editor",
-      title: "Create theme",
+      title: t("Create theme"),
       draft: {
         name: draftName,
         light: selected.light,
@@ -633,7 +636,7 @@ export function ThemeSettings({
   return (
     <>
       <SettingsGroup title="Color scheme">
-        <div className="theme-settings__mode-grid" role="group" aria-label="Color scheme">
+        <div className="theme-settings__mode-grid" role="group" aria-label={t("Color scheme")}>
           {APPEARANCE_OPTIONS.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -645,7 +648,7 @@ export function ThemeSettings({
               <ModePreview theme={selected} appearance={id} />
               <span className="theme-settings__mode-card-label">
                 <Icon aria-hidden="true" />
-                {label}
+                {t(label)}
               </span>
             </button>
           ))}
@@ -661,15 +664,15 @@ export function ThemeSettings({
               className="btn btn-ghost btn-sm"
               onClick={() => setDialog({ type: "import" })}
             >
-              <FileUp aria-hidden="true" /> Import
+              <FileUp aria-hidden="true" /> {t("Import")}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={openCreate}>
-              <Plus aria-hidden="true" /> Create theme
+              <Plus aria-hidden="true" /> {t("Create theme")}
             </button>
           </>
         }
       >
-        <div className="theme-settings__grid" role="group" aria-label="Themes">
+        <div className="theme-settings__grid" role="group" aria-label={t("Themes")}>
           {[...BUILT_IN_THEMES, ...themeDocument.themes].map((theme) => (
             <ThemeCard
               key={theme.id}
@@ -677,19 +680,19 @@ export function ThemeSettings({
               mode={mode}
               active={selected.id === theme.id}
               onSelect={() => selectTheme(theme.id)}
-              onEdit={() => setDialog({ type: "editor", title: "Edit theme", draft: theme })}
+              onEdit={() => setDialog({ type: "editor", title: t("Edit theme"), draft: theme })}
             />
           ))}
         </div>
         <SettingsRow
-          label="Immersive mode"
+          label={t("Immersive mode")}
           htmlFor="theme-immersive-mode"
-          help="Use artwork colors for accents, backgrounds, and the player."
+          help={t("Use artwork colors for accents, backgrounds, and the player.")}
         >
           <PillToggle
             id="theme-immersive-mode"
             checked={themeDocument.matchArtwork}
-            aria-label="Immersive mode"
+            aria-label={t("Immersive mode")}
             onChange={(event) => setImmersiveMode(event.target.checked)}
           />
         </SettingsRow>

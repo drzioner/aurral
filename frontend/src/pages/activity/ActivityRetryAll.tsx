@@ -8,6 +8,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { queryClient, queryKeys } from "../../queryClient.ts";
 import { playlistJobsClient } from "../../utils/api/clients/playlistJobs.ts";
 import type { RetryAllStatus } from "../../../../lib/activity.ts";
+import { t } from "../../i18n/index.ts";
 
 const downloads = (count: number) => `${count} ${count === 1 ? "download" : "downloads"}`;
 
@@ -42,7 +43,7 @@ export default function ActivityRetryAll({
         onClick={() => setConfirming(true)}
       >
         <RotateCcw aria-hidden="true" />
-        <span>Retry all</span>
+        <span>{t("Retry all")}</span>
       </button>
       <ConfirmModal
         open={confirming}
