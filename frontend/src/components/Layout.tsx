@@ -48,6 +48,7 @@ import { isRecord } from "../../../lib/isRecord.ts";
 import { serverMenuItems } from "./serverMenuItems";
 import { HOSTED } from "../utils/server.ts";
 import { MainScrollContext } from "../contexts/mainScrollContext.ts";
+import { t } from "../i18n/index.ts";
 
 const SIDEBAR_THRESHOLD = 100;
 const SIDEBAR_MIN = 56;
@@ -174,9 +175,9 @@ function LayoutTopbar({
       {desktop ? <DesktopHistoryButtons platform={desktop.platform} /> : null}
 
       {sectionNav ? (
-        <nav className="app-topbar-tabs" aria-label={sectionNav.label}>
+        <nav className="app-topbar-tabs" aria-label={t(sectionNav.label)}>
           {sidebarMode === "icons" ? (
-            <span className="app-topbar-tabs__title">{sectionNav.title}</span>
+            <span className="app-topbar-tabs__title">{t(sectionNav.title)}</span>
           ) : null}
           {sectionNav.items.map((item) => (
             <RouteLink
@@ -186,7 +187,7 @@ function LayoutTopbar({
               className={`app-topbar-tabs__tab${item.active ? " is-active" : ""}`}
               aria-current={item.active ? "page" : undefined}
             >
-              {item.label}
+              {t(item.label)}
             </RouteLink>
           ))}
         </nav>
@@ -266,7 +267,7 @@ function LayoutMobileMenu({
                 aria-current={active ? "page" : undefined}
               >
                 <Icon aria-hidden="true" />
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </RouteLink>
             );
           })}
@@ -279,7 +280,7 @@ function LayoutMobileMenu({
               onClick={onClose}
             >
               <User aria-hidden="true" />
-              <span>{profileLink.label}</span>
+              <span>{t(profileLink.label)}</span>
             </RouteLink>
           ) : null}
           <SettingsLink to="" className="app-mobile-menu__item" onClick={onClose}>
@@ -343,7 +344,7 @@ function LayoutMobileNav({
               }}
             >
               <Icon aria-hidden="true" />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </RouteLink>
           );
         })}
@@ -395,7 +396,7 @@ function LayoutSectionBar({
 }) {
   if (!sectionRoot) return null;
   return (
-    <nav ref={sectionBarRef} className="app-section-bar" aria-label={sectionRoot.label}>
+    <nav ref={sectionBarRef} className="app-section-bar" aria-label={t(sectionRoot.label)}>
       {sectionRoot.items.map((item) => (
         <RouteLink
           key={item.id}
@@ -404,7 +405,7 @@ function LayoutSectionBar({
           className={`app-section-bar__chip${item.active ? " is-active" : ""}`}
           aria-current={item.active ? "page" : undefined}
         >
-          {item.label}
+          {t(item.label)}
         </RouteLink>
       ))}
     </nav>

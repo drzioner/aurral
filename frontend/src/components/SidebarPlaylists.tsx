@@ -12,6 +12,7 @@ import { playlistOrderQueryOptions } from "../utils/playlistOrderQuery.ts";
 import { usersClient } from "../utils/api/clients/users.ts";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
+import { t } from "../i18n/index.ts";
 
 const SidebarSortablePlaylists = lazy(() => import("./SidebarSortablePlaylists"));
 
@@ -64,7 +65,7 @@ function SidebarFavoritesRow({
       to={FAVORITES_PATH}
       className={`sidebar-link sidebar-link--${iconsOnly ? "icons" : "full"} sidebar-playlist${active ? " is-active" : ""}`}
       aria-current={active ? "page" : undefined}
-      aria-label={iconsOnly ? "Favorites" : undefined}
+      aria-label={iconsOnly ? t("Favorites") : undefined}
       onMouseEnter={onTooltip}
       onFocus={onTooltip}
     >

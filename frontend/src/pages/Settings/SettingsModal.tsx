@@ -11,6 +11,7 @@ import {
 } from "react";
 import { resolveSidebarStageBackdropVariant } from "../../components/SidebarStageBackdrop";
 import { Search } from "../../components/icons";
+import { t } from "../../i18n/index.ts";
 import { useAuth } from "../../contexts/AuthContext";
 import { useStorageHealth } from "../../hooks/useStorageHealth";
 import { desktop } from "../../utils/desktop.ts";
@@ -199,10 +200,10 @@ function SettingsModalContent({
                       className="settings-dialog__result"
                       onClick={() => choose(result)}
                     >
-                      <span>{result.label}</span>
+                      <span>{t(result.label)}</span>
                       {result.label !== result.section.label ? (
                         <span className="settings-dialog__result-section">
-                          {result.section.label}
+                          {t(result.section.label)}
                         </span>
                       ) : null}
                     </SettingsLink>
@@ -217,7 +218,7 @@ function SettingsModalContent({
               {groups.map((group) => (
                 <div key={group.id} className="settings-dialog__group">
                   {groups.length > 1 ? (
-                    <span className="settings-dialog__group-label">{group.label}</span>
+                    <span className="settings-dialog__group-label">{t(group.label)}</span>
                   ) : null}
                   {sections
                     .filter((entry) => entry.group === group.id)
@@ -232,7 +233,7 @@ function SettingsModalContent({
                           aria-current={active ? "page" : undefined}
                         >
                           <Icon aria-hidden="true" />
-                          <span>{entry.label}</span>
+                          <span>{t(entry.label)}</span>
                           {entry.id === "connect" && connectNeedsAttention ? (
                             <span className="settings-dialog__alert">
                               <span className="sr-only">Aurral Connect needs attention</span>

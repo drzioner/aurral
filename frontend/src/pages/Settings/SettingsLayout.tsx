@@ -14,6 +14,7 @@ import { useModalDialog } from "../../hooks/useModalDialog.ts";
 import { SettingsLink, useSettingsRoute } from "../../navigation/settingsRoute";
 import { normalizeSettingsPath } from "./settingsSections";
 import "./settings.css";
+import { t, tNode } from "../../i18n/index.ts";
 import { ModalBackdrop } from "../../components/ModalBackdrop";
 
 export const SettingsSavingContext = createContext(false);
@@ -49,13 +50,13 @@ export function SettingsShell({
         className="settings-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label={label}
+        aria-label={t(label)}
         tabIndex={-1}
         data-view={view}
       >
         <div className="settings-dialog__nav">
           <div className="settings-dialog__phone-head">
-            <span className="settings-dialog__phone-title">{label}</span>
+            <span className="settings-dialog__phone-title">{t(label)}</span>
             <TooltipButton
               label={`Close ${label.toLowerCase()}`}
               className="btn btn-ghost btn-icon"
@@ -115,15 +116,15 @@ export function SettingsPane({
                 className="settings-bar__crumb"
                 onClick={crumb.onClick}
               >
-                {crumb.label}
+                {tNode(crumb.label)}
               </button>
             ) : (
               <span key={index} className="settings-bar__root">
-                {crumb.label}
+                {tNode(crumb.label)}
               </span>
             ),
           )}
-          <h2 className="settings-bar__title">{title}</h2>
+          <h2 className="settings-bar__title">{tNode(title)}</h2>
         </div>
         <span className="settings-bar__saving" role="status" aria-live="polite">
           {status}
@@ -208,7 +209,7 @@ export function SettingsGroup({
         <div className="settings-group__head">
           {title ? (
             <h3 id={headingId} className="settings-group__title">
-              {title}
+              {tNode(title)}
             </h3>
           ) : null}
           {actions ? <div className="settings-group__actions">{actions}</div> : null}
@@ -312,7 +313,7 @@ export function SettingsServiceRow({
       {status ? (
         <span className={`settings-service__status settings-service__status--${tone}`}>
           {tone === "error" ? <AlertCircle aria-hidden="true" /> : null}
-          {status.label}
+          {tNode(status.label)}
         </span>
       ) : null}
       <ChevronRight className="settings-service__chevron" aria-hidden="true" />

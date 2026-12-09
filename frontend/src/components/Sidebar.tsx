@@ -19,6 +19,7 @@ import {
   type IconComponent,
 } from "./icons";
 import { useAuth } from "../contexts/AuthContext";
+import { t } from "../i18n/index.ts";
 import { useDownloadWorkerActivity } from "../hooks/useDownloadWorkerActivity";
 import { DEFAULT_SHOWS_FILTER } from "../navigation/showsNavConfig";
 import { DEFAULT_ACTIVITY_VIEW, buildActivityPath } from "../navigation/activityNavConfig";
@@ -52,7 +53,7 @@ type SidebarNavItem = {
 
 function resolveSidebarLinkAriaLabel(isIcons: boolean, label: string, showActivityDot: boolean) {
   if (!isIcons) return undefined;
-  return showActivityDot ? `${label} (active)` : label;
+  return showActivityDot ? `${t(label)} (active)` : t(label);
 }
 
 function SidebarBrand({
@@ -138,11 +139,11 @@ function SidebarNavList({
               </span>
               {!isIcons && (
                 <span className="sidebar-link__label">
-                  {item.label}
+                  {t(item.label)}
                   {showActivityDot ? <span className="sr-only"> (active)</span> : null}
                 </span>
               )}
-              {isIcons && <span className="sidebar-tooltip">{item.label}</span>}
+              {isIcons && <span className="sidebar-tooltip">{t(item.label)}</span>}
             </RouteLink>
           </div>
         );

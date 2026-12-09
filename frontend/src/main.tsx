@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import "@fontsource-variable/inter/opsz.css";
 import "./index.css";
 import { reportClientError, startErrorReporting } from "./utils/errorReporting.ts";
+import { applyDocumentLanguage } from "./i18n/index.ts";
 import { getBootstrapStatus } from "./utils/appHealth.ts";
 import { getAppRoutePath } from "./utils/basePath.ts";
 import { getBrowserStorage } from "./utils/browserCapabilities.ts";
@@ -47,6 +48,7 @@ if (!window.location.pathname.endsWith("/oauth.html")) {
     window.location.reload();
   });
   startErrorReporting();
+  applyDocumentLanguage();
   const routePath = getAppRoutePath();
   const rawSource = (new URLSearchParams(window.location.search).get("source") || "").trim();
   const bootSource = rawSource === "local" || rawSource.startsWith("friend:") ? rawSource : "";
