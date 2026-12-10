@@ -4,6 +4,9 @@
 //   node scripts/i18n-coverage.mts [paths...]        -> list uncovered literals (exit 1 if any)
 //   node scripts/i18n-coverage.mts --unused          -> list dictionary keys nobody uses (exit 1 if any)
 //   node scripts/i18n-coverage.mts --check-detector  -> prove the detector is not vacuous
+//   node scripts/i18n-coverage.mts --missing-keys    -> list t()/tNode()/tf()/interpolate()/translateText()
+//                                                       string arguments that are not dictionary keys (exit 1 if any)
+//   node scripts/i18n-coverage.mts --missing-keys --self-test -> prove that mode is not vacuous (exit 1 = ok)
 //
 // The detector is a hand-rolled scanner: it reads the source text of the files in
 // SCOPE and collects the strings a user can actually see. Two kinds of literal
@@ -270,6 +273,10 @@ async function main(): Promise<number> {
     return checkDetector(covered);
   }
 
+  if (args.includes("--missing-keys")) {
+    return runMissingKeys(args, covered);
+  }
+
   const allowed = allowlist();
 
   if (args.includes("--unused")) {
@@ -301,6 +308,78 @@ async function main(): Promise<number> {
   }
   console.log(`${uncovered} uncovered`);
   return uncovered > 0 ? 1 : 0;
+}
+
+// The functions whose first argument is a dictionary key, and the string literal
+// forms they accept: "...", '...' and a backtick string with no "${" in it.
+// Non-literal arguments (t(variable), t(`a ${b}`)) are out of scope here.
+const KEY_CALL_PATTERN =
+  /(?<![A-Za-z0-9_$.])(?:t|tNode|tf|interpolate|translateText)\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\$]|\\.|\$(?!\{))*`)/g;
+
+const SIMPLE_ESCAPES: Record<string, string> = { n: "\n", t: "\t", r: "\r" };
+
+// The value of a quoted literal matched by KEY_CALL_PATTERN.
+function literalValue(literal: string): string {
+  return literal
+    .slice(1, -1)
+    .replace(/\\(.)/gs, (_escape, char: string) => SIMPLE_ESCAPES[char] ?? char);
+}
+
+// Every static key passed to a translation function in a source file.
+function staticKeyCalls(source: string): Candidate[] {
+  const found: Candidate[] = [];
+  KEY_CALL_PATTERN.lastIndex = 0;
+  let match = KEY_CALL_PATTERN.exec(source);
+  while (match) {
+    found.push({ text: literalValue(match[1] ?? ""), line: lineOf(source, match.index) });
+    match = KEY_CALL_PATTERN.exec(source);
+  }
+  return found;
+}
+
+// Reports static t()-style arguments across frontend/src that are not keys of
+// SPANISH_STRINGS. Unlike the default mode it scans all of frontend/src, so a
+// call in a hook outside SCOPE is still seen.
+function reportMissingKeys(covered: Set<string>): number {
+  if (!statSync(resolveTarget("frontend/src"), { throwIfNoEntry: false })) {
+    console.error("missing path: frontend/src");
+    return 2;
+  }
+  const files: string[] = [];
+  walk("frontend/src", files);
+
+  let missing = 0;
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    for (const call of staticKeyCalls(source)) {
+      if (covered.has(call.text)) continue;
+      missing++;
+      console.log(`${repoRelative(file)}:${call.line}: missing key ${JSON.stringify(call.text)}`);
+    }
+  }
+  console.log(`${missing} missing`);
+  return missing > 0 ? 1 : 0;
+}
+
+function runMissingKeys(args: string[], covered: Set<string>): number {
+  return args.includes("--self-test")
+    ? checkMissingKeysDetector(covered)
+    : reportMissingKeys(covered);
+}
+
+// The missing-keys extractor must flag a key the dictionary lacks. One that
+// finds nothing here would silently pass every build. Exit 1 is the success
+// signal, as for --check-detector.
+function checkMissingKeysDetector(covered: Set<string>): number {
+  const fixture = 'toast.error(t("Missing fixture key"));';
+  const missing = staticKeyCalls(fixture).filter((call) => !covered.has(call.text));
+  if (missing.length !== 1) {
+    console.error("detector FAILED");
+    console.error(`expected 1 missing fixture key, found ${missing.length}`);
+    return 2;
+  }
+  console.log("detector ok: found 1 missing key");
+  return 1;
 }
 
 // A dictionary key is dead when no file under frontend/src passes it to t(),
