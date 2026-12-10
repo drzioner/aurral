@@ -277,7 +277,17 @@ async function main(): Promise<number> {
 
   const targets = args.filter((arg) => !arg.startsWith("--"));
   const files: string[] = [];
-  for (const target of targets.length > 0 ? targets : SCOPE) walk(target, files);
+  // A requested target (CLI argument or SCOPE entry) that does not exist is an
+  // error: skipping it would make the gate pass while scanning nothing.
+  const requested = targets.length > 0 ? targets : SCOPE;
+  for (const target of requested) {
+    const absolute = resolveTarget(target);
+    if (!statSync(absolute, { throwIfNoEntry: false })) {
+      console.error(`missing path: ${target}`);
+      return 2;
+    }
+    walk(target, files);
+  }
 
   let uncovered = 0;
   for (const file of files) {
