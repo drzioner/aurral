@@ -161,7 +161,7 @@ export function SettingsPage({
   const route = useSettingsRoute();
   return (
     <SettingsPane
-      crumbs={[{ label: "Settings" }, ...(back ? [{ label: back, onClick: route.back }] : [])]}
+      crumbs={[{ label: t("Settings") }, ...(back ? [{ label: back, onClick: route.back }] : [])]}
       title={title}
       backLabel={back ? tf("Back to {section}", { section: t(back) }) : t("Back to Settings")}
       onBack={route.back}
@@ -255,11 +255,11 @@ function SettingsRowLabel({ label, htmlFor }: { label?: ReactNode; htmlFor?: str
   if (htmlFor) {
     return (
       <label className="settings-row__label" htmlFor={htmlFor}>
-        {label}
+        {tNode(label)}
       </label>
     );
   }
-  return <span className="settings-row__label">{label}</span>;
+  return <span className="settings-row__label">{tNode(label)}</span>;
 }
 
 export function SettingsRow({
@@ -307,8 +307,8 @@ export function SettingsServiceRow({
   return (
     <SettingsLink to={to} className="settings-service">
       <span className="settings-service__name">
-        {name}
-        {detail ? <span className="settings-service__detail">{detail}</span> : null}
+        {tNode(name)}
+        {detail ? <span className="settings-service__detail">{tNode(detail)}</span> : null}
       </span>
       {status ? (
         <span className={`settings-service__status settings-service__status--${tone}`}>
