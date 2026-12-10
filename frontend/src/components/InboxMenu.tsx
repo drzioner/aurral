@@ -28,6 +28,7 @@ import { getApiErrorMessage } from "../utils/api/errors.ts";
 import { isRecord } from "../../../lib/isRecord.ts";
 import { getApiErrorText } from "../utils/api/errors.ts";
 import { asApiError } from "../utils/api/core.ts";
+import { t, tf } from "../i18n/index.ts";
 
 type InboxListResponse = InferResponseType<typeof inboxClient.$get, 200>;
 type InboxListItem = NonNullable<InboxListResponse["items"][number]> & { id: string };
@@ -83,7 +84,7 @@ function FriendRequestActions({ handle }: { handle: string }) {
         disabled={busy}
         onClick={() => add.mutate(handle)}
       >
-        Accept
+        {t("Accept")}
       </button>
       <button
         type="button"
@@ -91,7 +92,7 @@ function FriendRequestActions({ handle }: { handle: string }) {
         disabled={busy}
         onClick={() => remove.mutate({ handle, done: `Declined @${handle}.` })}
       >
-        Decline
+        {t("Decline")}
       </button>
     </>
   );
@@ -219,11 +220,11 @@ function InboxItem({
       </InboxItemLink>
       <span className="app-inbox-menu__item-actions">
         {requester ? <FriendRequestActions handle={requester} /> : null}
-        <Tooltip content="Remove from inbox">
+        <Tooltip content={t("Remove from inbox")}>
           <button
             type="button"
             className="app-inbox-menu__item-action"
-            aria-label={`Remove ${item.title} from Inbox`}
+            aria-label={tf("Remove {title} from Inbox", { title: item.title })}
             disabled={isPending}
             onClick={() => onRemove(item)}
           >
@@ -255,15 +256,19 @@ function InboxBody({
   if (loading) {
     return (
       <div className="app-inbox-menu__empty">
-        <DotLoader size="sm" label={null} /> Loading…
+        <DotLoader size="sm" label={null} /> {t("Loading…")}
       </div>
     );
   }
   if (totalCount === 0) {
-    return <div className="app-inbox-menu__empty">No notifications.</div>;
+    return <div className="app-inbox-menu__empty">{t("No notifications.")}</div>;
   }
   if (visibleItems.length === 0) {
-    return <div className="app-inbox-menu__empty">No {selectedFilterLabel.toLowerCase()} yet</div>;
+    return (
+      <div className="app-inbox-menu__empty">
+        {tf("No {label} yet", { label: t(selectedFilterLabel).toLowerCase() })}
+      </div>
+    );
   }
   return (
     <ul className="app-inbox-menu__list">
@@ -315,15 +320,15 @@ function InboxMenuDropdown({
     <div
       id="inbox-notifications"
       className="app-inbox-menu__dropdown"
-      aria-label="Inbox notifications"
+      aria-label={t("Inbox notifications")}
     >
       <div className="app-inbox-menu__header">
-        <span>Inbox</span>
+        <span>{t("Inbox")}</span>
         <span className="app-inbox-menu__header-actions">
           <TooltipButton
-            label="Filter inbox"
+            label={t("Filter inbox")}
             className={`app-inbox-menu__header-action${filter !== "all" ? " is-active" : ""}`}
-            aria-label="Filter inbox"
+            aria-label={t("Filter inbox")}
             aria-haspopup="menu"
             aria-expanded={filterOpen}
             onClick={onToggleFilter}
@@ -332,7 +337,7 @@ function InboxMenuDropdown({
           </TooltipButton>
           {unreadCount > 0 ? (
             <button type="button" className="app-inbox-menu__read-all" onClick={onReadAll}>
-              Mark all as read
+              {t("Mark all as read")}
             </button>
           ) : null}
         </span>
@@ -340,7 +345,7 @@ function InboxMenuDropdown({
           <div
             className="app-inbox-menu__filter-popover"
             role="menu"
-            aria-label="Filter inbox notifications"
+            aria-label={t("Filter inbox notifications")}
           >
             {filterOptions.map((option) => (
               <button
@@ -351,7 +356,7 @@ function InboxMenuDropdown({
                 className={`app-inbox-menu__filter-option${filter === option.value ? " is-active" : ""}`}
                 onClick={() => onSelectFilter(option.value)}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
@@ -578,7 +583,7 @@ function InboxMenu() {
     <div ref={menuRef} className="app-inbox-menu">
       <TooltipButton
         ref={triggerRef}
-        label={unreadCount ? "Inbox, unread notifications" : "Inbox"}
+        label={unreadCount ? t("Inbox, unread notifications") : t("Inbox")}
         className={`app-header-link app-inbox-menu__trigger${open ? " is-open" : ""}${unreadCount > 0 ? " has-unread" : ""}`}
         aria-haspopup="true"
         aria-expanded={open}

@@ -52,6 +52,18 @@ const SCOPE = [
   "frontend/src/hooks/useAddTrackToLibrary.ts",
   "frontend/src/hooks/useTrackSaveActions.ts",
   "frontend/src/hooks/useQueueTrackActions.ts",
+  "frontend/src/components/Layout.tsx",
+  "frontend/src/components/Toast.tsx",
+  "frontend/src/components/PlayerRailShell.tsx",
+  "frontend/src/components/Pagination.tsx",
+  "frontend/src/components/ArtistContextMenu.tsx",
+  "frontend/src/components/ArtistImage.tsx",
+  "frontend/src/components/FavoriteButton.tsx",
+  "frontend/src/navigation",
+  "frontend/src/pages/Settings/SettingsLayout.tsx",
+  "frontend/src/pages/Settings/components/ApiKeyRow.tsx",
+  "frontend/src/components/DownloadFolderField.tsx",
+  "frontend/src/pages/Settings/sections/FriendLibrariesGroup.tsx",
 ];
 
 // Props whose value is shown to the user as text.

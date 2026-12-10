@@ -77,7 +77,7 @@ function SidebarBrand({
         </Suspense>
       ) : null}
       <TooltipButton
-        label={isIcons ? "Expand sidebar" : "Collapse to icons"}
+        label={isIcons ? t("Expand sidebar") : t("Collapse to icons")}
         type="button"
         onClick={onToggle}
         className="app-nav-toggle"
@@ -85,7 +85,7 @@ function SidebarBrand({
         <Menu aria-hidden="true" />
       </TooltipButton>
       <RouteLink to="/" className="sidebar-logo-link">
-        <img src={logo.src} alt="Aurral logo" className={`sidebar-logo${logo.className}`} />
+        <img src={logo.src} alt={t("Aurral logo")} className={`sidebar-logo${logo.className}`} />
         <span className="sidebar-title">Aurral</span>
       </RouteLink>
     </div>
@@ -301,7 +301,7 @@ function Sidebar({ mode, width = 208, onToggle, onRestorePlayer }: SidebarProps)
       />
       <aside
         className={`sidebar-shell sidebar-shell--${modeSuffix} sidebar-shell--new ${translateClass}`}
-        aria-label="Primary navigation"
+        aria-label={t("Primary navigation")}
         style={{
           width: `${width}px`,
         }}

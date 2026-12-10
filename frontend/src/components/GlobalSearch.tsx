@@ -50,6 +50,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getApiErrorMessage, getApiErrorText } from "../utils/api/errors.ts";
 import { asApiError } from "../utils/api/core.ts";
+import { t } from "../i18n/index.ts";
 
 type SuggestionMode = "tag" | "unified";
 type SuggestionItem = SearchSuggestion & {};
@@ -111,9 +112,9 @@ function GlobalSearchPanel({
     <div className="global-search__panel">
       {catalogUnavailable && suggestionRows.length === 0 && (
         <div className="global-search__suggestions global-search__suggestions--grouped">
-          <div className="global-search__suggestion-group">Catalog unavailable</div>
+          <div className="global-search__suggestion-group">{t("Catalog unavailable")}</div>
           <div className="global-search__suggestion global-search__suggestion--message">
-            The metadata server did not answer. Try again in a moment.
+            {t("The metadata server did not answer. Try again in a moment.")}
           </div>
         </div>
       )}
@@ -121,14 +122,14 @@ function GlobalSearchPanel({
       {showRecentSearches && (
         <div className="global-search__suggestions global-search__suggestions--grouped global-search__suggestions--recent">
           <div className="global-search__recent-header">
-            <span className="global-search__recent-label">Recent searches</span>
+            <span className="global-search__recent-label">{t("Recent searches")}</span>
             <button
               type="button"
               className="global-search__recent-clear"
               onMouseDown={(event) => event.preventDefault()}
               onClick={onClearRecent}
             >
-              Clear
+              {t("Clear")}
             </button>
           </div>
           {recentSelectableRows.map((row, index) => (
@@ -601,7 +602,7 @@ function GlobalSearch() {
             {...getAlbumAddAction(item)}
             onAdd={() => handleAlbumAction(item)}
             isLoading={pending}
-            loadingLabel="Downloading"
+            loadingLabel={t("Downloading")}
             disabled={pending || ALBUM_PENDING_STATUSES.has(item.status)}
           />
         );
@@ -612,7 +613,7 @@ function GlobalSearch() {
         return (
           <TrackPlaylistMenu
             track={item}
-            triggerLabel="Add to playlist"
+            triggerLabel={t("Add to playlist")}
             playlists={staticPlaylists}
             loading={playlistModalLoading}
             saving={playlistMenuSavingKey === savingKey}
@@ -666,13 +667,13 @@ function GlobalSearch() {
   };
 
   const emptySearchPlaceholder = inputFocused ? (
-    <span className="global-search__scope-label--full">Search music, artists, or #rock</span>
+    <span className="global-search__scope-label--full">{t("Search music, artists, or #rock")}</span>
   ) : (
     <>
-      <span className="global-search__scope-label--short">Search</span>
-      <span className="global-search__scope-label--full">Type</span>
+      <span className="global-search__scope-label--short">{t("Search")}</span>
+      <span className="global-search__scope-label--full">{t("Type")}</span>
       <span className="global-search__key">/</span>
-      <span className="global-search__scope-label--full">to search</span>
+      <span className="global-search__scope-label--full">{t("to search")}</span>
     </>
   );
 
@@ -706,7 +707,7 @@ function GlobalSearch() {
             }}
             onKeyDown={handleKeyDown}
             placeholder=""
-            aria-label="Search music, artists, or tags"
+            aria-label={t("Search music, artists, or tags")}
             className="global-search__input"
             autoComplete="off"
             autoCapitalize="none"
@@ -727,7 +728,7 @@ function GlobalSearch() {
 
       {searchActive ? (
         <button type="button" className="global-search__cancel" onClick={cancelSearch}>
-          Cancel
+          {t("Cancel")}
         </button>
       ) : null}
 

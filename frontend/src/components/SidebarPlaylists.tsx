@@ -73,11 +73,11 @@ function SidebarFavoritesRow({
         <Heart fill="currentColor" />
       </span>
       {iconsOnly ? (
-        <span className="sidebar-tooltip">Favorites</span>
+        <span className="sidebar-tooltip">{t("Favorites")}</span>
       ) : (
         <span className="sidebar-player__copy">
-          <span className="sidebar-player__title">Favorites</span>
-          <span className="sidebar-player__subtitle">Library</span>
+          <span className="sidebar-player__title">{t("Favorites")}</span>
+          <span className="sidebar-player__subtitle">{t("Library")}</span>
         </span>
       )}
     </RouteLink>
@@ -108,21 +108,21 @@ function SidebarPlaylists({
       : [];
 
   return (
-    <nav className="sidebar-playlists" aria-label="Your playlists">
+    <nav className="sidebar-playlists" aria-label={t("Your playlists")}>
       {iconsOnly || !hasPlaylistAccess ? null : (
         <div className="sidebar-playlists__head-row" data-library-menu-target>
           <RouteLink to="/library/playlists" className="sidebar-playlists__head">
-            Playlists
+            {t("Playlists")}
           </RouteLink>
           {order.length > 0 ? (
             <LibraryItemMenu
-              label="Playlists"
-              triggerLabel="Playlist order"
+              label={t("Playlists")}
+              triggerLabel={t("Playlist order")}
               triggerClassName="native-library-item-menu__trigger sidebar-playlists__menu"
               items={[
                 {
                   id: "reset",
-                  label: "Reset order",
+                  label: t("Reset order"),
                   icon: RotateCcw,
                   onSelect: () => saveOrder([]),
                 },

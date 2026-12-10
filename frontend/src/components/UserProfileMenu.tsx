@@ -10,6 +10,7 @@ import { useAfterPaint } from "../hooks/useAfterPaint.ts";
 import TooltipButton from "./TooltipButton";
 import { serverMenuItems } from "./serverMenuItems";
 import { HOSTED } from "../utils/server.ts";
+import { t } from "../i18n/index.ts";
 
 function UserProfileDropdown({
   wrappedFrom,
@@ -53,7 +54,7 @@ function UserProfileDropdown({
               onClick={onClose}
             >
               <BellRinging className="app-profile-menu__item-icon" />
-              <span>Your Wrapped</span>
+              <span>{t("Your Wrapped")}</span>
             </Link>
           </li>
         )}
@@ -78,14 +79,14 @@ function UserProfileDropdown({
             onClick={onClose}
           >
             <Settings className="app-profile-menu__item-icon" />
-            <span>Settings</span>
+            <span>{t("Settings")}</span>
             {hasStorageFailure ? (
               <>
                 <span
                   className="app-profile-menu__alert app-profile-menu__alert--item"
                   aria-hidden="true"
                 />
-                <span className="sr-only"> (storage issues)</span>
+                <span className="sr-only">{` ${t("(storage issues)")}`}</span>
               </>
             ) : null}
           </SettingsLink>
@@ -100,7 +101,7 @@ function UserProfileDropdown({
             onClick={onClose}
           >
             <Heart className="app-profile-menu__item-icon" />
-            <span>Donate</span>
+            <span>{t("Donate")}</span>
             <ExternalLink className="app-profile-menu__item-external" />
           </a>
         </li>
@@ -114,7 +115,7 @@ function UserProfileDropdown({
             onClick={onClose}
           >
             <GitHub className="app-profile-menu__item-icon" />
-            <span>GitHub</span>
+            <span>{t("GitHub")}</span>
             <ExternalLink className="app-profile-menu__item-external" />
           </a>
         </li>
@@ -130,7 +131,7 @@ function UserProfileDropdown({
               }}
             >
               <LogOut className="app-profile-menu__item-icon" />
-              <span>Log out</span>
+              <span>{t("Log out")}</span>
             </button>
           </li>
         )}
@@ -183,7 +184,7 @@ function UserProfileMenu() {
     <div ref={menuRef} className="app-profile-menu">
       <TooltipButton
         ref={triggerRef}
-        label={hasStorageFailure ? "User menu (storage issues)" : "User menu"}
+        label={hasStorageFailure ? t("User menu (storage issues)") : t("User menu")}
         onClick={() => setMenuOpen((open) => !open)}
         className={`app-header-link app-profile-menu__trigger${menuOpen ? " is-open" : ""}`}
         aria-haspopup="menu"

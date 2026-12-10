@@ -72,14 +72,14 @@ const GlobalSearchPlaceholder = () => (
           readOnly
           tabIndex={-1}
           value=""
-          aria-label="Search music, artists, or tags"
+          aria-label={t("Search music, artists, or tags")}
           className="global-search__input"
         />
         <div className="global-search__placeholder">
-          <span className="global-search__scope-label--short">Search</span>
-          <span className="global-search__scope-label--full">Type</span>
+          <span className="global-search__scope-label--short">{t("Search")}</span>
+          <span className="global-search__scope-label--full">{t("Type")}</span>
           <span className="global-search__key">/</span>
-          <span className="global-search__scope-label--full">to search</span>
+          <span className="global-search__scope-label--full">{t("to search")}</span>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@ function LayoutTopbar({
           type="button"
           className="app-mobile-back"
           onClick={onMobileBack}
-          aria-label="Go back"
+          aria-label={t("Go back")}
         >
           <ChevronLeft aria-hidden="true" />
         </button>
@@ -249,7 +249,7 @@ function LayoutMobileMenu({
         className="app-mobile-menu"
         role="dialog"
         aria-modal="true"
-        aria-label="More navigation options"
+        aria-label={t("More navigation options")}
         tabIndex={-1}
       >
         <span className="app-mobile-menu__handle" aria-hidden="true" />
@@ -285,7 +285,7 @@ function LayoutMobileMenu({
           ) : null}
           <SettingsLink to="" className="app-mobile-menu__item" onClick={onClose}>
             <Settings aria-hidden="true" />
-            <span>Settings</span>
+            <span>{t("Settings")}</span>
           </SettingsLink>
           {showLogout && (
             <button
@@ -297,7 +297,7 @@ function LayoutMobileMenu({
               className="app-mobile-menu__item"
             >
               <LogOut aria-hidden="true" />
-              <span>Log out</span>
+              <span>{t("Log out")}</span>
             </button>
           )}
         </nav>
@@ -325,7 +325,7 @@ function LayoutMobileNav({
 }) {
   const moreActive = isMobileMenuOpen || overflowItems.some((item) => isActive(item.path));
   return (
-    <nav className="app-mobile-nav app-mobile-only" aria-label="Mobile navigation">
+    <nav className="app-mobile-nav app-mobile-only" aria-label={t("Mobile navigation")}>
       <div className="app-mobile-nav__grid">
         {primaryItems.map((item) => {
           const Icon = item.icon;
@@ -352,12 +352,12 @@ function LayoutMobileNav({
           type="button"
           onClick={onToggleMore}
           className={`app-mobile-nav__item${moreActive ? " is-active" : ""}`}
-          aria-label="More navigation options"
+          aria-label={t("More navigation options")}
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-navigation-menu"
         >
           <Ellipsis aria-hidden="true" />
-          <span>More</span>
+          <span>{t("More")}</span>
         </button>
       </div>
     </nav>
@@ -492,7 +492,7 @@ function LayoutSidebarResizeHandle({
     <div
       className={`sidebar-resize-handle${isResizing ? " is-active" : ""}`}
       role="separator"
-      aria-label="Resize sidebar"
+      aria-label={t("Resize sidebar")}
       aria-orientation="vertical"
       aria-valuemin={SIDEBAR_MIN}
       aria-valuemax={SIDEBAR_MAX}
