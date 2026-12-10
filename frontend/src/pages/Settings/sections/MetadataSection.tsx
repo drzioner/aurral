@@ -2,6 +2,7 @@ import { SettingsInput } from "../components/SettingsField";
 import { useServerSettings } from "../SettingsProviders";
 import { DEFAULT_METADATA_BASE_URL } from "../utils";
 import { SettingsGroup, SettingsPage, SettingsRow } from "../SettingsLayout";
+import { t } from "../../../i18n";
 
 export function MetadataSection() {
   const { settings, updateSettings, health } = useServerSettings();
@@ -11,9 +12,9 @@ export function MetadataSection() {
     <SettingsPage title="Metadata">
       <SettingsGroup title="Metadata server">
         <SettingsRow
-          label="Base URL"
+          label={t("Base URL")}
           htmlFor="metadata-base-url"
-          help={health?.metadataConfigured ? "Connected." : null}
+          help={health?.metadataConfigured ? t("Connected.") : null}
         >
           <SettingsInput
             id="metadata-base-url"

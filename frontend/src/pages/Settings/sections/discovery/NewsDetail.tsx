@@ -6,6 +6,7 @@ import { SettingsInput } from "../../components/SettingsField";
 import { useServerSettings } from "../../SettingsProviders";
 import type { SettingsState } from "../../utils";
 import { SettingsActions, SettingsGroup, SettingsPage, SettingsRow } from "../../SettingsLayout";
+import { t, tf } from "../../../../i18n";
 
 const GROUPS = [
   ["major", "Music publications"],
@@ -64,7 +65,7 @@ function FeedRow({
     <SettingsRow label={feed.name} help={feed.url}>
       {onEdit ? (
         <TooltipButton
-          label={`Edit ${feed.name}`}
+          label={tf("Edit {name}", { name: feed.name ?? "" })}
           className="btn btn-ghost btn-icon btn-sm"
           onClick={onEdit}
         >
@@ -73,7 +74,7 @@ function FeedRow({
       ) : null}
       {onDelete ? (
         <TooltipButton
-          label={`Delete ${feed.name}`}
+          label={tf("Delete {name}", { name: feed.name ?? "" })}
           className="btn btn-ghost btn-icon btn-sm"
           onClick={onDelete}
         >
@@ -83,7 +84,7 @@ function FeedRow({
       <PillToggle
         checked={feed.enabled !== false}
         disabled={disabled}
-        aria-label={`Show ${feed.name}`}
+        aria-label={tf("Show {label}", { label: feed.name ?? "" })}
         onChange={(event) => onToggle(event.target.checked)}
       />
     </SettingsRow>
@@ -109,7 +110,7 @@ function FeedForm({
 
   return (
     <form onSubmit={submit}>
-      <SettingsRow label="Name" htmlFor="news-feed-name">
+      <SettingsRow label={t("Name")} htmlFor="news-feed-name">
         <SettingsInput
           id="news-feed-name"
           autoComplete="off"
@@ -117,7 +118,7 @@ function FeedForm({
           onChange={(event) => onChange({ ...editor, name: event.target.value })}
         />
       </SettingsRow>
-      <SettingsRow label="Feed URL" htmlFor="news-feed-url">
+      <SettingsRow label={t("Feed URL")} htmlFor="news-feed-url">
         <SettingsInput
           id="news-feed-url"
           type="url"
@@ -129,14 +130,16 @@ function FeedForm({
       </SettingsRow>
       <SettingsActions
         status={
-          invalid ? { tone: "error", message: "Enter a name and an HTTP or HTTPS feed URL." } : null
+          invalid
+            ? { tone: "error", message: t("Enter a name and an HTTP or HTTPS feed URL.") }
+            : null
         }
       >
         <button type="submit" className="btn btn-primary btn-sm">
-          {editor.index === null ? "Add feed" : "Save"}
+          {editor.index === null ? t("Add feed") : t("Save")}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
       </SettingsActions>
     </form>
@@ -199,17 +202,21 @@ export function NewsDetail() {
       />
     );
   } else if (customFeeds.length === 0) {
-    feedsContent = <p className="settings-group__note">No feeds yet.</p>;
+    feedsContent = <p className="settings-group__note">{t("No feeds yet.")}</p>;
   }
 
   return (
     <SettingsPage title="News" back="Notifications">
       <SettingsGroup>
-        <SettingsRow label="Enabled" htmlFor="news-enabled" help="Artist news from RSS feeds.">
+        <SettingsRow
+          label={t("Enabled")}
+          htmlFor="news-enabled"
+          help={t("Artist news from RSS feeds.")}
+        >
           <PillToggle
             id="news-enabled"
             checked={news.enabled !== false}
-            aria-label="Enabled"
+            aria-label={t("Enabled")}
             onChange={(event) => update({ enabled: event.target.checked })}
           />
         </SettingsRow>
@@ -223,7 +230,7 @@ export function NewsDetail() {
               className="btn btn-secondary btn-sm"
               onClick={() => setEditor({ index: null, name: "", url: "" })}
             >
-              Add feed
+              {t("Add feed")}
             </button>
           )
         }
