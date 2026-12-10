@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { SPANISH_STRINGS } from "../../frontend/src/i18n/es.ts";
 import { interpolate, tf, translateText } from "../../frontend/src/i18n/index.ts";
+import { translateServerMessage } from "../../frontend/src/i18n/serverMessages.ts";
 
 test("English returns the text unchanged", () => {
   assert.equal(translateText("Activity", "en"), "Activity");
@@ -35,4 +36,9 @@ test("tf interpolates translated templates", () => {
   assert.equal(interpolate("Added {name}", {}, "es"), "Added {name}");
   assert.equal(interpolate("Cost {amount}", { amount: "$&5" }, "en"), "Cost $&5");
   assert.equal(tf("Added {name}", { name: "X" }), "Added X");
+});
+
+test("server messages translate known text and pass unknown through", () => {
+  assert.equal(translateServerMessage("Track not found", "es"), "Pista no encontrada");
+  assert.equal(translateServerMessage("Some new backend text", "es"), "Some new backend text");
 });

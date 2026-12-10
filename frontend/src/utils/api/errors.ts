@@ -1,4 +1,5 @@
 import { asApiError } from "./core.ts";
+import { translateServerMessage } from "../../i18n/serverMessages.ts";
 
 export const getApiErrorBody = (error: unknown) => {
   const data = asApiError(error)?.response?.data;
@@ -11,10 +12,12 @@ export const getApiErrorText = (error: unknown, key: "message" | "error") => {
 };
 
 export const getApiErrorMessage = (error: unknown, fallback: string) =>
-  getApiErrorText(error, "message") ||
-  getApiErrorText(error, "error") ||
-  asApiError(error)?.message ||
-  fallback;
+  translateServerMessage(
+    getApiErrorText(error, "message") ||
+      getApiErrorText(error, "error") ||
+      asApiError(error)?.message ||
+      fallback,
+  );
 
 export function readApiError(error: unknown) {
   return {

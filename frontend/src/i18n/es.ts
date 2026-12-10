@@ -77,5 +77,25 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Text and accent colors adjust for readability.":
     "Los colores de texto y acento se ajustan para mejorar la legibilidad.",
   "Colors to edit": "Colores a editar",
+  // Backend messages shown as-is; see ./serverMessages.ts.
+  "Playlist not found": "Lista de reproducción no encontrada",
+  "Track not found": "Pista no encontrada",
+  "Album not found": "Álbum no encontrado",
+  "Artist not found": "Artista no encontrado",
+  Forbidden: "Acceso denegado",
+  Unauthorized: "No autorizado",
+  "Not found": "No encontrado",
+  "Authentication required": "Se requiere iniciar sesión",
+  "Internal server error": "Error interno del servidor",
+  "Current password is incorrect": "La contraseña actual es incorrecta",
+  "Couldn't reach Plex": "No se pudo conectar con Plex",
+  "Couldn't reach aurral.org. Try again.":
+    "No se pudo conectar con aurral.org. Inténtalo de nuevo.",
+  "Couldn't reach the server": "No se pudo conectar con el servidor",
+  "Sign in with aurral.org is turned off on this server.":
+    "Iniciar sesión con aurral.org está desactivado en este servidor.",
+  "Track file missing": "Falta el archivo de la pista",
+  "Album metadata is unavailable; try again":
+    "Los metadatos del álbum no están disponibles; inténtalo de nuevo",
   "Added {name} to your library": "{name} añadido a tu biblioteca",
 };
