@@ -10,6 +10,7 @@ import youtubeMusicLogo from "../../../images/logos/youtube-music-color.svg";
 import deezerLogo from "../../../images/logos/deezer-color.svg";
 import { type Flow, type PlaylistStats, type PlaylistStatus } from "../../utils/playlistStats";
 import { getApiErrorText } from "../../utils/api/errors.ts";
+import { tf } from "../../i18n/index.ts";
 import { IMPORT_PROVIDER_LABELS, isNativeImportProvider } from "../../../../lib/importProviders.ts";
 
 export const SYNC_INTERVAL_OPTIONS = [
@@ -45,7 +46,8 @@ export const choiceMenuItem = <T extends { checked: boolean }>({ checked, ...ite
   selected: checked,
 });
 
-export const formatTrackTotal = (count: number) => `${count} ${count === 1 ? "track" : "tracks"}`;
+export const formatTrackTotal = (count: number) =>
+  count === 1 ? tf("{count} track", { count }) : tf("{count} tracks", { count });
 
 export const getFlowActivity = ({
   flow,

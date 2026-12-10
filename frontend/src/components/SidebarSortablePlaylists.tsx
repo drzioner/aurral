@@ -6,6 +6,7 @@ import RouteLink from "./RouteLink";
 import { SortableList } from "./SortableList";
 import { usePlaylistArtwork } from "../hooks/usePlaylistArtwork.ts";
 import { PlaylistArtworkThumb } from "./PlaylistArtworkThumb.tsx";
+import { t } from "../i18n/index.ts";
 
 export type SidebarPlaylistEntry = { id: string; name: string; kind: string; path: string };
 
@@ -72,7 +73,7 @@ export default function SidebarSortablePlaylists({
   return (
     <SortableList
       ids={entries.map(({ id }) => id)}
-      titleOf={(id) => entries.find((entry) => entry.id === id)?.name ?? "Playlist"}
+      titleOf={(id) => entries.find((entry) => entry.id === id)?.name ?? t("Playlist")}
       onReorder={onReorder}
     >
       {entries.map((entry) => (

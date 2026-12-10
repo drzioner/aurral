@@ -44,6 +44,8 @@ const SCOPE = [
   "frontend/src/components/GlobalPlayerBar.tsx",
   "frontend/src/components/Sidebar.tsx",
   "frontend/src/components/SidebarPlaylists.tsx",
+  "frontend/src/components/SidebarSortablePlaylists.tsx",
+  "frontend/src/pages/playlists/playlistPageUtils.ts",
   "frontend/src/components/InboxMenu.tsx",
   "frontend/src/components/UserProfileMenu.tsx",
   "frontend/src/components/GlobalSearch.tsx",
