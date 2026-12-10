@@ -6,6 +6,7 @@ import TooltipButton from "./TooltipButton";
 import Tooltip from "./Tooltip";
 import RouteLink from "./RouteLink";
 import { DotLoader } from "./DotLoader";
+import { t, tf } from "../i18n/index.ts";
 
 type FeedbackAction = "more_like_this" | "less_like_this" | "block_artist";
 type ArtistMenuArtist = { name?: string | null; artistName?: string | null };
@@ -50,8 +51,8 @@ function buildFeedbackItems(
     ...item,
     label:
       item.id === "block_artist" && feedbackUsed.block_artist
-        ? "Unblock artist"
-        : getDiscoveryFeedbackLabel(item.id),
+        ? t("Unblock artist")
+        : t(getDiscoveryFeedbackLabel(item.id)),
     selected: Boolean(feedbackUsed[item.id]),
     onSelect: () => onFeedback(artist, item.id, { isSelected: Boolean(feedbackUsed[item.id]) }),
   }));
@@ -82,11 +83,11 @@ function InlineArtistContextMenu({
       onClick={(event) => event.stopPropagation()}
     >
       {libraryLink ? (
-        <Tooltip content="Open in library">
+        <Tooltip content={t("Open in library")}>
           <RouteLink
             to={libraryLink.to}
             state={libraryLink.state}
-            aria-label="Open in library"
+            aria-label={t("Open in library")}
             className="btn btn-icon-square artist-context-menu__inline-action is-selected"
           >
             <Library className="artist-icon-sm" />
@@ -158,7 +159,7 @@ export function ArtistContextMenu(rawProps: ArtistContextMenuProps) {
     ? [
         {
           id: "open-library",
-          label: "Open in library",
+          label: t("Open in library"),
           icon: Library,
           to: libraryLink.to,
           state: libraryLink.state,
@@ -182,8 +183,8 @@ export function ArtistContextMenu(rawProps: ArtistContextMenuProps) {
     <div className={className} onClick={(event) => event.stopPropagation()}>
       <LibraryItemMenu
         label={labelName}
-        menuLabel={`Artist options for ${labelName}`}
-        triggerLabel={`Artist options for ${labelName}`}
+        menuLabel={tf("Artist options for {name}", { name: labelName })}
+        triggerLabel={tf("Artist options for {name}", { name: labelName })}
         triggerClassName={buttonClassName}
         triggerIcon={<MoreVertical className="artist-icon-sm" aria-hidden="true" />}
         items={[...libraryItems, ...feedbackItems]}

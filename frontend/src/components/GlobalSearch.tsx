@@ -50,7 +50,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getApiErrorMessage, getApiErrorText } from "../utils/api/errors.ts";
 import { asApiError } from "../utils/api/core.ts";
-import { t } from "../i18n/index.ts";
+import { t, tf } from "../i18n/index.ts";
 
 type SuggestionMode = "tag" | "unified";
 type SuggestionItem = SearchSuggestion & {};
@@ -515,11 +515,12 @@ function GlobalSearch() {
         (outcome.kind === "info" ? showInfo : showSuccess)(outcome.message);
       } catch (err) {
         showError(
-          `Could not download the album: ${
-            getApiErrorText(err, "message") ||
-            getApiErrorText(err, "error") ||
-            asApiError(err)?.message
-          }`,
+          tf("Could not download the album: {detail}", {
+            detail:
+              getApiErrorText(err, "message") ||
+              getApiErrorText(err, "error") ||
+              String(asApiError(err)?.message),
+          }),
         );
       } finally {
         setPendingAlbumIds(({ [albumId]: _, ...prev }) => prev);
@@ -532,7 +533,7 @@ function GlobalSearch() {
     async (track: SuggestionTrack, target: PlaylistSelection) => {
       const payload = buildTrackPlaylistPayload(track);
       if (!payload) {
-        showError("Track details are incomplete");
+        showError(t("Track details are incomplete"));
         return;
       }
 
@@ -541,7 +542,7 @@ function GlobalSearch() {
       setPlaylistMenuSavingKey(savingKey);
       try {
         if (target.mode === "new") {
-          const name = String(target.name || "").trim() || "Playlist";
+          const name = String(target.name || "").trim() || t("Playlist");
           await parseResponse(
             staticPlaylistsClient["static-playlists"].$post({
               json: {
@@ -550,7 +551,7 @@ function GlobalSearch() {
               },
             }),
           );
-          showSuccess(`Track saved to ${name}`);
+          showSuccess(tf("Track saved to {name}", { name }));
         } else {
           const targetPlaylist = staticPlaylists.find(
             (playlist) => playlist.id === target.playlistId,
@@ -563,7 +564,7 @@ function GlobalSearch() {
               },
             }),
           );
-          showSuccess(`Track added to ${targetPlaylist?.name || "playlist"}`);
+          showSuccess(tf("Track added to {name}", { name: targetPlaylist?.name || t("playlist") }));
         }
 
         const nextPlaylists = await loadStaticPlaylists();
@@ -571,7 +572,7 @@ function GlobalSearch() {
           setStaticPlaylists(nextPlaylists);
         }
       } catch (err) {
-        const message = getApiErrorMessage(err, "Failed to save track to playlist");
+        const message = getApiErrorMessage(err, t("Failed to save track to playlist"));
         setPlaylistModalError(message);
         showError(message);
       } finally {
@@ -618,7 +619,7 @@ function GlobalSearch() {
             loading={playlistModalLoading}
             saving={playlistMenuSavingKey === savingKey}
             error={playlistModalError}
-            defaultNewPlaylistName={`${item.artistName || "Artist"} Picks`}
+            defaultNewPlaylistName={tf("{name} Picks", { name: item.artistName || t("Artist") })}
             menuVariant="search-suggestion"
             onLoadPlaylists={loadStaticPlaylists}
             onSelect={(target) => handleSearchTrackAdd(item, target)}

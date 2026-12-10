@@ -8,6 +8,7 @@ import { Music, Play } from "./icons";
 import { DotLoader } from "./DotLoader";
 import Tooltip from "./Tooltip";
 import ArtworkImage from "./ArtworkImage";
+import { t, tf } from "../i18n/index.ts";
 
 type ArtistImageProps = {
   mbid?: string | number | null;
@@ -117,7 +118,11 @@ const ArtistImage = (props: ArtistImageProps) => {
       canPlay={canPlayArtistPreview}
       isActive={isArtistPreviewActive}
       isLoading={isLoadingPreview}
-      label={`Play ${artistName || "artist"}${isInLibrary ? "" : " top tracks"}`}
+      label={
+        isInLibrary
+          ? tf("Play {name}", { name: artistName || "artist" })
+          : tf("Play {name} top tracks", { name: artistName || "artist" })
+      }
       onClick={handlePreviewClick}
     />
   );
@@ -139,7 +144,7 @@ const ArtistImage = (props: ArtistImageProps) => {
         srcSet={current.srcSet}
         thumbnail={thumbnail}
         sizes={sizes}
-        alt={alt || "Artist cover"}
+        alt={alt || t("Artist cover")}
         className="artist-image-media"
         onError={() => setFailed((previous) => new Set(previous).add(current.src))}
         loading={loading}

@@ -49,17 +49,17 @@ const isExternalHref = (href: string | null | undefined) =>
 const getInboxSubtitle = (item: InboxListItem) => {
   const metadata = item.metadata;
   if (item.kind === "release") {
-    return ["New release", metadata.artistName].filter(Boolean).join(" · ");
+    return [t("New release"), metadata.artistName].filter(Boolean).join(" · ");
   }
   if (item.kind === "discovery")
-    return ["New artist discovery", item.subtitle].filter(Boolean).join(" · ");
-  if (item.kind === "show") return ["Upcoming show", item.subtitle].filter(Boolean).join(" · ");
+    return [t("New artist discovery"), item.subtitle].filter(Boolean).join(" · ");
+  if (item.kind === "show") return [t("Upcoming show"), item.subtitle].filter(Boolean).join(" · ");
   if (item.kind === "news")
-    return ["Library artist news", item.subtitle].filter(Boolean).join(" · ");
+    return [t("Library artist news"), item.subtitle].filter(Boolean).join(" · ");
   if (item.kind === "recommendedNews")
-    return ["Recommended artist news", item.subtitle].filter(Boolean).join(" · ");
+    return [t("Recommended artist news"), item.subtitle].filter(Boolean).join(" · ");
   if (item.kind === "pluginUpdate")
-    return ["Plugin update", item.subtitle].filter(Boolean).join(" · ");
+    return [t("Plugin update"), item.subtitle].filter(Boolean).join(" · ");
   return item.subtitle;
 };
 
@@ -90,7 +90,7 @@ function FriendRequestActions({ handle }: { handle: string }) {
         type="button"
         className="btn btn-secondary btn-sm"
         disabled={busy}
-        onClick={() => remove.mutate({ handle, done: `Declined @${handle}.` })}
+        onClick={() => remove.mutate({ handle, done: tf("Declined @{handle}.", { handle }) })}
       >
         {t("Decline")}
       </button>
@@ -112,7 +112,7 @@ function parseInboxItemMeta(item: InboxListItem) {
   const baseSubtitle = getInboxSubtitle(item);
   const subtitle =
     item.kind === "show" && Number(item.expiresAt) <= Date.now()
-      ? [baseSubtitle, "Passed"].filter(Boolean).join(" · ")
+      ? [baseSubtitle, t("Passed")].filter(Boolean).join(" · ")
       : baseSubtitle;
   const artistNameForLink = String(
     item.metadata.artistName || (item.kind === "discovery" ? item.title : ""),
@@ -539,7 +539,7 @@ function InboxMenu() {
         showError(
           getApiErrorText(error, "error") ||
             asApiError(error)?.message ||
-            `Failed to read ${item.title}`,
+            tf("Failed to read {title}", { title: item.title }),
         );
       });
     }
@@ -552,7 +552,7 @@ function InboxMenu() {
     try {
       await itemMutation.mutateAsync({ id: item.id, action: "dismiss" });
     } catch (error) {
-      showError(getApiErrorMessage(error, `Failed to update ${item.title}`));
+      showError(getApiErrorMessage(error, tf("Failed to update {title}", { title: item.title })));
     } finally {
       setPendingActions((current) => {
         const next = { ...current };
@@ -566,7 +566,7 @@ function InboxMenu() {
     try {
       await readAllMutation.mutateAsync();
     } catch (error) {
-      showError(getApiErrorMessage(error, "Failed to mark Inbox items as read"));
+      showError(getApiErrorMessage(error, t("Failed to mark Inbox items as read")));
       return;
     }
   };

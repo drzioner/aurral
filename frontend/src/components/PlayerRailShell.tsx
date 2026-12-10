@@ -12,6 +12,7 @@ import {
 import { flushSync } from "react-dom";
 import { ChevronLeft } from "./icons";
 import TooltipButton from "./TooltipButton";
+import { t } from "../i18n/index.ts";
 
 const PlayerQueuePanel = lazy(() =>
   import("./PlayerQueue").then((module) => ({ default: module.PlayerQueuePanel })),
@@ -27,10 +28,10 @@ const RAIL_WIDTH_MAX = 480;
 const RAIL_WIDTH_DEFAULT = 352;
 
 export const PANEL_VIEWS = [
-  { id: "now", label: "Now" },
-  { id: "queue", label: "Queue" },
-  { id: "lyrics", label: "Lyrics" },
-  { id: "friends", label: "Friends" },
+  { id: "now", label: t("Now") },
+  { id: "queue", label: t("Queue") },
+  { id: "lyrics", label: t("Lyrics") },
+  { id: "friends", label: t("Friends") },
 ] as const;
 
 export type PlayerPanelView = (typeof PANEL_VIEWS)[number]["id"];
@@ -162,7 +163,7 @@ function PlayerRailEdge({ rail, hidden }: { rail: PlayerRailState; hidden: boole
   return (
     <TooltipButton
       ref={rail.edgeRef}
-      label="Show panel"
+      label={t("Show panel")}
       className={`btn btn-ghost player-rail-edge${hidden ? " is-open" : ""}`}
       onClick={() => rail.setOpen(true)}
     >
@@ -203,7 +204,7 @@ export function PlayerRail({ rail }: { rail: PlayerRailState }) {
         <div
           className={`player-rail-resize-handle${resizing ? " is-active" : ""}`}
           role="separator"
-          aria-label="Resize panel"
+          aria-label={t("Resize panel")}
           aria-orientation="vertical"
           aria-valuemin={RAIL_WIDTH_MIN}
           aria-valuemax={maxWidth}

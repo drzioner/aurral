@@ -53,7 +53,7 @@ type SidebarNavItem = {
 
 function resolveSidebarLinkAriaLabel(isIcons: boolean, label: string, showActivityDot: boolean) {
   if (!isIcons) return undefined;
-  return showActivityDot ? `${t(label)} (active)` : t(label);
+  return showActivityDot ? `${t(label)} ${t("(active)")}` : t(label);
 }
 
 function SidebarBrand({
@@ -140,7 +140,7 @@ function SidebarNavList({
               {!isIcons && (
                 <span className="sidebar-link__label">
                   {t(item.label)}
-                  {showActivityDot ? <span className="sr-only"> (active)</span> : null}
+                  {showActivityDot ? <span className="sr-only">{` ${t("(active)")}`}</span> : null}
                 </span>
               )}
               {isIcons && <span className="sidebar-tooltip">{t(item.label)}</span>}

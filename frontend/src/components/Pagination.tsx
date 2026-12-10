@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from "./icons";
 import TooltipButton from "./TooltipButton";
 import { Select } from "./Select";
 import { paginationPages, paginationRange } from "../utils/pagination.ts";
+import { t, tf } from "../i18n/index.ts";
 
 type NumberedPaginationOptions = {
   total: number | null;
@@ -20,10 +21,10 @@ function PaginationSizeControl({
   return (
     <>
       <div className="native-library-pagination__size">
-        {numbered.total === null ? "Items per group" : "Items per page"}
+        {numbered.total === null ? t("Items per group") : t("Items per page")}
         <Select
           className=""
-          aria-label={numbered.total === null ? "Items per group per page" : "Items per page"}
+          aria-label={numbered.total === null ? t("Items per group per page") : t("Items per page")}
           value={numbered.pageSize}
           options={numbered.pageSizes.map((size) => ({ value: size, label: String(size) }))}
           onChange={numbered.onPageSize}
@@ -66,8 +67,8 @@ export default function Pagination({
         className="native-library-icon-button"
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
-        label="Previous page"
-        aria-label="Previous page"
+        label={t("Previous page")}
+        aria-label={t("Previous page")}
       >
         <ArrowLeft aria-hidden="true" />
       </TooltipButton>
@@ -83,7 +84,7 @@ export default function Pagination({
               type="button"
               className={`native-library-icon-button${entry === page ? " is-active" : ""}`}
               aria-current={entry === page ? "page" : undefined}
-              aria-label={`Page ${entry}`}
+              aria-label={tf("Page {n}", { n: entry })}
               onClick={() => onChange(entry)}
             >
               {entry}
@@ -91,14 +92,16 @@ export default function Pagination({
           ),
         )
       ) : (
-        <span>{hasMore ? `Page ${page}` : `Page ${page} of ${pageCount}`}</span>
+        <span>
+          {hasMore ? tf("Page {n}", { n: page }) : tf("Page {n} of {m}", { n: page, m: pageCount })}
+        </span>
       )}
       <TooltipButton
         className="native-library-icon-button"
         onClick={() => onChange(page + 1)}
         disabled={page >= pageCount && !hasMore}
-        label="Next page"
-        aria-label="Next page"
+        label={t("Next page")}
+        aria-label={t("Next page")}
       >
         <ArrowRight aria-hidden="true" />
       </TooltipButton>

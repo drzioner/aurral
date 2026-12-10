@@ -9,6 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AlertCircle, CheckCircle, Info, TriangleAlert, X, type IconComponent } from "./icons";
+import { t } from "../i18n/index.ts";
 
 const TOAST_ICONS = {
   success: CheckCircle,
@@ -181,7 +182,7 @@ function Toast({ toast, onDismiss, index }: ToastProps) {
         type="button"
         className="app-toast__close"
         onClick={dismiss}
-        aria-label="Dismiss notification"
+        aria-label={t("Dismiss notification")}
       >
         <X aria-hidden="true" />
       </button>
@@ -199,7 +200,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
     <div className="app-toast-container">
       <section
         className="app-toast-stack"
-        aria-label="Notifications"
+        aria-label={t("Notifications")}
         aria-live="polite"
         tabIndex={-1}
       >
