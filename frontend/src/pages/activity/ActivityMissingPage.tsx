@@ -26,7 +26,8 @@ import { queryClient, queryKeys } from "../../queryClient.ts";
 import { usePlaylistStatusQuery } from "../../hooks/usePlaylistStatusQuery.ts";
 import { buildWantedPath, WANTED_VIEWS } from "../../navigation/activityNavConfig";
 import ActivityToolbar from "./ActivityToolbar";
-import { t } from "../../i18n/index.ts";
+import { t, tf } from "../../i18n/index.ts";
+import { translateServerMessage } from "../../i18n/serverMessages.ts";
 import ActivityInfoModal from "./ActivityInfoModal";
 import ManualMissingSearchModal from "./ManualMissingSearchModal";
 import { getMissingJobKey, isCutoffUnmetJob, isMissingJob } from "./activityMissingUtils.ts";
@@ -92,23 +93,27 @@ function resolveMissingJobCopy(
 ) {
   if (isWorking) {
     return {
-      hint: isMissing ? "Adding re-search to Queue" : "Adding upgrade search to Queue",
-      statusLabel: isMissing ? "Re-searching" : "Queuing upgrade",
-      actionLabel: "Queuing search",
+      hint: isMissing ? t("Adding re-search to Queue") : t("Adding upgrade search to Queue"),
+      statusLabel: isMissing ? t("Re-searching") : t("Queuing upgrade"),
+      actionLabel: t("Queuing search"),
     };
   }
   if (isMissing) {
     return {
-      hint: job.error || operationLabel,
-      statusLabel: "Missing",
-      actionLabel: "Re-search track",
+      hint: (job.error && translateServerMessage(job.error)) || operationLabel,
+      statusLabel: t("Missing"),
+      actionLabel: t("Re-search track"),
     };
   }
-  const qualityReason = job.qualityState === "below-floor" ? "Below cutoff" : "Upgrade available";
+  const qualityReason =
+    job.qualityState === "below-floor" ? t("Below cutoff") : t("Upgrade available");
   return {
-    hint: `${job.qualityLabel || "Unknown quality"} · ${qualityReason}`,
-    statusLabel: "Cutoff unmet",
-    actionLabel: "Search for upgrade",
+    hint: tf("{quality} · {reason}", {
+      quality: job.qualityLabel || t("Unknown quality"),
+      reason: qualityReason,
+    }),
+    statusLabel: t("Cutoff unmet"),
+    actionLabel: t("Search for upgrade"),
   };
 }
 
@@ -139,7 +144,7 @@ function MissingJobRow({
   onManualSearch: (job: MissingPageJob) => void;
 }) {
   const isMissing = isMissingJob(job);
-  const operationLabel = playlist?.name || "Aurral operation";
+  const operationLabel = playlist?.name || t("Aurral operation");
   const meta = [job.artistName, job.albumName].filter(Boolean).join(" · ") || operationLabel;
   const { hint, statusLabel, actionLabel } = resolveMissingJobCopy(
     job,
@@ -149,7 +154,7 @@ function MissingJobRow({
   );
   const StatusIcon = isMissing ? AlertCircle : ArrowUpCircle;
   const statusTone = isMissing ? "failed" : "pending";
-  const trackLabel = job.trackName || "Unknown track";
+  const trackLabel = job.trackName || t("Unknown track");
 
   return (
     <article className="activity-row">
@@ -184,7 +189,7 @@ function MissingJobRow({
             className="native-library-icon-button"
             onClick={() => onManualSearch(job)}
             disabled={isWorking}
-            label="Choose a download manually"
+            label={t("Choose a download manually")}
           >
             <ListFilter aria-hidden="true" />
           </TooltipButton>
@@ -200,7 +205,7 @@ function MissingJobRow({
         <TooltipButton
           className="native-library-icon-button"
           onClick={() => onInfo({ ...job, playlistName: operationLabel })}
-          label={`Show ${job.trackName || "track"} details`}
+          label={tf("Show {name} details", { name: job.trackName || t("track") })}
         >
           <Info aria-hidden="true" />
         </TooltipButton>
@@ -224,8 +229,8 @@ function SearchAllButton({
   if (searchingAll) icon = <DotLoader size="sm" label={null} />;
   else if (showingCutoff) icon = <ArrowUpCircle aria-hidden="true" />;
 
-  let label = "Search all";
-  if (searchingAll) label = showingCutoff ? "Queuing upgrades" : "Re-searching all";
+  let label = t("Search all");
+  if (searchingAll) label = showingCutoff ? t("Queuing upgrades") : t("Re-searching all");
 
   return (
     <button
@@ -244,19 +249,21 @@ function SearchAllButton({
 function resolveMissingEmptyCopy(hasFilter: boolean, showingCutoff: boolean) {
   if (hasFilter) {
     return {
-      title: "No tracks match your filter",
-      message: `${showingCutoff ? "No cutoff-unmet" : "No missing"} tracks match your filter.`,
+      title: t("No tracks match your filter"),
+      message: showingCutoff
+        ? t("No cutoff-unmet tracks match your filter.")
+        : t("No missing tracks match your filter."),
     };
   }
   if (showingCutoff) {
     return {
-      title: "No cutoff gaps",
-      message: "Every track meets the quality cutoff or has an upgrade in progress.",
+      title: t("No cutoff gaps"),
+      message: t("Every track meets the quality cutoff or has an upgrade in progress."),
     };
   }
   return {
-    title: "No missing tracks",
-    message: "Every requested track is available or in progress.",
+    title: t("No missing tracks"),
+    message: t("Every requested track is available or in progress."),
   };
 }
 
@@ -296,7 +303,7 @@ function MissingJobsContent({
       <StatePanel
         role="alert"
         icon={<AlertCircle />}
-        title="Couldn’t load wanted tracks"
+        title={t("Couldn’t load wanted tracks")}
         message={error}
         onRetry={onRetry}
       />
@@ -328,7 +335,7 @@ function MissingJobsContent({
       <Pagination
         page={pageIndex}
         pageCount={pageCount}
-        label={`${showingCutoff ? "Cutoff unmet" : "Missing"} pages`}
+        label={tf("{view} pages", { view: showingCutoff ? t("Cutoff unmet") : t("Missing") })}
         onChange={onChangePage}
       />
     </div>
@@ -337,8 +344,8 @@ function MissingJobsContent({
 
 function resolveWantedLoadError(jobsError: Error | null, statusError: Error | null) {
   return (
-    getApiErrorText(jobsError, "message") ||
-    getApiErrorText(statusError, "message") ||
+    translateServerMessage(getApiErrorText(jobsError, "message") ?? "") ||
+    translateServerMessage(getApiErrorText(statusError, "message") ?? "") ||
     jobsError?.message ||
     statusError?.message ||
     ""
@@ -372,7 +379,7 @@ export default function ActivityMissingPage() {
     <PageSectionMobileNav
       sections={WANTED_VIEWS}
       activeId={activeTab}
-      label="Wanted"
+      label={t("Wanted")}
       getSectionPath={buildWantedPath}
       selectId="wanted-view-select"
     />
@@ -448,8 +455,8 @@ export default function ActivityMissingPage() {
       });
       showSuccess(
         isMissing
-          ? `Re-searching ${job.trackName || "track"}`
-          : `Upgrade search queued for ${job.trackName || "track"}`,
+          ? tf("Re-searching {name}", { name: job.trackName || t("track") })
+          : tf("Upgrade search queued for {name}", { name: job.trackName || t("track") }),
       );
     } catch (requestError) {
       setWorkingIds((current) => {
@@ -460,7 +467,7 @@ export default function ActivityMissingPage() {
       showError(
         getApiErrorMessage(
           requestError,
-          isMissing ? "Failed to re-search track" : "Failed to search for an upgrade",
+          t(isMissing ? "Failed to re-search track" : "Failed to search for an upgrade"),
         ),
       );
     }
@@ -485,7 +492,7 @@ export default function ActivityMissingPage() {
           return next;
         });
         void jobsQuery.refetch();
-        showSuccess("Searching for upgrades in the background");
+        showSuccess(t("Searching for upgrades in the background"));
       } else {
         await parseResponse(playlistJobsClient["research-missing"].$post());
         queryClient.setQueryData<MissingPageJob[]>(queryKeys.wantedJobs, (current) =>
@@ -496,7 +503,11 @@ export default function ActivityMissingPage() {
           for (const id of ids) delete next[id];
           return next;
         });
-        showSuccess(`Re-searching ${ids.size} missing track${ids.size === 1 ? "" : "s"}`);
+        showSuccess(
+          ids.size === 1
+            ? t("Re-searching 1 missing track")
+            : tf("Re-searching {count} missing tracks", { count: ids.size }),
+        );
       }
     } catch (requestError) {
       setWorkingIds((current) => {
@@ -509,7 +520,7 @@ export default function ActivityMissingPage() {
       showError(
         getApiErrorMessage(
           requestError,
-          showingCutoff ? "Failed to search for upgrades" : "Failed to re-search missing tracks",
+          t(showingCutoff ? "Failed to search for upgrades" : "Failed to re-search missing tracks"),
         ),
       );
     } finally {
@@ -536,7 +547,7 @@ export default function ActivityMissingPage() {
 
   if (loading) {
     return (
-      <section className="activity-page__missing" aria-label="Wanted tracks">
+      <section className="activity-page__missing" aria-label={t("Wanted tracks")}>
         {wantedMobileNav}
         <ActivityToolbar
           filterValue={filterValue}
@@ -544,7 +555,7 @@ export default function ActivityMissingPage() {
           action={searchAllButton}
           placeholder={filterPlaceholder}
         />
-        <SkeletonStatus label="Loading wanted tracks">
+        <SkeletonStatus label={t("Loading wanted tracks")}>
           <SkeletonActivityList count={8} hint actions={3} />
         </SkeletonStatus>
       </section>
@@ -552,7 +563,7 @@ export default function ActivityMissingPage() {
   }
 
   return (
-    <section className="activity-page__missing" aria-label="Wanted tracks">
+    <section className="activity-page__missing" aria-label={t("Wanted tracks")}>
       {wantedMobileNav}
       <ActivityToolbar
         filterValue={filterValue}
@@ -585,14 +596,14 @@ export default function ActivityMissingPage() {
           queryClient.setQueryData<MissingPageJob[]>(jobsQueryKey, (current) =>
             (current ?? []).filter((entry) => getMissingJobKey(entry) !== id),
           );
-          showSuccess(`Downloading ${job.trackName || "selected track"}`);
+          showSuccess(tf("Downloading {name}", { name: job.trackName || t("selected track") }));
         }}
         onLocalFile={(job) => {
           const id = getMissingJobKey(job);
           queryClient.setQueryData<MissingPageJob[]>(jobsQueryKey, (current) =>
             (current ?? []).filter((entry) => getMissingJobKey(entry) !== id),
           );
-          showSuccess(`Added ${job.trackName || "selected track"}`);
+          showSuccess(tf("Added {name}", { name: job.trackName || t("selected track") }));
         }}
       />
     </section>

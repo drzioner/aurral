@@ -73,14 +73,14 @@ function DiskSearchStatus({
   if (error) {
     return (
       <p className="artist-error-text" role="alert">
-        {getApiErrorMessage(error, "Could not search that folder.")}
+        {getApiErrorMessage(error, t("Could not search that folder."))}
       </p>
     );
   }
   if (!results || (isFetching && results.entries.length === 0)) {
     return (
       <p className="disk-file-panel__status">
-        <DotLoader size="sm" label={null} /> Searching…
+        <DotLoader size="sm" label={null} /> {t("Searching…")}
       </p>
     );
   }
@@ -126,7 +126,7 @@ function DiskBrowserBody({
         {results && results.entries.length > 0 ? (
           <ul
             className="disk-file-panel__list"
-            aria-label="Matching folders and audio files"
+            aria-label={t("Matching folders and audio files")}
             aria-busy={searchFetching}
           >
             {results.entries.map((entry) => (
@@ -149,7 +149,7 @@ function DiskBrowserBody({
   if (!data || (!data.parent && data.entries.length === 0)) return null;
   const parentPath = data.parent;
   return (
-    <ul className="disk-file-panel__list" aria-label="Folders and audio files">
+    <ul className="disk-file-panel__list" aria-label={t("Folders and audio files")}>
       {parentPath ? (
         <li>
           <button
@@ -196,7 +196,7 @@ function DiskPathForm({
   return (
     <form className="manual-search-modal__controls" onSubmit={onSubmit}>
       <label className="artist-field-label" htmlFor="disk-file-path">
-        File path
+        {t("File path")}
       </label>
       <div className="manual-search-modal__source-row">
         <input
@@ -215,17 +215,18 @@ function DiskPathForm({
           className="btn btn-secondary btn-sm manual-search-modal__action"
           disabled={busy || !typed.trim()}
         >
-          {checking ? "Checking…" : "Use path"}
+          {checking ? t("Checking…") : t("Use path")}
         </button>
       </div>
       {error ? (
         <p className="artist-error-text" role="alert">
-          {getApiErrorMessage(error, "Could not check that file.")}
+          {getApiErrorMessage(error, t("Could not check that file."))}
         </p>
       ) : null}
       <p className="disk-file-panel__hint">
-        Paste a path as Aurral or a download client sees it, or choose a file below. Aurral copies
-        it into the Library and leaves the original where it is.
+        {t(
+          "Paste a path as Aurral or a download client sees it, or choose a file below. Aurral copies it into the Library and leaves the original where it is.",
+        )}
       </p>
     </form>
   );
@@ -249,8 +250,8 @@ function DiskSearchInput({
         autoCorrect="off"
         spellCheck={false}
         value={search}
-        placeholder="Search this folder"
-        aria-label="Search folders and audio files in this folder"
+        placeholder={t("Search this folder")}
+        aria-label={t("Search folders and audio files in this folder")}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && search) {
@@ -262,7 +263,7 @@ function DiskSearchInput({
         disabled={disabled}
       />
       {search ? (
-        <TooltipButton label="Clear search" onClick={() => onChange("")} className="btn">
+        <TooltipButton label={t("Clear search")} onClick={() => onChange("")} className="btn">
           <X aria-hidden="true" />
         </TooltipButton>
       ) : null}
@@ -298,7 +299,7 @@ function DiskBrowserFooterStatus({
     <>
       {listingFetching && !hasData ? (
         <p className="disk-file-panel__status">
-          <DotLoader size="sm" label={null} /> Loading…
+          <DotLoader size="sm" label={null} /> {t("Loading…")}
         </p>
       ) : null}
       {!searching && hasData && emptyEntries ? (
@@ -306,7 +307,7 @@ function DiskBrowserFooterStatus({
       ) : null}
       {listingError ? (
         <p className="artist-error-text" role="alert">
-          {getApiErrorMessage(listingError, "Could not browse that folder.")}
+          {getApiErrorMessage(listingError, t("Could not browse that folder."))}
         </p>
       ) : null}
     </>
@@ -416,7 +417,7 @@ export function DiskFilePanel({
       <div className="disk-file-panel__browser" aria-busy={listing.isFetching}>
         {roots.length > 1 ? (
           <Select
-            aria-label="Storage root"
+            aria-label={t("Storage root")}
             value={currentRoot}
             options={roots.map((root) => ({ value: root, label: root }))}
             disabled={busy}
@@ -424,7 +425,7 @@ export function DiskFilePanel({
           />
         ) : null}
         <DiskSearchInput search={search} disabled={busy || !data} onChange={setSearch} />
-        <p className="disk-file-panel__location">{data?.displayPath || "Storage"}</p>
+        <p className="disk-file-panel__location">{data?.displayPath || t("Storage")}</p>
         <DiskBrowserBody
           searching={searching}
           results={results}
@@ -446,7 +447,7 @@ export function DiskFilePanel({
       </div>
       {selectedPath ? (
         <p className="disk-file-panel__selected">
-          Selected: <span>{selectedPath}</span>
+          {t("Selected:")} <span>{selectedPath}</span>
         </p>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ActivityStatus } from "../../../../lib/activity.ts";
+import { t } from "../../i18n/index.ts";
 
 type StatusTab = { id: ActivityStatus; label: string; count: number };
 
@@ -18,10 +19,10 @@ export default function ActivityStatusTabs({
   onChange,
   action = null,
 }: ActivityStatusTabsProps) {
-  const tabs = [{ id: null, label: "All", count: total }, ...filters];
+  const tabs = [{ id: null, label: t("All"), count: total }, ...filters];
   return (
     <div className="activity-toolbar">
-      <div className="activity-status-tabs" role="group" aria-label="Filter by status">
+      <div className="activity-status-tabs" role="group" aria-label={t("Filter by status")}>
         {tabs.map((tab) => (
           <button
             key={tab.id ?? "all"}
@@ -30,7 +31,7 @@ export default function ActivityStatusTabs({
             aria-pressed={tab.id === active}
             onClick={() => onChange(tab.id)}
           >
-            {tab.label}
+            {t(tab.label)}
             {tab.count != null ? (
               <span className="activity-status-tab__count">{tab.count}</span>
             ) : null}

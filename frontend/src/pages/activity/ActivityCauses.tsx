@@ -14,6 +14,7 @@ import { SettingsLink } from "../../navigation/settingsRoute";
 import { flowPath, playlistPath } from "../../navigation/playlistPaths";
 import { formatDate } from "../../utils/dateTime.ts";
 import { formatTimelineTime } from "./activityListUtils";
+import { t, tf } from "../../i18n/index.ts";
 
 const CAUSE_ICONS = {
   request: Download,
@@ -27,21 +28,26 @@ const CAUSE_ICONS = {
 
 type CauseLink = { to: string; label: string; settings?: true };
 
-const subjectText = ({ subject, subjects }: ActivityCauseGroup, noun: string) =>
-  subject ?? (subjects > 1 ? `${subjects} ${noun}s` : null);
+// `pluralTemplate` is a full tf() key such as "{count} albums".
+const subjectText = ({ subject, subjects }: ActivityCauseGroup, pluralTemplate: string) =>
+  subject ?? (subjects > 1 ? tf(pluralTemplate, { count: subjects }) : null);
 
 function describePlaylistOrFlowCause(group: ActivityCauseGroup) {
   if (group.kind === "flow") {
     return {
-      title: group.name ?? "Flow",
-      why: "flow refresh",
-      link: group.playlistId ? { to: flowPath(group.playlistId), label: "Open flow" } : null,
+      title: group.name ?? t("Flow"),
+      why: t("flow refresh"),
+      link: group.playlistId ? { to: flowPath(group.playlistId), label: t("Open flow") } : null,
     };
   }
   return {
-    title: group.name ?? "Playlist",
-    why: group.syncedFrom ? `synced from ${group.syncedFrom}` : "added to the playlist",
-    link: group.playlistId ? { to: playlistPath(group.playlistId), label: "Open playlist" } : null,
+    title: group.name ?? t("Playlist"),
+    why: group.syncedFrom
+      ? tf("synced from {name}", { name: group.syncedFrom })
+      : t("added to the playlist"),
+    link: group.playlistId
+      ? { to: playlistPath(group.playlistId), label: t("Open playlist") }
+      : null,
   };
 }
 
@@ -54,27 +60,33 @@ function describeCause(
   }
   if (group.kind === "upgrade") {
     return {
-      title: "Quality upgrades",
-      why: "below your quality cutoff",
-      link: isAdmin ? { to: "downloads/quality", label: "Quality settings", settings: true } : null,
+      title: t("Quality upgrades"),
+      why: t("below your quality cutoff"),
+      link: isAdmin
+        ? { to: "downloads/quality", label: t("Quality settings"), settings: true }
+        : null,
     };
   }
   if (group.kind === "missing") {
-    const albums = subjectText(group, "album");
+    const albums = subjectText(group, "{count} albums");
     return {
-      title: "Missing tracks",
-      why: albums && `searching again on ${albums}`,
-      link: { to: "/activity/missing", label: "Missing" },
+      title: t("Missing tracks"),
+      why: albums && tf("searching again on {albums}", { albums }),
+      link: { to: "/activity/missing", label: t("Missing") },
     };
   }
   if (group.kind === "monitoring") {
-    const artists = subjectText(group, "artist");
-    return { title: "Artist monitoring", why: artists && `new music from ${artists}`, link: null };
+    const artists = subjectText(group, "{count} artists");
+    return {
+      title: t("Artist monitoring"),
+      why: artists && tf("new music from {artists}", { artists }),
+      link: null,
+    };
   }
   if (group.kind === "share") {
-    return { title: "Share links", why: "music shared with you", link: null };
+    return { title: t("Share links"), why: t("music shared with you"), link: null };
   }
-  return { title: "Requests", why: null, link: null };
+  return { title: t("Requests"), why: null, link: null };
 }
 
 function CauseActionLink({ link }: { link: CauseLink | null }) {
@@ -114,7 +126,7 @@ export default function ActivityCauses({
 }) {
   if (!causes.length) return null;
   return (
-    <div className="activity-causes" role="group" aria-label="Why downloads are queued">
+    <div className="activity-causes" role="group" aria-label={t("Why downloads are queued")}>
       {causes.map((group) => {
         const { title, why, link } = describeCause(group, isAdmin);
         const Icon = CAUSE_ICONS[group.kind];
@@ -135,7 +147,7 @@ export default function ActivityCauses({
               </span>
               <span className="activity-cause__count">
                 {group.count}
-                {since ? ` · since ${since}` : null}
+                {since ? ` ${tf("· since {date}", { date: since })}` : null}
               </span>
             </button>
             <CauseActionLink link={link} />

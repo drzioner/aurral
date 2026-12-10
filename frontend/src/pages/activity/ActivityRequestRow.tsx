@@ -23,6 +23,7 @@ import {
 import Tooltip from "../../components/Tooltip";
 import RouteLink from "../../components/RouteLink";
 import type { QueueEntry } from "../../utils/audioQueue.ts";
+import { t, tf } from "../../i18n/index.ts";
 
 export type ActivityRowActionProps = {
   reviewingJobs: Record<string, "approve" | "deny">;
@@ -56,7 +57,14 @@ const DEFAULT_STATUS_META = { icon: Clock, fallbackLabel: "Requested", tone: "pe
 
 export function getStatusMeta(request: ActivityRequest) {
   const entry = STATUS_META_BY_STATUS[request.status] ?? DEFAULT_STATUS_META;
-  return { icon: entry.icon, label: request.statusLabel || entry.fallbackLabel, tone: entry.tone };
+  const label = request.statusLabel || entry.fallbackLabel;
+  // "Requested" already exists as a dictionary key for friend requests
+  // ("Enviada"), so it cannot be reused for an activity status here.
+  return {
+    icon: entry.icon,
+    label: label === "Requested" ? label : t(label),
+    tone: entry.tone,
+  };
 }
 
 export function getRequestTitle(request: ActivityRequest) {
@@ -64,7 +72,7 @@ export function getRequestTitle(request: ActivityRequest) {
     String(request.trackName || "").trim() ||
     String(request.albumName || "").trim() ||
     String(request.title || "").trim() ||
-    "Activity"
+    t("Activity")
   );
 }
 
@@ -76,7 +84,7 @@ function getRequestMeta(request: ActivityRequest, title: string) {
     artist,
     describeRequestCause(request) ?? (isTrack && album !== title ? album : null),
   ].filter(Boolean);
-  return values.join(" · ") || String(request.subtitle || "").trim() || "Aurral activity";
+  return values.join(" · ") || String(request.subtitle || "").trim() || t("Aurral activity");
 }
 
 export const isBlockedTrack = (request: ActivityRequest) =>
@@ -118,7 +126,7 @@ function ReviewActionButtons({
         onClick={() => onApprove(jobId)}
         disabled={busy}
         aria-busy={isApproving}
-        label="Approve track"
+        label={t("Approve track")}
       >
         {isApproving ? <DotLoader size="sm" label={null} /> : <CheckCircle2 aria-hidden="true" />}
       </TooltipButton>
@@ -127,7 +135,7 @@ function ReviewActionButtons({
         onClick={() => onDeny(jobId)}
         disabled={busy}
         aria-busy={isDenying}
-        label="Deny track"
+        label={t("Deny track")}
       >
         {isDenying ? <DotLoader size="sm" label={null} /> : <XCircle aria-hidden="true" />}
       </TooltipButton>
@@ -136,8 +144,8 @@ function ReviewActionButtons({
 }
 
 function getRetryActionLabel(retrying: boolean, canCancel: boolean) {
-  if (retrying) return "Restarting download";
-  return canCancel ? "Restart download" : "Retry download";
+  if (retrying) return t("Restarting download");
+  return canCancel ? t("Restart download") : t("Retry download");
 }
 
 function ControlActionButtons({
@@ -170,7 +178,7 @@ function ControlActionButtons({
           onClick={() => onCancel(request.jobId)}
           disabled={busy}
           aria-busy={cancelling}
-          label={cancelling ? "Cancelling download" : "Cancel download"}
+          label={cancelling ? t("Cancelling download") : t("Cancel download")}
         >
           {cancelling ? <DotLoader size="sm" label={null} /> : <X aria-hidden="true" />}
         </TooltipButton>
@@ -180,7 +188,7 @@ function ControlActionButtons({
           className="native-library-icon-button"
           onClick={() => onManualSearch(request)}
           disabled={busy}
-          label="Choose a download manually"
+          label={t("Choose a download manually")}
         >
           <ListFilter aria-hidden="true" />
         </TooltipButton>
@@ -223,7 +231,7 @@ function resolveReviewTrackName(request: ActivityRequest) {
   return (
     String(request.trackName || "").trim() ||
     request.title.replace(/^Review needed for /, "") ||
-    "track"
+    t("track")
   );
 }
 
@@ -257,7 +265,7 @@ export function ActivityRowActions({
         <TooltipButton
           className="native-library-icon-button"
           onClick={() => onPreview({ ...request, trackName })}
-          label={isThisPlaying ? "Pause preview" : "Preview track"}
+          label={isThisPlaying ? t("Pause preview") : t("Preview track")}
         >
           {isThisPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </TooltipButton>
@@ -283,7 +291,7 @@ export function ActivityRowActions({
       <TooltipButton
         className="native-library-icon-button"
         onClick={() => onInfo?.(request)}
-        label={`Show ${getRequestTitle(request)} details`}
+        label={tf("Show {name} details", { name: getRequestTitle(request) })}
       >
         <Info aria-hidden="true" />
       </TooltipButton>
@@ -316,7 +324,7 @@ export default function ActivityRequestRow({
               <RouteLink
                 to={request.href}
                 className="activity-row__title-button"
-                aria-label={`Open ${rowLabel}`}
+                aria-label={tf("Open {name}", { name: rowLabel })}
               >
                 {displayTitle}
               </RouteLink>

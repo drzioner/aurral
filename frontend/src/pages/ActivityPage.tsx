@@ -51,7 +51,8 @@ import StatePanel from "../components/StatePanel";
 import { ConfirmModal } from "../components/ConfirmModal";
 import Pagination from "../components/Pagination";
 import { useClampPage, usePageParam } from "../hooks/usePageParam.ts";
-import { t } from "../i18n/index.ts";
+import { t, tf } from "../i18n/index.ts";
+import { translateServerMessage } from "../i18n/serverMessages.ts";
 
 type ActivityPageData = Omit<InferResponseType<typeof requestsClient.page.$get, 200>, "items"> & {
   items: ActivityRequest[];
@@ -100,15 +101,15 @@ const HISTORY_EMPTY_STATE = {
 };
 
 function getActivityViewLabel(activeView: string, isCutoffView: boolean) {
-  if (activeView === "missing") return isCutoffView ? "Cutoff unmet" : "Missing";
-  return ACTIVITY_VIEWS.find((entry) => entry.id === activeView)?.label || "Activity";
+  if (activeView === "missing") return t(isCutoffView ? "Cutoff unmet" : "Missing");
+  return t(ACTIVITY_VIEWS.find((entry) => entry.id === activeView)?.label || "Activity");
 }
 
 function getActivityDocumentTitle(activeView: string, isCutoffView: boolean) {
-  if (activeView === "queue") return "Queued - Activity";
-  if (activeView === "history") return "History - Activity";
-  if (activeView === "missing") return `${isCutoffView ? "Cutoff unmet" : "Missing"} - Wanted`;
-  return "Activity";
+  if (activeView === "queue") return t("Queued - Activity");
+  if (activeView === "history") return t("History - Activity");
+  if (activeView === "missing") return t(`${isCutoffView ? "Cutoff unmet" : "Missing"} - Wanted`);
+  return t("Activity");
 }
 
 function applyDownloadControlUpdate(
@@ -116,13 +117,13 @@ function applyDownloadControlUpdate(
   action: "cancel" | "retry",
   cancelling: boolean,
 ): ActivityRequest {
-  const trackLabel = item.trackName || "track";
+  const trackLabel = item.trackName || t("track");
   if (action === "retry") {
     return {
       ...item,
       status: "processing",
-      statusLabel: "Searching",
-      title: `Searching for ${trackLabel}`,
+      statusLabel: t("Searching"),
+      title: tf("Searching for {name}", { name: trackLabel }),
       inQueue: true,
       requestedAt: new Date().toISOString(),
     };
@@ -130,8 +131,10 @@ function applyDownloadControlUpdate(
   return {
     ...item,
     status: cancelling ? "processing" : "cancelled",
-    statusLabel: cancelling ? "Cancelling" : "Cancelled",
-    title: cancelling ? `Cancelling ${trackLabel}` : `Cancelled ${trackLabel}`,
+    statusLabel: cancelling ? t("Cancelling") : t("Cancelled"),
+    title: cancelling
+      ? tf("Cancelling {name}", { name: trackLabel })
+      : tf("Cancelled {name}", { name: trackLabel }),
     inQueue: cancelling,
   };
 }
@@ -160,12 +163,12 @@ function ActivityQueueToolbarActions({
         <button
           type="button"
           className={`btn ${paused ? "btn-primary" : "btn-secondary"} activity-toolbar__action`}
-          aria-label={paused ? "Resume downloads" : "Pause downloads"}
+          aria-label={paused ? t("Resume downloads") : t("Pause downloads")}
           disabled={pausePending}
           onClick={onTogglePause}
         >
           {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-          <span>{paused ? "Resume" : "Pause"}</span>
+          <span>{paused ? t("Resume") : t("Pause")}</span>
         </button>
       ) : null}
       {cancelableCount > 0 ? (
@@ -210,11 +213,11 @@ function ActivityFeedList({
     return (
       <StatePanel
         icon={<Music className="artist-icon-lg" />}
-        title={activeStatus ? "No matches" : emptyTitle}
+        title={activeStatus ? t("No matches") : emptyTitle}
       >
         {isQueueView && !activeStatus ? (
           <RouteLink to="/" className="btn btn-primary">
-            Start discovering
+            {t("Start discovering")}
           </RouteLink>
         ) : null}
       </StatePanel>
@@ -240,7 +243,7 @@ function ActivityFeedList({
       <Pagination
         page={pageIndex}
         pageCount={pageCount}
-        label={`${activeViewLabel} pages`}
+        label={tf("{view} pages", { view: activeViewLabel })}
         onChange={onChangePage}
       />
     </div>
@@ -276,7 +279,10 @@ function useActivityJobActions(params: {
                 ...r,
                 ...changes,
                 inQueue: false,
-                title: `${changes.statusLabel} ${r.title.replace(/^Review needed for /, "") || "track"}`,
+                title: tf("{status} {name}", {
+                  status: t(changes.statusLabel || ""),
+                  name: r.title.replace(/^Review needed for /, "") || t("track"),
+                }),
               }
             : r,
         ),
@@ -304,7 +310,7 @@ function useActivityJobActions(params: {
   const cancelAllMutation = useMutation({
     mutationFn: (cause: string | null) =>
       parseResponse(playlistJobsClient.jobs.cancel.$post({ query: { cause: cause ?? undefined } })),
-    onError: () => onErrorMessage("Failed to cancel downloads."),
+    onError: () => onErrorMessage(t("Failed to cancel downloads.")),
     onSettled: () => {
       onCancelAllSettled();
       void queryClient.invalidateQueries({ queryKey: activityQueryKey });
@@ -314,7 +320,7 @@ function useActivityJobActions(params: {
     mutationFn: (pause: boolean) =>
       parseResponse(playlistWorkerClient.worker.settings.$put({ json: { paused: pause } })),
     onError: (_, pause) =>
-      onErrorMessage(pause ? "Failed to pause downloads." : "Failed to resume downloads."),
+      onErrorMessage(pause ? t("Failed to pause downloads.") : t("Failed to resume downloads.")),
     onSettled: () => queryClient.invalidateQueries({ queryKey: activityQueryKey }),
   });
 
@@ -334,9 +340,9 @@ function useActivityJobActions(params: {
       setJobErrors((prev) => ({
         ...prev,
         [jobId]:
-          getApiErrorText(jobError, "message") ||
-          getApiErrorText(jobError, "error") ||
-          (action === "approve" ? "Failed to approve" : "Failed to deny"),
+          translateServerMessage(getApiErrorText(jobError, "message") ?? "") ||
+          translateServerMessage(getApiErrorText(jobError, "error") ?? "") ||
+          (action === "approve" ? t("Failed to approve") : t("Failed to deny")),
       }));
     } finally {
       setReviewingJobs(({ [jobId]: _, ...rest }) => rest);
@@ -367,9 +373,9 @@ function useActivityJobActions(params: {
       setJobErrors((prev) => ({
         ...prev,
         [jobId]:
-          getApiErrorText(jobError, "message") ||
-          getApiErrorText(jobError, "error") ||
-          (action === "cancel" ? "Failed to cancel" : "Failed to retry"),
+          translateServerMessage(getApiErrorText(jobError, "message") ?? "") ||
+          translateServerMessage(getApiErrorText(jobError, "error") ?? "") ||
+          (action === "cancel" ? t("Failed to cancel") : t("Failed to retry")),
       }));
     } finally {
       setControllingJobs(({ [jobId]: _, ...rest }) => rest);
@@ -449,7 +455,7 @@ function ActivityPageHeader({
         <PageSectionMobileNav
           sections={ACTIVITY_VIEWS.filter((entry) => entry.id !== "missing")}
           activeId={activeView}
-          label="Activity"
+          label={t("Activity")}
           getSectionPath={buildActivityPath}
           selectId="activity-view-select"
         />
@@ -496,11 +502,19 @@ function ActivityPageModals({
       />
       <ConfirmModal
         open={confirmingCancelAll}
-        title={cause ? "Cancel these downloads?" : "Cancel all downloads?"}
-        body={`${cancelableCount} ${cancelableCount === 1 ? "download" : "downloads"} will stop. You can retry each one from History.`}
-        confirmLabel="Cancel all"
-        cancelLabel="Keep"
-        busyLabel="Cancelling"
+        title={cause ? t("Cancel these downloads?") : t("Cancel all downloads?")}
+        body={
+          cancelableCount === 1
+            ? tf("{count} download will stop. You can retry each one from History.", {
+                count: cancelableCount,
+              })
+            : tf("{count} downloads will stop. You can retry each one from History.", {
+                count: cancelableCount,
+              })
+        }
+        confirmLabel={t("Cancel all")}
+        cancelLabel={t("Keep")}
+        busyLabel={t("Cancelling")}
         busy={cancellingAll}
         onCancel={onCancelConfirmAll}
         onConfirm={onConfirmCancelAll}
@@ -589,7 +603,11 @@ function useActivityPageData(params: {
 }
 
 function resolveActivityError(localError: string | null, queryError: Error | null) {
-  return localError || getApiErrorText(queryError, "message") || queryError?.message;
+  return (
+    localError ||
+    translateServerMessage(getApiErrorText(queryError, "message") ?? "") ||
+    queryError?.message
+  );
 }
 
 function normalizeLoadedPage(page: ActivityPageData | undefined) {
@@ -631,14 +649,14 @@ function ActivityStatusBanners({
       {isQueueView && paused ? (
         <p className="activity-paused" role="status">
           <Pause aria-hidden="true" />
-          Downloads are paused. Tracks already downloading will finish.
+          {t("Downloads are paused. Tracks already downloading will finish.")}
         </p>
       ) : null}
       {error ? (
         <StatePanel
           role="alert"
           icon={<AlertCircle />}
-          title="Couldn’t load activity"
+          title={t("Couldn’t load activity")}
           message={error !== "Failed to load activity." ? error : null}
           onRetry={onRetryLoad}
         />
@@ -713,7 +731,7 @@ function ActivityLoadedView({
   const { cancelableCount, retryableCount, paused, activeCause, causes, total, filters } =
     normalizeLoadedPage(page);
   const retryStatus = retryAllStatus(activeStatus);
-  const emptyTitle = (isQueueView ? QUEUE_EMPTY_STATE : HISTORY_EMPTY_STATE).title;
+  const emptyTitle = t((isQueueView ? QUEUE_EMPTY_STATE : HISTORY_EMPTY_STATE).title);
 
   return (
     <div className="activity-page">
@@ -883,8 +901,8 @@ function ActivityPage() {
       playTrack({
         id: trackId,
         src: getStagingStreamUrl(trackId),
-        title: trackName || "Track",
-        artist: artistName || "Artist",
+        title: trackName || t("Track"),
+        artist: artistName || t("Artist"),
         album: albumName || "",
         albumMbid,
       });
@@ -921,7 +939,7 @@ function ActivityPage() {
           active={activeStatus}
           onChange={setActiveStatus}
         />
-        <SkeletonStatus label="Loading activity">
+        <SkeletonStatus label={t("Loading activity")}>
           <SkeletonActivityList count={8} dateGroup={isHistoryView} />
         </SkeletonStatus>
       </div>
@@ -961,11 +979,11 @@ function ActivityPage() {
       onCloseManualSearch={() => setManualSearchJob(null)}
       onManualQueued={(job) => {
         void queryClient.invalidateQueries({ queryKey: data.activityQueryKey });
-        showSuccess(`Downloading ${job.trackName || "selected track"}`);
+        showSuccess(tf("Downloading {name}", { name: job.trackName || t("selected track") }));
       }}
       onManualLocalFile={(job) => {
         void queryClient.invalidateQueries({ queryKey: data.activityQueryKey });
-        showSuccess(`Added ${job.trackName || "selected track"}`);
+        showSuccess(tf("Added {name}", { name: job.trackName || t("selected track") }));
       }}
       onPreview={handleReviewPreview}
       onSelectInfo={setInfoRequest}

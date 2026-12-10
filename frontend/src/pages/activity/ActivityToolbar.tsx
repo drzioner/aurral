@@ -48,7 +48,7 @@ export default function ActivityToolbar({
             />
             {filterValue ? (
               <TooltipButton
-                label="Clear filter"
+                label={t("Clear filter")}
                 onClick={() => onFilterChange("")}
                 className="btn"
               >
@@ -60,7 +60,7 @@ export default function ActivityToolbar({
         <TooltipButton
           className={`native-library-icon-button${filterOpen ? " is-active" : ""}`}
           onClick={toggleFilter}
-          label={filterOpen ? "Close filter" : "Filter"}
+          label={filterOpen ? t("Close filter") : t("Filter")}
           aria-label={filterOpen ? t("Close activity filter") : t("Filter activity")}
           aria-pressed={filterOpen}
         >

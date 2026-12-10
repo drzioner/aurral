@@ -8,9 +8,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { queryClient, queryKeys } from "../../queryClient.ts";
 import { playlistJobsClient } from "../../utils/api/clients/playlistJobs.ts";
 import type { RetryAllStatus } from "../../../../lib/activity.ts";
-import { t } from "../../i18n/index.ts";
-
-const downloads = (count: number) => `${count} ${count === 1 ? "download" : "downloads"}`;
+import { t, tf } from "../../i18n/index.ts";
 
 export default function ActivityRetryAll({
   status,
@@ -25,10 +23,15 @@ export default function ActivityRetryAll({
   const retryAll = useMutation({
     mutationFn: () => parseResponse(playlistJobsClient.jobs.retry.$post({ query: { status } })),
     onSuccess: ({ retried, skipped }) => {
-      const queued = `${downloads(retried)} queued again`;
-      showSuccess(skipped > 0 ? `${queued}, ${skipped} could not be retried` : queued);
+      const queued =
+        retried === 1
+          ? tf("{count} download queued again", { count: retried })
+          : tf("{count} downloads queued again", { count: retried });
+      showSuccess(
+        skipped > 0 ? tf("{queued}, {skipped} could not be retried", { queued, skipped }) : queued,
+      );
     },
-    onError: () => showError("Failed to retry downloads."),
+    onError: () => showError(t("Failed to retry downloads.")),
     onSettled: () => {
       setConfirming(false);
       void queryClient.invalidateQueries({ queryKey: queryKeys.activityRequests(user?.id) });
@@ -47,12 +50,16 @@ export default function ActivityRetryAll({
       </button>
       <ConfirmModal
         open={confirming}
-        title={`Retry all ${status} downloads?`}
-        body={`${downloads(count)} will be queued again.`}
-        confirmLabel="Retry all"
-        cancelLabel="Keep"
+        title={tf("Retry all {status} downloads?", { status: t(status) })}
+        body={
+          count === 1
+            ? t("1 download will be queued again.")
+            : tf("{count} downloads will be queued again.", { count })
+        }
+        confirmLabel={t("Retry all")}
+        cancelLabel={t("Keep")}
         tone="primary"
-        busyLabel="Retrying"
+        busyLabel={t("Retrying")}
         busy={retryAll.isPending}
         onCancel={() => setConfirming(false)}
         onConfirm={() => retryAll.mutate()}

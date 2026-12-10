@@ -6,6 +6,8 @@ import { formatDateTime } from "../../utils/dateTime.ts";
 import { lookupLabel, type ActivityRequest } from "../../../../lib/activity.ts";
 import { ModalBackdrop } from "../../components/ModalBackdrop";
 import { describeRequestCause } from "./activityListUtils";
+import { t } from "../../i18n/index.ts";
+import { translateServerMessage } from "../../i18n/serverMessages.ts";
 
 const text = (value: unknown) => String(value ?? "").trim();
 
@@ -34,7 +36,7 @@ const SOURCE_LABELS: Partial<Record<string, string>> = {
 
 const formatSource = (item: ActivityInfoItem) => {
   if (item.sourceSummary) return item.sourceSummary;
-  if (item.albumGrab) return text(item.actualDownloadSource) || "Unknown";
+  if (item.albumGrab) return text(item.actualDownloadSource) || t("Unknown");
   const source = text(item.downloadSource || item.downloadClient || item.source);
   if (!source || source === "unknown") return "";
   return lookupLabel(SOURCE_LABELS, source) || source;
@@ -49,7 +51,7 @@ const formatKind = (kind: string | null | undefined) => {
     track_reused_aurral: "Reused track",
     track_reused_lidarr: "Reused track",
   };
-  return lookupLabel(labels, kind) || text(kind).replace(/[_-]+/g, " ");
+  return t(lookupLabel(labels, kind) || text(kind).replace(/[_-]+/g, " "));
 };
 
 const formatQualityState = (state: string | null | undefined) => {
@@ -59,26 +61,26 @@ const formatQualityState = (state: string | null | undefined) => {
     preferred: "Preferred",
     external: "External file",
   };
-  return lookupLabel(labels, state) || text(state);
+  return t(lookupLabel(labels, state) || text(state));
 };
 
 const formatDownloadMethod = (item: ActivityInfoItem) => {
   if (item.downloadMethodLabel) return item.downloadMethodLabel;
-  if (item.downloadMethod === "album") return "Album download";
-  if (item.downloadMethod === "track") return "Individual track download";
+  if (item.downloadMethod === "album") return t("Album download");
+  if (item.downloadMethod === "track") return t("Individual track download");
   return null;
 };
 
 const formatRemovedNote = (item: ActivityInfoItem) => {
   if (!item.jobRemoved) return null;
   if (item.status !== "failed" && item.status !== "cancelled") return null;
-  return "Removed. Request the track again to download it.";
+  return t("Removed. Request the track again to download it.");
 };
 
 function getSummaryRows(item: ActivityInfoItem) {
   return [
     ["Status", item.statusLabel || item.status],
-    ["Type", item.upgrade ? "Quality upgrade" : formatKind(item.kind)],
+    ["Type", item.upgrade ? t("Quality upgrade") : formatKind(item.kind)],
     ["Reason", item.upgrade ? null : describeRequestCause(item)],
     ["Download method", formatDownloadMethod(item)],
     ["Progress", item.progressLabel],
@@ -101,7 +103,7 @@ function getRows(item: ActivityInfoItem) {
     ["Requester", item.requestedBy?.username || item.requestedBy?.id],
     ["Source file", item.sourceFilename],
     ["Release", item.releaseTitle],
-    ["Details", item.error || item.subtitle],
+    ["Details", item.error ? translateServerMessage(item.error) : item.subtitle],
     ["Request", formatRemovedNote(item)],
     ["Track fallback", item.albumGrab?.fallbackReason],
     ["Previous errors", item.previousErrors?.join("; ")],
@@ -124,7 +126,7 @@ export default function ActivityInfoModal({
 
   if (!item) return null;
 
-  const title = text(item.trackName || item.albumName || item.title) || "Activity details";
+  const title = text(item.trackName || item.albumName || item.title) || t("Activity details");
   const rows = getRows(item);
 
   return (
@@ -144,7 +146,7 @@ export default function ActivityInfoModal({
           <TooltipButton
             className="btn btn-ghost btn-icon-square"
             onClick={onClose}
-            label="Close details"
+            label={t("Close details")}
           >
             <X className="artist-icon-md" aria-hidden="true" />
           </TooltipButton>
@@ -152,7 +154,9 @@ export default function ActivityInfoModal({
         <dl className="activity-info-modal__rows">
           {rows.map(([label, value]) => (
             <div className="activity-info-modal__row" key={label}>
-              <dt>{label}</dt>
+              {/* "Type" and "Requested" already exist as dictionary keys used
+                  elsewhere ("Escribe", "Enviada"), so they stay in English. */}
+              <dt>{label === "Type" || label === "Requested" ? label : t(text(label))}</dt>
               <dd>{text(value)}</dd>
             </div>
           ))}

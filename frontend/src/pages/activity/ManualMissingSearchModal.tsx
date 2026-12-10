@@ -11,7 +11,7 @@ import { playlistJobsClient } from "../../utils/api/clients/playlistJobs.ts";
 import { apiFetchWithin } from "../../utils/api/core.ts";
 import { queryKeys } from "../../queryClient.ts";
 import { getApiErrorMessage } from "../../utils/api/errors.ts";
-import { t } from "../../i18n/index.ts";
+import { t, tf } from "../../i18n/index.ts";
 
 const jobRoutes = playlistJobsClient.jobs[":jobId"];
 const manualSearch = jobRoutes["manual-search"];
@@ -43,9 +43,9 @@ const MODAL_DEFAULTS = {
 function buildSourceOptions(localSources: boolean, localOnly: boolean, isAdmin: boolean) {
   if (!localSources) return [];
   const options: { id: ManualSearchSource; label: string }[] = [];
-  if (!localOnly) options.push({ id: "clients", label: "Download clients" });
-  options.push({ id: "library", label: "Library" });
-  if (isAdmin) options.push({ id: "disk", label: "File on disk" });
+  if (!localOnly) options.push({ id: "clients", label: t("Download clients") });
+  options.push({ id: "library", label: t("Library") });
+  if (isAdmin) options.push({ id: "disk", label: t("File on disk") });
   return options;
 }
 
@@ -74,8 +74,8 @@ function ManualSubmitIcon({
 }
 
 function getManualSubmitLabel(selectedSource: ManualSearchSource) {
-  if (selectedSource === "clients") return "Download selected";
-  return selectedSource === "disk" ? "Import file" : "Link file";
+  if (selectedSource === "clients") return t("Download selected");
+  return selectedSource === "disk" ? t("Import file") : t("Link file");
 }
 
 function ManualClientsStatus({
@@ -95,12 +95,12 @@ function ManualClientsStatus({
     <>
       {loadingSources ? (
         <div className="manual-search-modal__loading">
-          <DotLoader size="lg" label="Loading clients" />
+          <DotLoader size="lg" label={t("Loading clients")} />
         </div>
       ) : null}
       {!loadingSources && !error && sourcesCount === 0 ? (
         <p className="manual-search-modal__empty">
-          Set up a download client in Settings → Downloads.
+          {t("Set up a download client in Settings → Downloads.")}
         </p>
       ) : null}
       {error ? (
@@ -145,7 +145,7 @@ function ManualClientsPanel({
     <>
       <div className="manual-search-modal__controls">
         <label className="artist-field-label" htmlFor="manual-search-source">
-          Download client
+          {t("Download client")}
         </label>
         <div className="manual-search-modal__source-row">
           <Select
@@ -167,7 +167,7 @@ function ManualClientsPanel({
             ) : (
               <Search className="artist-icon-sm" aria-hidden="true" />
             )}
-            Search
+            {t("Search")}
           </button>
         </div>
       </div>
@@ -181,7 +181,9 @@ function ManualClientsPanel({
       {results.length > 0 ? (
         <fieldset className="manual-search-results">
           <legend>
-            {results.length} result{results.length === 1 ? "" : "s"}
+            {results.length === 1
+              ? t("1 result")
+              : tf("{count} results", { count: results.length })}
           </legend>
           <div className="manual-search-results__list">
             {results.map((result) => (
@@ -237,7 +239,7 @@ function ManualLibraryFilesPanel({
     <>
       <form className="manual-search-modal__controls" onSubmit={onSearch}>
         <label className="artist-field-label" htmlFor="link-library-file-query">
-          Search the Library
+          {t("Search the Library")}
         </label>
         <div className="manual-search-modal__source-row">
           <input
@@ -246,7 +248,7 @@ function ManualLibraryFilesPanel({
             className="input input--tall"
             value={draft}
             onChange={(event) => onChangeDraft(event.target.value)}
-            placeholder="Artist, title, or album"
+            placeholder={t("Artist, title, or album")}
             disabled={submitting}
           />
           <button
@@ -259,7 +261,7 @@ function ManualLibraryFilesPanel({
             ) : (
               <Search className="artist-icon-sm" aria-hidden="true" />
             )}
-            Search
+            {t("Search")}
           </button>
         </div>
       </form>
@@ -270,13 +272,13 @@ function ManualLibraryFilesPanel({
       ) : null}
       {isSuccess && files.length === 0 ? (
         <p className="manual-search-modal__empty">
-          No Library files match. Try fewer words, or only the title.
+          {t("No Library files match. Try fewer words, or only the title.")}
         </p>
       ) : null}
       {files.length > 0 ? (
         <fieldset className="manual-search-results">
           <legend>
-            {files.length} file{files.length === 1 ? "" : "s"}
+            {files.length === 1 ? t("1 file") : tf("{count} files", { count: files.length })}
           </legend>
           <div className="manual-search-results__list">
             {files.map((file) => (
@@ -296,7 +298,7 @@ function ManualLibraryFilesPanel({
                   <strong>{file.title}</strong>
                   <span>
                     {[file.artistName, file.albumTitle].filter(Boolean).join(" · ") ||
-                      "Unknown artist"}
+                      t("Unknown artist")}
                   </span>
                   {file.format || file.durationMs ? (
                     <small>
@@ -423,12 +425,12 @@ function useManualSearchQueries(params: {
     error: resolveActionOrQueryError(
       params.actionError,
       sourcesQuery.error,
-      "Could not load download clients",
+      t("Could not load download clients"),
     ),
     libraryError: resolveActionOrQueryError(
       params.actionError,
       filesQuery.error,
-      "Could not search the Library.",
+      t("Could not search the Library."),
     ),
   };
 }
@@ -446,7 +448,7 @@ function ManualSourceTabs({
 }) {
   if (sourceOptions.length <= 1) return null;
   return (
-    <div className="artist-segmented" role="group" aria-label="File source">
+    <div className="artist-segmented" role="group" aria-label={t("File source")}>
       {sourceOptions.map(({ id, label }) => (
         <button
           key={id}
@@ -464,7 +466,10 @@ function ManualSourceTabs({
 }
 
 function formatJobDescription(job: ManualSearchJob | null) {
-  return `${job?.artistName || "Unknown artist"} · ${job?.trackName || "Unknown track"}`;
+  return tf("{artist} · {track}", {
+    artist: job?.artistName || t("Unknown artist"),
+    track: job?.trackName || t("Unknown track"),
+  });
 }
 
 function resolveJobIdentity(job: ManualSearchJob | null) {
@@ -576,7 +581,7 @@ export default function ManualMissingSearchModal(rawProps: {
     } catch (requestError) {
       if (searchRequestRef.current === requestId) {
         setActionError(
-          getApiErrorMessage(requestError, "The selected download client could not be searched"),
+          getApiErrorMessage(requestError, t("The selected download client could not be searched")),
         );
       }
     } finally {
@@ -598,7 +603,9 @@ export default function ManualMissingSearchModal(rawProps: {
       onQueued?.(job);
       onClose();
     } catch (requestError) {
-      setActionError(getApiErrorMessage(requestError, "The selected result could not be queued"));
+      setActionError(
+        getApiErrorMessage(requestError, t("The selected result could not be queued")),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -637,7 +644,7 @@ export default function ManualMissingSearchModal(rawProps: {
       setActionError(
         getApiErrorMessage(
           err,
-          fromDisk ? "Could not import the file." : "Could not link the file.",
+          fromDisk ? t("Could not import the file.") : t("Could not link the file."),
         ),
       );
       return;
@@ -660,7 +667,7 @@ export default function ManualMissingSearchModal(rawProps: {
     <ModalShell
       open={Boolean(job)}
       className="manual-search-modal"
-      title={mode === "replacement" ? "Manual replacement" : "Manual search"}
+      title={mode === "replacement" ? t("Manual replacement") : t("Manual search")}
       description={formatJobDescription(job)}
       onClose={onClose}
       disableClose={submitting}
@@ -672,7 +679,7 @@ export default function ManualMissingSearchModal(rawProps: {
             onClick={onClose}
             disabled={submitting}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"

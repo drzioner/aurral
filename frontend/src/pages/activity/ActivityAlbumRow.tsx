@@ -18,6 +18,8 @@ import {
   formatReviewReasonSummary,
   formatTimelineTime,
 } from "./activityListUtils";
+import { t, tf } from "../../i18n/index.ts";
+import { translateServerMessage } from "../../i18n/serverMessages.ts";
 
 type ActivityAlbumRowProps = ActivityRowActionProps & { request: AlbumActivityRequest };
 
@@ -65,8 +67,8 @@ export default function ActivityAlbumRow({ request, ...actions }: ActivityAlbumR
   const complete = request.status === "completed";
   const meta = [
     request.artistName,
-    describeRequestCause(request) ?? "Album",
-    complete ? `${total} tracks` : request.progressLabel,
+    describeRequestCause(request) ?? t("Album"),
+    complete ? tf("{count} tracks", { count: total }) : request.progressLabel,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -130,14 +132,14 @@ export default function ActivityAlbumRow({ request, ...actions }: ActivityAlbumR
           <TooltipButton
             className="native-library-icon-button"
             onClick={() => onInfo?.(request)}
-            label={`Show ${title} details`}
+            label={tf("Show {name} details", { name: title })}
           >
             <Info aria-hidden="true" />
           </TooltipButton>
           <TooltipButton
             className="native-library-icon-button"
             onClick={toggle}
-            label={expanded ? "Hide tracks" : "Show tracks"}
+            label={expanded ? t("Hide tracks") : t("Show tracks")}
             aria-expanded={expanded}
             aria-controls={tracksId}
           >
@@ -146,9 +148,11 @@ export default function ActivityAlbumRow({ request, ...actions }: ActivityAlbumR
         </div>
       </article>
       {expanded ? (
-        <div id={tracksId} className="activity-album__tracks" role="group" aria-label="Tracks">
+        <div id={tracksId} className="activity-album__tracks" role="group" aria-label={t("Tracks")}>
           {request.albumGrab.fallbackReason ? (
-            <p className="activity-album__notice">{request.albumGrab.fallbackReason}</p>
+            <p className="activity-album__notice">
+              {translateServerMessage(request.albumGrab.fallbackReason)}
+            </p>
           ) : null}
           {request.children.map((track, index) => {
             const trackNumber = String(track.trackNumber || index + 1);
