@@ -194,6 +194,7 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Track saved to {name}": "Pista guardada en {name}",
   "Track added to {name}": "Pista añadida a {name}",
   "Failed to save track to playlist": "No se pudo guardar la pista en la lista",
+  "Failed to save to playlist": "No se pudo guardar en la lista de reproducción",
   Playlist: "Lista de reproducción",
   playlist: "lista",
   Artist: "Artista",
