@@ -1,3 +1,5 @@
+import { tf } from "../i18n/index.ts";
+
 // The page numbers a pagination bar shows, with "gap" where pages are skipped:
 // always the first and last page and the pages beside the current one, as in
 // 1 2 3 … 30. A gap never stands in for a single page, which is shown instead.
@@ -18,9 +20,13 @@ export function paginationPages(current: number, total: number): (number | "gap"
 
 // "101–200 of 2,117" for the items a page shows.
 export function paginationRange(page: number, pageSize: number, total: number) {
-  if (total <= 0) return "0 of 0";
+  const format = (value: number) => value.toLocaleString();
+  if (total <= 0) return tf("{total} of {total}", { total: format(0) });
   const first = Math.min((page - 1) * pageSize + 1, total);
   const last = Math.min(page * pageSize, total);
-  const format = (value: number) => value.toLocaleString();
-  return `${format(first)}–${format(last)} of ${format(total)}`;
+  return tf("{from}–{to} of {total}", {
+    from: format(first),
+    to: format(last),
+    total: format(total),
+  });
 }

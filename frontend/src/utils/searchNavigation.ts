@@ -6,6 +6,7 @@ import {
   resolveLibraryArtistPath,
 } from "../navigation/resolveLinks.ts";
 import { getArtistRecordId } from "./artistTaste.ts";
+import { t } from "../i18n/index.ts";
 import type { toNormalizedAlbum } from "../../../backend/services/providers/metadataMappers.ts";
 
 type AlbumRating = NonNullable<ReturnType<typeof toNormalizedAlbum>["rating"]>;
@@ -490,17 +491,17 @@ export function buildUnifiedSuggestionSections<Item extends SearchItem>({
     ...dedupe([...bucketItems(library, "albums"), ...bucketItems(library, "tracks")], seen),
   ];
   return [
-    { key: "library", label: "Your Library", items: libraryItems },
-    { key: "top", label: "Search", items: dedupe(catalog?.top ? [catalog.top] : [], seen) },
-    { key: "artists", label: "Artists", items: dedupe(bucketItems(catalog, "artists"), seen) },
-    { key: "tracks", label: "Songs", items: dedupe(bucketItems(catalog, "tracks"), seen) },
+    { key: "library", label: t("Your Library"), items: libraryItems },
+    { key: "top", label: t("Search"), items: dedupe(catalog?.top ? [catalog.top] : [], seen) },
+    { key: "artists", label: t("Artists"), items: dedupe(bucketItems(catalog, "artists"), seen) },
+    { key: "tracks", label: t("Songs"), items: dedupe(bucketItems(catalog, "tracks"), seen) },
     {
       key: "playlists",
-      label: "Playlists",
+      label: t("Playlists"),
       items: dedupe(bucketItems(library, "playlists"), seen),
     },
-    { key: "albums", label: "Albums", items: dedupe(bucketItems(catalog, "albums"), seen) },
-    { key: "labels", label: "Labels", items: dedupe(catalog?.labels ?? [], seen) },
+    { key: "albums", label: t("Albums"), items: dedupe(bucketItems(catalog, "albums"), seen) },
+    { key: "labels", label: t("Labels"), items: dedupe(catalog?.labels ?? [], seen) },
   ].filter((section) => section.items.length > 0);
 }
 

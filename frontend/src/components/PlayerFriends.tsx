@@ -9,6 +9,7 @@ import StatePanel from "./StatePanel";
 import TooltipButton from "./TooltipButton";
 import { ModalShell } from "./PlaylistModals";
 import { useLounge } from "../contexts/LoungeContext";
+import { t, tf } from "../i18n/index.ts";
 
 const LoungeFriendsBanner = lazy(() =>
   import("./LoungeControls").then((module) => ({ default: module.LoungeFriendsBanner })),
@@ -35,9 +36,10 @@ import { friendPath } from "../../../lib/profilePaths.ts";
 import { resolveAuthenticatedApiAssetUrl } from "../utils/api/core.ts";
 import { readApiError } from "../utils/api/errors.ts";
 
-const SHARING = "Friends see what you play and your top plays from the last 30 days.";
+const SHARING = t("Friends see what you play and your top plays from the last 30 days.");
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const friendRequests = (count: number) =>
+  count === 1 ? tf("{count} friend request", { count }) : tf("{count} friend requests", { count });
 
 const LIVE_MS = 60_000;
 
@@ -91,12 +93,12 @@ export function useFriendActions() {
     onSuccess: ({ status }, handle) => {
       showSuccess(
         status === "friends"
-          ? `You and ${at(handle)} are friends.`
-          : `Sent ${at(handle)} a request.`,
+          ? tf("You and {handle} are friends.", { handle: at(handle) })
+          : tf("Sent {handle} a request.", { handle: at(handle) }),
       );
       settle();
     },
-    onError: (error) => showError(readApiError(error).error || "Couldn't add that friend."),
+    onError: (error) => showError(readApiError(error).error || t("Couldn't add that friend.")),
   });
   const remove = useMutation({
     mutationFn: ({ handle }: { handle: string; done: string }) =>
@@ -107,7 +109,7 @@ export function useFriendActions() {
       showSuccess(done);
       settle();
     },
-    onError: (error) => showError(readApiError(error).error || "Couldn't reach aurral.org."),
+    onError: (error) => showError(readApiError(error).error || t("Couldn't reach aurral.org.")),
   });
   return { add, remove, busy: add.isPending || remove.isPending };
 }
@@ -155,7 +157,7 @@ function FriendRow({
         {local || time ? (
           <span className="player-friends__name">
             <span className="player-queue__name">{title}</span>
-            {local ? <span className="player-friends__local">Local</span> : null}
+            {local ? <span className="player-friends__local">{t("Local")}</span> : null}
             {time ? <span className="player-friends__time">{time}</span> : null}
           </span>
         ) : (
@@ -179,7 +181,7 @@ function HubPanel({
     return (
       <StatePanel
         icon={<AlertCircle />}
-        title="Couldn't load friends"
+        title={t("Couldn't load friends")}
         role="alert"
         onRetry={onRetry}
         retrying={friends.isFetching}
@@ -190,25 +192,25 @@ function HubPanel({
   return data.state === "off" ? (
     <StatePanel
       icon={<Users />}
-      title="Friends are off"
-      message="An admin turned off aurral.org accounts on this server."
+      title={t("Friends are off")}
+      message={t("An admin turned off aurral.org accounts on this server.")}
     />
   ) : (
     <StatePanel
       icon={<Users />}
       title={
         data.state === "broken"
-          ? "Your aurral.org link stopped working"
-          : "Not linked to aurral.org"
+          ? t("Your aurral.org link stopped working")
+          : t("Not linked to aurral.org")
       }
       message={
         data.state === "broken"
-          ? "Relink to see your friends."
-          : "Link an aurral.org account to add friends and see what they're playing."
+          ? t("Relink to see your friends.")
+          : t("Link an aurral.org account to add friends and see what they're playing.")
       }
     >
       <SettingsLink to="profile" className="btn btn-secondary">
-        {data.state === "broken" ? "Relink in Profile" : "Link in Profile"}
+        {data.state === "broken" ? t("Relink in Profile") : t("Link in Profile")}
       </SettingsLink>
     </StatePanel>
   );
@@ -217,20 +219,21 @@ function HubPanel({
 function HubFooter({ friends }: { friends: ReturnType<typeof useFriends> }) {
   const state = friends.data?.state;
   if (friends.isError && !friends.data) {
-    return <p className="player-friends__hint">{"Couldn't load friends on aurral.org."}</p>;
+    return <p className="player-friends__hint">{t("Couldn't load friends on aurral.org.")}</p>;
   }
   if (state === "none") {
     return (
       <p className="player-friends__hint">
-        <SettingsLink to="profile">Link aurral.org</SettingsLink> to add friends on other servers.
+        <SettingsLink to="profile">{t("Link aurral.org")}</SettingsLink>{" "}
+        {t("to add friends on other servers.")}
       </p>
     );
   }
   if (state === "broken") {
     return (
       <p className="player-friends__hint">
-        {"Your aurral.org link stopped working. "}
-        <SettingsLink to="profile">Relink in Profile</SettingsLink>
+        {t("Your aurral.org link stopped working.")}{" "}
+        <SettingsLink to="profile">{t("Relink in Profile")}</SettingsLink>
       </p>
     );
   }
@@ -239,14 +242,14 @@ function HubFooter({ friends }: { friends: ReturnType<typeof useFriends> }) {
 
 function LocalPeopleHint({ people }: { people: ReturnType<typeof useLocalPeople> }) {
   if (people.isError && !people.data) {
-    return <p className="player-friends__hint">{"Couldn't load people on this server."}</p>;
+    return <p className="player-friends__hint">{t("Couldn't load people on this server.")}</p>;
   }
   if (people.data?.sharing === false) {
     return (
       <p className="player-friends__hint">
-        {"To see people on this server, turn on "}
-        <SettingsLink to="profile">Share listening on this server</SettingsLink>
-        {" in Profile."}
+        {t("To see people on this server, turn on")}{" "}
+        <SettingsLink to="profile">{t("Share listening on this server")}</SettingsLink>{" "}
+        {t("in Profile.")}
       </p>
     );
   }
@@ -290,9 +293,9 @@ function PlayerFriendsRows({
   }
   if (hasIncoming) return null;
   return (
-    <StatePanel icon={<Users />} title="No friends yet" message={SHARING}>
+    <StatePanel icon={<Users />} title={t("No friends yet")} message={SHARING}>
       <button type="button" className="btn btn-secondary" onClick={onManage}>
-        Add friends
+        {t("Add friends")}
       </button>
     </StatePanel>
   );
@@ -307,10 +310,10 @@ function PlayerFriendsSheetHeader({
 }) {
   return (
     <div className="player-friends__header">
-      <h3 className="player-queue__heading">Friends</h3>
+      <h3 className="player-queue__heading">{t("Friends")}</h3>
       {showAdd ? (
         <TooltipButton
-          label="Add friends"
+          label={t("Add friends")}
           className="btn btn-ghost btn-icon btn-xs"
           onClick={onManage}
         >
@@ -350,7 +353,7 @@ function PlayerFriendsContent({
       {incoming.length ? (
         <button type="button" className="player-friends__requests" onClick={onManage}>
           <FriendRow
-            title={plural(incoming.length, "friend request")}
+            title={friendRequests(incoming.length)}
             note={incoming.map((friend) => `@${friend.handle}`).join(", ")}
           />
         </button>
@@ -358,8 +361,8 @@ function PlayerFriendsContent({
       <PlayerFriendsRows rows={rows} hasIncoming={incoming.length > 0} onManage={onManage} />
       {linked && !linked.sharing ? (
         <p className="player-friends__hint">
-          {"Friends can't see what you play. "}
-          <SettingsLink to="profile">Share in Profile</SettingsLink>
+          {t("Friends can't see what you play.")}{" "}
+          <SettingsLink to="profile">{t("Share in Profile")}</SettingsLink>
         </p>
       ) : null}
       <HubFooter friends={friends} />
@@ -445,7 +448,7 @@ export function FriendsDialog({ open, onClose }: { open: boolean; onClose: () =>
   );
 
   return (
-    <ModalShell open={open} title="Friends" description={SHARING} onClose={onClose}>
+    <ModalShell open={open} title={t("Friends")} description={SHARING} onClose={onClose}>
       <div className="friends-dialog">
         <form className="friends-dialog__add" onSubmit={submit}>
           <input
@@ -454,7 +457,7 @@ export function FriendsDialog({ open, onClose }: { open: boolean; onClose: () =>
             value={handle}
             onChange={(event) => setHandle(event.target.value)}
             placeholder="@handle"
-            aria-label="Friend's handle"
+            aria-label={t("Friend's handle")}
             autoCapitalize="none"
             autoComplete="off"
             spellCheck={false}
@@ -462,58 +465,66 @@ export function FriendsDialog({ open, onClose }: { open: boolean; onClose: () =>
             autoFocus
           />
           <button type="submit" className="btn btn-primary" disabled={busy || !handle.trim()}>
-            Add
+            {t("Add")}
           </button>
         </form>
         {friends.isError ? (
           <p className="artist-error-text" role="alert">
-            {"Couldn't load friends."}
+            {t("Couldn't load friends.")}
           </p>
         ) : null}
         {lists?.incoming.length || lists?.outgoing.length ? (
-          <section className="friends-dialog__section" aria-label="Requests">
-            <h4 className="player-queue__heading">Requests</h4>
+          <section className="friends-dialog__section" aria-label={t("Requests")}>
+            <h4 className="player-queue__heading">{t("Requests")}</h4>
             {lists.incoming.map(({ handle: name }) => (
               <div key={name} className="friends-dialog__row">
-                {profile(name, "Wants to be friends")}
+                {profile(name, t("Wants to be friends"))}
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
                   disabled={busy}
                   onClick={() => add.mutate(name)}
                 >
-                  Accept
+                  {t("Accept")}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={busy}
-                  onClick={() => remove.mutate({ handle: name, done: `Declined @${name}.` })}
-                >
-                  Decline
-                </button>
-              </div>
-            ))}
-            {lists.outgoing.map(({ handle: name }) => (
-              <div key={name} className="friends-dialog__row">
-                {profile(name, "Requested")}
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={busy}
                   onClick={() =>
-                    remove.mutate({ handle: name, done: `Canceled your request to @${name}.` })
+                    remove.mutate({
+                      handle: name,
+                      done: tf("Declined @{handle}.", { handle: name }),
+                    })
                   }
                 >
-                  Cancel
+                  {t("Decline")}
+                </button>
+              </div>
+            ))}
+            {lists.outgoing.map(({ handle: name }) => (
+              <div key={name} className="friends-dialog__row">
+                {profile(name, t("Requested"))}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={busy}
+                  onClick={() =>
+                    remove.mutate({
+                      handle: name,
+                      done: tf("Canceled your request to @{handle}.", { handle: name }),
+                    })
+                  }
+                >
+                  {t("Cancel")}
                 </button>
               </div>
             ))}
           </section>
         ) : null}
         {lists?.friends.length ? (
-          <section className="friends-dialog__section" aria-label="Friends">
-            <h4 className="player-queue__heading">Friends</h4>
+          <section className="friends-dialog__section" aria-label={t("Friends")}>
+            <h4 className="player-queue__heading">{t("Friends")}</h4>
             {lists.friends.map(({ handle: name }) => (
               <div key={name} className="friends-dialog__row">
                 {profile(name)}
@@ -521,9 +532,14 @@ export function FriendsDialog({ open, onClose }: { open: boolean; onClose: () =>
                   type="button"
                   className="btn btn-secondary btn-sm"
                   disabled={busy}
-                  onClick={() => remove.mutate({ handle: name, done: `Removed @${name}.` })}
+                  onClick={() =>
+                    remove.mutate({
+                      handle: name,
+                      done: tf("Removed @{handle}.", { handle: name }),
+                    })
+                  }
                 >
-                  Remove
+                  {t("Remove")}
                 </button>
               </div>
             ))}

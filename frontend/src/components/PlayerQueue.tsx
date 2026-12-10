@@ -30,6 +30,7 @@ import PillToggle from "./PillToggle";
 import { isAutoplayEntry } from "../utils/audioQueue";
 import { useAuth } from "../contexts/AuthContext";
 import { useLounge } from "../contexts/LoungeContext";
+import { t, tf } from "../i18n/index.ts";
 import type { LoungeAddedBy } from "../../../lib/lounge.ts";
 
 const LoungeQueuePanelHeader = lazy(() =>
@@ -140,7 +141,7 @@ const QueueRow = memo(function QueueRow({
     transition,
     isDragging,
   } = useSortable({ id: track.entryId });
-  const title = track.title || "Track";
+  const title = track.title || t("Track");
   const setRefs = useCallback(
     (node: HTMLLIElement | null) => {
       setNodeRef(node);
@@ -170,7 +171,7 @@ const QueueRow = memo(function QueueRow({
         type="button"
         ref={setActivatorNodeRef}
         className="player-queue__handle"
-        aria-label={`Reorder ${title}`}
+        aria-label={tf("Reorder {title}", { title })}
         {...attributes}
         {...listeners}
       >
@@ -184,8 +185,8 @@ const QueueRow = memo(function QueueRow({
         </span>
       </button>
       <TooltipButton
-        title="Remove from queue"
-        aria-label={`Remove ${title} from queue`}
+        title={t("Remove from queue")}
+        aria-label={tf("Remove {title} from queue", { title })}
         className="player-queue__remove"
         onClick={() => onRemove(track.entryId)}
       >
@@ -211,11 +212,11 @@ const QueueList = memo(function QueueList({ entries, className = "", onReorder }
 
   const ids = useMemo(() => entries.map(({ track }) => track.entryId), [entries]);
   const titleById = useMemo(
-    () => new Map(entries.map(({ track }) => [track.entryId, track.title || "Track"])),
+    () => new Map(entries.map(({ track }) => [track.entryId, track.title || t("Track")])),
     [entries],
   );
   const titleOf = useCallback(
-    (id: string | number) => titleById.get(String(id)) ?? "Track",
+    (id: string | number) => titleById.get(String(id)) ?? t("Track"),
     [titleById],
   );
   const pickedIndex =
@@ -371,7 +372,7 @@ function SaveQueueButton({ tracks }: { tracks: QueueTrack[] }) {
   return (
     <>
       <TooltipButton
-        label="Save as playlist"
+        label={t("Save as playlist")}
         className="btn btn-ghost btn-icon btn-xs"
         onClick={() => setOpen(true)}
       >
@@ -379,7 +380,7 @@ function SaveQueueButton({ tracks }: { tracks: QueueTrack[] }) {
       </TooltipButton>
       <CreatePlaylistModal
         open={open}
-        defaultName={reserveUniquePlaylistName(playlists, "Queue")}
+        defaultName={reserveUniquePlaylistName(playlists, t("Queue"))}
         saving={bulkActionLoading}
         onClose={() => setOpen(false)}
         onSubmit={save}
@@ -424,7 +425,11 @@ export function UpNextQueue({ className = "" }: { className?: string }) {
   const handleClear = () => {
     const undo = clearUpcoming();
     addToast(
-      { message: "Up next cleared", action: { label: "Undo", onClick: undo }, duration: 8000 },
+      {
+        message: t("Up next cleared"),
+        action: { label: t("Undo"), onClick: undo },
+        duration: 8000,
+      },
       "success",
     );
   };
@@ -450,7 +455,7 @@ export function UpNextQueue({ className = "" }: { className?: string }) {
       <section className="player-queue__section" aria-labelledby={headingId}>
         <div className="player-queue__section-header">
           <h3 id={headingId} className="player-queue__heading">
-            Up next
+            {t("Up next")}
           </h3>
           <div className="player-queue__section-actions">
             {savable.length > 0 && hasPermission("accessPlaylists") ? (
@@ -462,13 +467,15 @@ export function UpNextQueue({ className = "" }: { className?: string }) {
                 className="btn btn-ghost btn-xs player-queue__clear"
                 onClick={handleClear}
               >
-                Clear
+                {t("Clear")}
               </button>
             ) : null}
           </div>
         </div>
         {queued.length === 0 ? (
-          <p className="player-queue__empty">Use Play next or Add to queue in a track menu.</p>
+          <p className="player-queue__empty">
+            {t("Use Play next or Add to queue in a track menu.")}
+          </p>
         ) : (
           <QueueList entries={queued} onReorder={reorderQueued} />
         )}
@@ -477,7 +484,7 @@ export function UpNextQueue({ className = "" }: { className?: string }) {
         <div className="player-queue__section-header player-queue__autoplay-row">
           <h3 id={autoplayHeadingId} className="player-queue__heading">
             <label className="player-queue__autoplay-label" htmlFor={autoplayToggleId}>
-              Autoplay
+              {t("Autoplay")}
             </label>
           </h3>
           <PillToggle
@@ -485,7 +492,7 @@ export function UpNextQueue({ className = "" }: { className?: string }) {
             className="player-queue__autoplay-toggle"
             checked={autoplayEnabled}
             onChange={(event) => setAutoplayEnabled(event.target.checked)}
-            aria-label="Autoplay similar music when the queue ends"
+            aria-label={t("Autoplay similar music when the queue ends")}
           />
         </div>
         {autoplayed.length > 0 ? (
@@ -516,7 +523,7 @@ export const PlayerQueuePanel = memo(function PlayerQueuePanel({
     <aside
       id={rail.id}
       className="player-queue"
-      aria-label="Player panel"
+      aria-label={t("Player panel")}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented) return;
         if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
@@ -526,7 +533,7 @@ export const PlayerQueuePanel = memo(function PlayerQueuePanel({
       }}
     >
       <div className="player-queue__header">
-        <div className="player-queue__tabs" role="tablist" aria-label="Player panel">
+        <div className="player-queue__tabs" role="tablist" aria-label={t("Player panel")}>
           {PANEL_VIEWS.map((entry) => (
             <button
               key={entry.id}
@@ -544,7 +551,7 @@ export const PlayerQueuePanel = memo(function PlayerQueuePanel({
         </div>
         {view === "friends" && friends.data?.state === "linked" ? (
           <TooltipButton
-            label="Add friends"
+            label={t("Add friends")}
             className="btn btn-ghost btn-icon btn-xs player-queue__header-action"
             onClick={() => setManagingFriends(true)}
           >
@@ -553,7 +560,7 @@ export const PlayerQueuePanel = memo(function PlayerQueuePanel({
         ) : null}
         <TooltipButton
           ref={rail.closeRef}
-          label="Close panel"
+          label={t("Close panel")}
           className="btn btn-ghost btn-icon btn-xs"
           onClick={() => rail.setOpen(false)}
         >
@@ -601,7 +608,7 @@ function PlayerRailTabPanel({
       />
     ) : (
       <div className="player-queue__body">
-        <p className="player-queue__empty">Nothing playing</p>
+        <p className="player-queue__empty">{t("Nothing playing")}</p>
       </div>
     );
   }
@@ -619,15 +626,15 @@ function PlayerRailTabPanel({
       <PlayerLyrics key={currentTrack.entryId} track={currentTrack} variant="panel" />
     ) : (
       <div className="player-queue__body">
-        <p className="player-queue__empty">Nothing playing</p>
+        <p className="player-queue__empty">{t("Nothing playing")}</p>
       </div>
     );
   }
   return (
     <div className="player-queue__body">
       {currentTrack ? (
-        <section className="player-queue__section" aria-label="Now playing">
-          <h3 className="player-queue__heading">Now playing</h3>
+        <section className="player-queue__section" aria-label={t("Now playing")}>
+          <h3 className="player-queue__heading">{t("Now playing")}</h3>
           <div className="player-queue__now">
             <QueueArt src={currentTrack.artwork} />
             <span className="player-queue__copy">
@@ -643,7 +650,7 @@ function PlayerRailTabPanel({
           </div>
           {playingFrom ? (
             <p className="player-queue__source">
-              Playing from{" "}
+              {t("Playing from")}{" "}
               <PlayerOriginLink className="global-player__link">{playingFrom}</PlayerOriginLink>
             </p>
           ) : null}
