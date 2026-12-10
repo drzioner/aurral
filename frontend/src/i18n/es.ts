@@ -77,4 +77,5 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Text and accent colors adjust for readability.":
     "Los colores de texto y acento se ajustan para mejorar la legibilidad.",
   "Colors to edit": "Colores a editar",
+  "Added {name} to your library": "{name} añadido a tu biblioteca",
 };

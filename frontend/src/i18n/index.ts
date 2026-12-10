@@ -43,6 +43,24 @@ export function tNode(node: ReactNode): ReactNode {
   return typeof node === "string" ? t(node) : node;
 }
 
+// Translates a template, then substitutes {clave} placeholders with the given values.
+// A placeholder with no value stays verbatim. Pure: the language is an argument.
+export function interpolate(
+  template: string,
+  values: Readonly<Record<string, string | number>>,
+  language: Language,
+): string {
+  const translated = translateText(template, language);
+  return translated.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? String(values[key]) : match,
+  );
+}
+
+// interpolate for the module's active language.
+export function tf(template: string, values: Readonly<Record<string, string | number>>): string {
+  return interpolate(template, values, activeLanguage);
+}
+
 export function applyDocumentLanguage(): void {
   document.documentElement.lang = activeLanguage;
 }

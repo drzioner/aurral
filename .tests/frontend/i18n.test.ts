@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { SPANISH_STRINGS } from "../../frontend/src/i18n/es.ts";
-import { translateText } from "../../frontend/src/i18n/index.ts";
+import { interpolate, tf, translateText } from "../../frontend/src/i18n/index.ts";
 
 test("English returns the text unchanged", () => {
   assert.equal(translateText("Activity", "en"), "Activity");
@@ -24,4 +24,15 @@ test("every Spanish key is a non-empty string", () => {
     assert.ok(key.length > 0, "empty key");
     assert.ok(value.trim().length > 0, `empty translation for ${key}`);
   }
+});
+
+test("tf interpolates translated templates", () => {
+  assert.equal(
+    interpolate("Added {name} to your library", { name: "X" }, "es"),
+    "X añadido a tu biblioteca",
+  );
+  assert.equal(interpolate("Added {name}", {}, "en"), "Added {name}");
+  assert.equal(interpolate("Added {name}", {}, "es"), "Added {name}");
+  assert.equal(interpolate("Cost {amount}", { amount: "$&5" }, "en"), "Cost $&5");
+  assert.equal(tf("Added {name}", { name: "X" }), "Added X");
 });
