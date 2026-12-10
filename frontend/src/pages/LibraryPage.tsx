@@ -944,7 +944,7 @@ function AlbumCardMetaSummary({
           {meta.details && meta.details + " · "}
           <span className="native-library-card__status" data-tone="warning">
             {meta.count}
-            <span className="sr-only">{t("available")}</span>
+            <span className="sr-only"> {t("available")}</span>
           </span>
         </>
       ) : (
