@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import { SPANISH_STRINGS } from "../../frontend/src/i18n/es.ts";
-import { interpolate, tf, translateText } from "../../frontend/src/i18n/index.ts";
+import { interpolate, tf, translateIn, translateText } from "../../frontend/src/i18n/index.ts";
 import { translateServerMessage } from "../../frontend/src/i18n/serverMessages.ts";
 
 test("English returns the text unchanged", () => {
@@ -36,6 +36,16 @@ test("tf interpolates translated templates", () => {
   assert.equal(interpolate("Queued {name}", {}, "es"), "Queued {name}");
   assert.equal(interpolate("Cost {amount}", { amount: "$&5" }, "en"), "Cost $&5");
   assert.equal(tf("Added {name}", { name: "X" }), "Added X");
+});
+
+test("tc resolves context keys and ignores the plain key", () => {
+  assert.equal(translateText("Done", "es"), "Completada");
+  assert.equal(translateIn("share", "Done", "es"), "Hecho");
+  assert.equal(translateIn("share", "Done", "en"), "Done");
+  // "Cancel" has a plain key, but not in the "share" context: it must not borrow it.
+  assert.equal(translateText("Cancel", "es"), "Cancelar");
+  assert.equal(translateIn("share", "Cancel", "es"), "Cancel");
+  assert.equal(translateIn("nowhere", "Done", "es"), "Done");
 });
 
 test("server messages translate known text and pass unknown through", () => {

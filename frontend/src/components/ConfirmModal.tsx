@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { DotLoader } from "./DotLoader";
 import { useModalDialog } from "../hooks/useModalDialog.ts";
 import { ModalBackdrop } from "./ModalBackdrop";
+import { t } from "../i18n/index.ts";
 
 interface ConfirmModalProps {
   open: boolean;
@@ -24,7 +25,7 @@ export function ConfirmModal({
   body,
   children,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel = t("Cancel"),
   tone = "danger",
   busyLabel,
   busy = false,

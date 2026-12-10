@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "./icons";
+import { t, tf } from "../i18n/index.ts";
 
 export type SelectOption<T extends string | number> = {
   value: T;
@@ -135,12 +136,12 @@ function SelectMenuPortal<T extends string | number>({
               className="input"
               type="search"
               role="combobox"
-              aria-label={ariaLabel ? `Search ${ariaLabel}` : "Search"}
+              aria-label={ariaLabel ? tf("Search {label}", { label: ariaLabel }) : t("Search")}
               aria-expanded
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-              placeholder="Search"
+              placeholder={t("Search")}
               value={query}
               onChange={(event) => onSearch(event.target.value)}
               onBlur={(event) => {

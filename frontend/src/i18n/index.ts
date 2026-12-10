@@ -14,6 +14,12 @@ export function translateText(text: string, language: Language): string {
   return DICTIONARIES[language][text] ?? text;
 }
 
+// Looks up the key "context|text". Without it the text stays English: the plain key may carry
+// another meaning ("Done" is a download status elsewhere), so there is no fallback to it.
+export function translateIn(context: string, text: string, language: Language): string {
+  return DICTIONARIES[language][`${context}|${text}`] ?? text;
+}
+
 export function readStoredLanguage(): Language {
   try {
     return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "es" ? "es" : "en";
@@ -36,6 +42,11 @@ export function getLanguage(): Language {
 // Translates an English interface string into the active language.
 export function t(text: string): string {
   return translateText(text, activeLanguage);
+}
+
+// Translates text that means something specific in the given context.
+export function tc(context: string, text: string): string {
+  return translateIn(context, text, activeLanguage);
 }
 
 // Same as t, for props typed as ReactNode: only text is translated, elements pass through.

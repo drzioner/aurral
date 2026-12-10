@@ -1788,4 +1788,62 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Database path": "Ruta de la base de datos",
   "Startup directory": "Directorio de inicio",
   Links: "Enlaces",
+  "share|Done": "Hecho",
+  "In 1 day": "En 1 día",
+  "In 7 days": "En 7 días",
+  "In 30 days": "En 30 días",
+  "Share artist": "Compartir artista",
+  "Share album": "Compartir álbum",
+  "Share track": "Compartir pista",
+  "Share playlist": "Compartir lista",
+  "This artist is missing the name needed to share it.":
+    "A este artista le falta el nombre necesario para compartirlo.",
+  "This album is missing the name needed to share it.":
+    "A este álbum le falta el nombre necesario para compartirlo.",
+  "This track is missing the name needed to share it.":
+    "A esta pista le falta el nombre necesario para compartirla.",
+  "This playlist is missing the name needed to share it.":
+    "A esta lista le falta el nombre necesario para compartirla.",
+  "Nothing from this artist is in your Library yet.":
+    "Todavía no hay nada de este artista en tu biblioteca.",
+  "Nothing from this album is in your Library yet.":
+    "Todavía no hay nada de este álbum en tu biblioteca.",
+  "Nothing from this track is in your Library yet.":
+    "Todavía no hay nada de esta pista en tu biblioteca.",
+  "Nothing from this playlist is in your Library yet.":
+    "Todavía no hay nada de esta lista en tu biblioteca.",
+  "this track": "esta pista",
+  "Checking your Library…": "Comprobando tu biblioteca…",
+  "Could not check your Library.": "No se pudo comprobar tu biblioteca.",
+  "Install cloudflared on your server to share playback.":
+    "Instala cloudflared en tu servidor para compartir la reproducción.",
+  "Anyone with the link can play {what}. Your server address stays hidden.":
+    "Cualquiera con el enlace puede reproducir {what}. La dirección de tu servidor permanece oculta.",
+  "File access ends {date}.": "El acceso a los archivos termina el {date}.",
+  "File access has no expiry.": "El acceso a los archivos no caduca.",
+  "Updates daily.": "Se actualiza a diario.",
+  "Stop sharing in Profile → Shared links.": "Deja de compartir en Perfil → Enlaces compartidos.",
+  "Stop file access in Profile → Shared links. The link keeps working.":
+    "Detén el acceso a los archivos en Perfil → Enlaces compartidos. El enlace sigue funcionando.",
+  "This link does not expire.": "Este enlace no caduca.",
+  "Listen link copied": "Enlace de escucha copiado",
+  "Link copied": "Enlace copiado",
+  "Share link": "Compartir enlace",
+  "Create link": "Crear enlace",
+  "Creating link": "Creando enlace",
+  "Share my files": "Compartir mis archivos",
+  "Sign in to share files or playlists.": "Inicia sesión para compartir archivos o listas.",
+  "Allow downloads": "Permitir descargas",
+  "Anyone with the link can download the original file.":
+    "Cualquiera con el enlace puede descargar el archivo original.",
+  "Anyone with the link can download the original files.":
+    "Cualquiera con el enlace puede descargar los archivos originales.",
+  Expires: "Caduca",
+  "Playlist links update daily, so people who import them stay in sync.":
+    "Los enlaces de listas se actualizan a diario, así que quienes las importan siguen sincronizados.",
+  "Could not create the link. Try again.": "No se pudo crear el enlace. Inténtalo de nuevo.",
+  "Could not copy the link. Open it to copy the address.":
+    "No se pudo copiar el enlace. Ábrelo para copiar la dirección.",
+  "Open link": "Abrir enlace",
+  "Listen link": "Enlace de escucha",
 };
