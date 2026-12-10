@@ -24,6 +24,8 @@ import {
   useSettingsItem,
 } from "../SettingsLayout";
 import { readApiError } from "../../../utils/api/errors.ts";
+import { t, tf } from "../../../i18n/index.ts";
+import { translateServerMessage } from "../../../i18n/serverMessages.ts";
 
 type Integrations = SettingsState["integrations"];
 type Webhook = Integrations["webhooks"][number];
@@ -34,27 +36,27 @@ const MAX_WEBHOOKS = 5;
 const MAX_HEADERS = 10;
 
 const EVENT_LABELS: Record<NotificationEvent, string> = {
-  notifyDiscoveryUpdated: "Discover updated",
-  notifyFlowDone: "Flow finished",
-  notifyRequestMade: "Request made",
-  notifyRequestAvailable: "Request available",
-  notifyArtistAdded: "Artist added",
-  notifyTrackAdded: "Track added",
+  notifyDiscoveryUpdated: t("Discover updated"),
+  notifyFlowDone: t("Flow finished"),
+  notifyRequestMade: t("Request made"),
+  notifyRequestAvailable: t("Request available"),
+  notifyArtistAdded: t("Artist added"),
+  notifyTrackAdded: t("Track added"),
 };
 
 const INBOX_ITEMS = [
-  ["releases", "Upcoming releases"],
-  ["shows", "Upcoming shows"],
-  ["news", "Library artist news"],
-  ["recommendedNews", "Recommended artist news"],
-  ["discoveries", "Discoveries"],
+  ["releases", t("Upcoming releases")],
+  ["shows", t("Upcoming shows")],
+  ["news", t("Library artist news")],
+  ["recommendedNews", t("Recommended artist news")],
+  ["discoveries", t("Discoveries")],
 ] as const;
 
 function webhookName(url: string) {
   try {
     return new URL(url).host || url;
   } catch {
-    return url || "Webhook";
+    return url || t("Webhook");
   }
 }
 
@@ -80,7 +82,13 @@ function useTest(send: () => Promise<unknown>, success: string, failure: string,
     } catch (error) {
       setStatus({ tone: "error", message: failure });
       const reason = readApiError(error);
-      showError(`${label} test failed: ${reason.message || reason.error || reason.text}`);
+      const detail = reason.message || reason.error || reason.text;
+      showError(
+        tf("{label} test failed: {reason}", {
+          label,
+          reason: translateServerMessage(String(detail)),
+        }),
+      );
     } finally {
       setTesting(false);
     }
@@ -122,11 +130,11 @@ function WebhookHeadersRow({
   onAdd: () => void;
 }) {
   return (
-    <SettingsRow label="Headers" stack>
+    <SettingsRow label={t("Headers")} stack>
       {headers.map((header, headerIndex) => (
         <div key={headerIndex} className="settings-webhook-header">
           <SettingsInput
-            aria-label="Header name"
+            aria-label={t("Header name")}
             placeholder="Header-Name"
             spellCheck={false}
             autoComplete="off"
@@ -134,15 +142,15 @@ function WebhookHeadersRow({
             onChange={(event) => onEdit(headerIndex, { key: event.target.value })}
           />
           <SettingsInput
-            aria-label="Header value"
-            placeholder="value"
+            aria-label={t("Header value")}
+            placeholder={t("value")}
             spellCheck={false}
             autoComplete="off"
             value={header.value}
             onChange={(event) => onEdit(headerIndex, { value: event.target.value })}
           />
           <TooltipButton
-            label="Remove header"
+            label={t("Remove header")}
             className="btn btn-ghost btn-icon btn-sm"
             onClick={() => onRemove(headerIndex)}
           >
@@ -156,7 +164,7 @@ function WebhookHeadersRow({
         disabled={headers.length >= MAX_HEADERS}
         onClick={onAdd}
       >
-        Add header
+        {t("Add header")}
       </button>
     </SettingsRow>
   );
@@ -182,7 +190,7 @@ function WebhookActionBar({
   return (
     <SettingsActions status={status}>
       <button type="submit" className="btn btn-primary btn-sm">
-        {isNew ? "Add webhook" : "Save"}
+        {isNew ? t("Add webhook") : t("Save")}
       </button>
       <button
         type="button"
@@ -191,15 +199,15 @@ function WebhookActionBar({
         disabled={testing || !canTest}
       >
         {testing ? <DotLoader size="xs" label={null} /> : null}
-        Send test
+        {t("Send test")}
       </button>
       {isNew ? (
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
       ) : (
         <button type="button" className="btn btn-ghost btn-sm" onClick={onDelete}>
-          Delete
+          {t("Delete")}
         </button>
       )}
     </SettingsActions>
@@ -229,9 +237,9 @@ function WebhookDetail({ index }: { index: number | null }) {
   const draft = { url: url.trim(), body: body.trim() || null, headers };
   const test = useTest(
     () => parseResponse(downloadClientSettingsClient.webhook.test.$post({ json: draft })),
-    "Test webhook sent.",
-    "Test failed. Check the URL, body, and headers, then retry.",
-    "Webhook",
+    t("Test webhook sent."),
+    t("Test failed. Check the URL, body, and headers, then retry."),
+    t("Webhook"),
   );
 
   const save = (next: Webhook[]) =>
@@ -272,7 +280,7 @@ function WebhookDetail({ index }: { index: number | null }) {
 
   const isNew = index === null;
   const actionStatus = missingUrl
-    ? ({ tone: "error", message: "Enter a URL." } as const)
+    ? ({ tone: "error", message: t("Enter a URL.") } as const)
     : test.status;
 
   return (
@@ -294,9 +302,11 @@ function WebhookDetail({ index }: { index: number | null }) {
             />
           </SettingsRow>
           <SettingsRow
-            label="Body"
+            label={t("Body")}
             htmlFor="webhook-body"
-            help="Optional. With a body Aurral sends a POST, otherwise a GET. $title, $message, $event, $artistName, $albumName, $trackName, $path, $albumPath, $username, and $flowName are filled in."
+            help={t(
+              "Optional. With a body Aurral sends a POST, otherwise a GET. $title, $message, $event, $artistName, $albumName, $trackName, $path, $albumPath, $username, and $flowName are filled in.",
+            )}
             stack
           >
             <SettingsTextarea
@@ -389,19 +399,19 @@ function TicketmasterDetail() {
         title="API"
         note={
           <>
-            Finds shows near you.{" "}
+            {t("Finds shows near you.")}{" "}
             <a
               href="https://developer-acct.ticketmaster.com/user/login"
               target="_blank"
               rel="noopener noreferrer"
               className="settings-link"
             >
-              Get a consumer key
+              {t("Get a consumer key")}
             </a>
           </>
         }
       >
-        <SettingsRow label="Consumer key" htmlFor="ticketmaster-api-key">
+        <SettingsRow label={t("Consumer key")} htmlFor="ticketmaster-api-key">
           <SettingsInput
             id="ticketmaster-api-key"
             type="password"
@@ -410,7 +420,12 @@ function TicketmasterDetail() {
             onChange={(event) => update({ apiKey: event.target.value })}
           />
         </SettingsRow>
-        <SettingsRow label="Search radius" htmlFor="ticketmaster-radius" help="Miles, 5 to 250.">
+        <SettingsRow
+          label={t("Search radius")}
+          htmlFor="ticketmaster-radius"
+          help={t("Miles, 5 to 250.")}
+        >
+          {" "}
           <SettingsInput
             id="ticketmaster-radius"
             type="number"
@@ -443,7 +458,7 @@ export function NotificationsSection() {
       <InboxGroup />
       <SettingsGroup
         title="Sources"
-        note="Feeds upcoming shows and artist news into Discover and your inbox."
+        note={t("Feeds upcoming shows and artist news into Discover and your inbox.")}
       >
         <SettingsServiceRow
           to="notifications/ticketmaster"
@@ -452,7 +467,7 @@ export function NotificationsSection() {
         />
         <SettingsServiceRow
           to="notifications/news"
-          name="News"
+          name={t("News")}
           status={providerStatus(settings.integrations.news.enabled, true)}
         />
       </SettingsGroup>
@@ -461,13 +476,13 @@ export function NotificationsSection() {
         actions={
           webhooks.length < MAX_WEBHOOKS ? (
             <SettingsLink to="notifications/webhook" className="btn btn-secondary btn-sm">
-              Add webhook
+              {t("Add webhook")}
             </SettingsLink>
           ) : null
         }
       >
         {webhooks.length === 0 ? (
-          <p className="settings-group__note">No webhooks yet.</p>
+          <p className="settings-group__note">{t("No webhooks yet.")}</p>
         ) : (
           webhooks.map((webhook, index) => (
             <SettingsServiceRow
@@ -477,7 +492,7 @@ export function NotificationsSection() {
               detail={
                 webhook.events?.length
                   ? webhook.events.map((event) => EVENT_LABELS[event]).join(", ")
-                  : "No events"
+                  : t("No events")
               }
             />
           ))
