@@ -17,6 +17,8 @@ import {
 } from "../../SettingsLayout";
 import { HistoryServerActions, historyNote, useHistoryServers } from "./HistoryServers";
 import { readApiError } from "../../../../utils/api/errors.ts";
+import { t } from "../../../../i18n/index.ts";
+import { translateServerMessage } from "../../../../i18n/serverMessages.ts";
 
 const POLL_MS = 2000;
 const SIGN_IN_TIMEOUT_MS = 10 * 60 * 1000;
@@ -81,20 +83,24 @@ function PlexServerGroup({
       {server ? (
         <>
           {server.playlistError ? (
-            <SettingsNote tone="warning">{server.playlistError}</SettingsNote>
+            <SettingsNote tone="warning">
+              {translateServerMessage(server.playlistError)}
+            </SettingsNote>
           ) : null}
-          {server.playlistNote ? <SettingsNote>{server.playlistNote}</SettingsNote> : null}
+          {server.playlistNote ? (
+            <SettingsNote>{translateServerMessage(server.playlistNote)}</SettingsNote>
+          ) : null}
           <SettingsRow label="Server URL">
             <span className="settings-row__value">{server.url}</span>
           </SettingsRow>
           <SettingsRow
-            label="Send playlists"
+            label={t("Send playlists")}
             htmlFor="plex-send-playlists"
             help="Adds every flow and playlist to the server owner's Plex account."
           >
             <PillToggle
               id="plex-send-playlists"
-              aria-label="Send playlists"
+              aria-label={t("Send playlists")}
               checked={sendPlaylistsChecked}
               disabled={busy}
               onChange={(event) => onToggleSendPlaylists(event.target.checked)}
@@ -115,7 +121,7 @@ function PlexServerGroup({
                 }
               }}
             >
-              Disconnect server
+              {t("Disconnect server")}
             </button>
           </SettingsActions>
         </>
@@ -142,7 +148,7 @@ function PlexServerGroup({
               className="btn btn-secondary btn-sm"
               disabled={busy || !serverUrl.trim()}
             >
-              Sign in with Plex
+              {t("Sign in with Plex")}
             </button>
           </SettingsActions>
         </form>
@@ -179,7 +185,7 @@ function PlexHistorySection({
         note={history ? historyNote(history) : "Imports the plays Plex records for you."}
       >
         {history?.lastError ? (
-          <SettingsNote tone="warning">{history.lastError}</SettingsNote>
+          <SettingsNote tone="warning">{translateServerMessage(history.lastError)}</SettingsNote>
         ) : null}
         <SettingsActions>
           {history ? (
@@ -205,7 +211,7 @@ function PlexHistorySection({
     );
   }
   if (!isAdmin && hasPlexData) {
-    return <SettingsNote>An admin has to connect the Plex server first.</SettingsNote>;
+    return <SettingsNote>{t("An admin has to connect the Plex server first.")}</SettingsNote>;
   }
   return null;
 }
@@ -227,7 +233,7 @@ export function PlexDetail() {
     ]);
   const fail = (fallback: string) => (error: unknown) => {
     const failure = readApiError(error);
-    showError(failure.error || failure.text || fallback);
+    showError(translateServerMessage(failure.error || failure.text || t(fallback)));
   };
 
   const signIn = useMutation({
@@ -281,7 +287,7 @@ export function PlexDetail() {
   return (
     <SettingsPage title="Plex" back="Listening">
       {plex.isError || servers.isError ? (
-        <SettingsNote tone="warning">Couldn&apos;t load Plex.</SettingsNote>
+        <SettingsNote tone="warning">{t("Couldn't load Plex.")}</SettingsNote>
       ) : null}
       {isAdmin && plex.data ? (
         <PlexServerGroup

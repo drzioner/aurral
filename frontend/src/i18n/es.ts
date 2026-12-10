@@ -77,6 +77,52 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Text and accent colors adjust for readability.":
     "Los colores de texto y acento se ajustan para mejorar la legibilidad.",
   "Colors to edit": "Colores a editar",
+  // Listening settings.
+  Scrobbling: "Registro de reproducciones",
+  Disconnect: "Desconectar",
+  "Couldn't load scrobbling.": "No se pudo cargar el registro de reproducciones.",
+  "Reset discovery tastes": "Restablecer preferencias de descubrimiento",
+  "Clears More like this and Less like this. Your":
+    "Borra las preferencias Más como esto y Menos como esto. Tu",
+  Blocklist: "Lista de bloqueo",
+  Reset: "Restablecer",
+  "Get yours from": "Descárgalo desde",
+  "Google Takeout": "Google Takeout",
+  "Couldn't load your scrobbling services.":
+    "No se pudieron cargar tus servicios de registro de reproducciones.",
+  "Imported history": "Historial importado",
+  Playback: "Reproducción",
+  "Volume leveling": "Nivelación de volumen",
+  Services: "Servicios",
+  "Discovery tastes": "Preferencias de descubrimiento",
+  "Data export": "Exportación de datos",
+  "Your history shapes recommendations. Scrobbling sends what you play.":
+    "Tu historial influye en las recomendaciones. El registro de reproducciones envía lo que escuchas.",
+  Block: "Bloquear",
+  "Blocked artists stay out of recommendations, radio, playlists, and flows. You can also block from any artist menu.":
+    "Los artistas bloqueados no aparecerán en recomendaciones, radio, listas ni flujos. También puedes bloquearlos desde el menú de cualquier artista.",
+  Unblock: "Desbloquear",
+  "Blocked genres stay out of recommendations and flows. Artists in your Library are never hidden.":
+    "Los géneros bloqueados no aparecerán en recomendaciones ni flujos. Los artistas de tu Biblioteca nunca se ocultan.",
+  "Block an artist": "Bloquear un artista",
+  "Block a genre": "Bloquear un género",
+  "Block {name}": "Bloquear {name}",
+  "Unblock {name}": "Desbloquear {name}",
+  "Unblock #{name}": "Desbloquear #{name}",
+  "Only admins can connect {name}.": "Solo los administradores pueden conectar {name}.",
+  "Couldn't load {name}.": "No se pudo cargar {name}.",
+  "Sync now": "Sincronizar ahora",
+  "Import favorites": "Importar favoritos",
+  "Delete imported plays": "Eliminar reproducciones importadas",
+  "Remove plays imported from {name}.{favorites}":
+    "Eliminar reproducciones importadas de {name}.{favorites}",
+  "Favorites stay.": "Los favoritos se conservan.",
+  "Send playlists": "Enviar listas de reproducción",
+  "Disconnect server": "Desconectar servidor",
+  "Sign in with Plex": "Iniciar sesión con Plex",
+  "An admin has to connect the Plex server first.":
+    "Un administrador debe conectar primero el servidor Plex.",
+  "Couldn't load Plex.": "No se pudo cargar Plex.",
   // Backend messages shown as-is; see ./serverMessages.ts.
   "Playlist not found": "Lista de reproducción no encontrada",
   "Track not found": "Pista no encontrada",

@@ -36,6 +36,8 @@ import {
   type ServiceStatus,
 } from "../SettingsLayout";
 import { readApiError } from "../../../utils/api/errors.ts";
+import { t } from "../../../i18n/index.ts";
+import { translateServerMessage } from "../../../i18n/serverMessages.ts";
 
 type ScrobbleStatus = InferResponseType<typeof scrobblingClient.status.$get, 200>;
 type ConnectionStatus = ScrobbleStatus[keyof ScrobbleStatus] | undefined;
@@ -72,7 +74,9 @@ function useListenHistory() {
     onError: (error) => {
       void queryClient.invalidateQueries({ queryKey: options.queryKey });
       const failure = readApiError(error);
-      showError(failure.error || failure.text || "Couldn't save listening history");
+      showError(
+        translateServerMessage(failure.error || failure.text || "Couldn't save listening history"),
+      );
     },
   });
   return { history: data, save: mutate };
@@ -109,7 +113,7 @@ function useScrobbleActions(provider: ScrobbleProvider) {
       return true;
     } catch (error) {
       const failed = readApiError(error);
-      showError(failed.error || failed.text || failure);
+      showError(translateServerMessage(failed.error || failed.text || t(failure)));
       return false;
     } finally {
       setBusy(false);
@@ -212,7 +216,7 @@ function TokenDetail({
               disabled={busy}
               onClick={disconnect}
             >
-              Disconnect
+              {t("Disconnect")}
             </button>
           ) : null}
         </SettingsActions>
@@ -237,7 +241,7 @@ function ScrobbleStatusSection({
   data: ReturnType<typeof useScrobbleStatus>["data"];
 }) {
   if (isError) {
-    return <SettingsNote tone="warning">Couldn&apos;t load scrobbling.</SettingsNote>;
+    return <SettingsNote tone="warning">{t("Couldn't load scrobbling.")}</SettingsNote>;
   }
   if (!data) return null;
   return <TokenDetail provider={provider} status={data[provider]} />;
@@ -300,7 +304,9 @@ function DiscoveryModeRow() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.discovery(user?.id) });
     },
     onError: (error) =>
-      showError(readApiError(error).message || "Couldn't save the discovery mode"),
+      showError(
+        translateServerMessage(readApiError(error).message || "Couldn't save the discovery mode"),
+      ),
   });
   const mode = save.isPending ? save.variables : query.data?.discoveryMode;
 
@@ -338,7 +344,9 @@ function ResetTastesRow() {
       await parseResponse(discoveryClient.feedback.reset.$post());
       showSuccess("Discovery tastes reset");
     } catch (error) {
-      showError(readApiError(error).message || "Couldn't reset discovery tastes");
+      showError(
+        translateServerMessage(readApiError(error).message || "Couldn't reset discovery tastes"),
+      );
     } finally {
       setResetting(false);
     }
@@ -346,12 +354,12 @@ function ResetTastesRow() {
 
   return (
     <SettingsRow
-      label="Reset discovery tastes"
+      label={t("Reset discovery tastes")}
       help={
         <>
-          Clears More like this and Less like this. Your{" "}
+          {t("Clears More like this and Less like this. Your")}{" "}
           <SettingsLink to="listening/blocklist" className="settings-link">
-            Blocklist
+            {t("Blocklist")}
           </SettingsLink>{" "}
           stays.
         </>
@@ -364,7 +372,7 @@ function ResetTastesRow() {
         disabled={resetting}
       >
         {resetting ? <DotLoader size="xs" label={null} /> : null}
-        Reset
+        {t("Reset")}
       </button>
     </SettingsRow>
   );
@@ -402,7 +410,11 @@ function ImportedHistoryDetail() {
       showSuccess(done);
     } catch (error) {
       const failure = readApiError(error);
-      showError(failure.error || failure.text || "Couldn't update your imported history");
+      showError(
+        translateServerMessage(
+          failure.error || failure.text || "Couldn't update your imported history",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -428,13 +440,13 @@ function ImportedHistoryDetail() {
     <SettingsPage title="Imported history" back="Listening">
       <SettingsGroup title="History">
         <SettingsRow
-          label="Data export"
+          label={t("Data export")}
           help={
             summary ? (
               spotifyHistoryHelp(summary)
             ) : (
               <>
-                Get yours from{" "}
+                {t("Get yours from")}{" "}
                 <a
                   href={SPOTIFY_PRIVACY_URL}
                   target="_blank"
@@ -450,7 +462,7 @@ function ImportedHistoryDetail() {
                   rel="noreferrer"
                   className="settings-link"
                 >
-                  Google Takeout
+                  {t("Google Takeout")}
                 </a>
                 . Takeout exports need to be JSON, not HTML.
               </>
@@ -523,13 +535,13 @@ export function ListeningSection() {
     <SettingsPage title="Listening">
       <SettingsGroup title="Playback">
         <SettingsRow
-          label="Volume leveling"
+          label={t("Volume leveling")}
           htmlFor="volume-leveling"
           help="Play every track at a similar loudness."
         >
           <PillToggle
             id="volume-leveling"
-            aria-label="Volume leveling"
+            aria-label={t("Volume leveling")}
             checked={levelingEnabled}
             onChange={(event) => setLevelingEnabled(event.target.checked)}
           />
@@ -537,10 +549,10 @@ export function ListeningSection() {
       </SettingsGroup>
       <SettingsGroup
         title="Services"
-        note="Your history shapes recommendations. Scrobbling sends what you play."
+        note={t("Your history shapes recommendations. Scrobbling sends what you play.")}
       >
         {scrobbleStatus.isError ? (
-          <SettingsNote tone="warning">Couldn&apos;t load your scrobbling services.</SettingsNote>
+          <SettingsNote tone="warning">{t("Couldn't load your scrobbling services.")}</SettingsNote>
         ) : null}
         {PROVIDERS.map((id) => (
           <SettingsServiceRow
@@ -556,7 +568,7 @@ export function ListeningSection() {
         ))}
         <SettingsServiceRow
           to="listening/spotify"
-          name="Imported history"
+          name={t("Imported history")}
           status={formatImportedHistoryStatus(spotify)}
         />
         {shownHistoryServers.map((id) => (
@@ -576,7 +588,11 @@ export function ListeningSection() {
       </SettingsGroup>
       <SettingsGroup title="Discovery tastes">
         <DiscoveryModeRow />
-        <SettingsServiceRow to="listening/blocklist" name="Blocklist" status={blocklistStatus} />
+        <SettingsServiceRow
+          to="listening/blocklist"
+          name={t("Blocklist")}
+          status={blocklistStatus}
+        />
         <ResetTastesRow />
       </SettingsGroup>
     </SettingsPage>

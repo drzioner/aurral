@@ -21,6 +21,8 @@ import {
   type ServiceStatus,
 } from "../../SettingsLayout";
 import { readApiError } from "../../../../utils/api/errors.ts";
+import { t, tf } from "../../../../i18n/index.ts";
+import { translateServerMessage } from "../../../../i18n/serverMessages.ts";
 
 export const HISTORY_SERVERS = ["navidrome", "plex", "jellyfin"] as const;
 export type HistoryServerProvider = (typeof HISTORY_SERVERS)[number];
@@ -130,7 +132,9 @@ function HistoryServerBody({
         </SettingsActions>
       );
     }
-    return <SettingsNote>Only admins can connect {fields.label}.</SettingsNote>;
+    return (
+      <SettingsNote>{tf("Only admins can connect {name}.", { name: fields.label })}</SettingsNote>
+    );
   }
   const canSubmit =
     !busy && Boolean(url.trim()) && Boolean(username.trim()) && Boolean(server || secret);
@@ -200,8 +204,12 @@ function HistoryServerNotices({
 }) {
   return (
     <>
-      {isError ? <SettingsNote tone="warning">Couldn&apos;t load {label}.</SettingsNote> : null}
-      {lastError ? <SettingsNote tone="warning">{lastError}</SettingsNote> : null}
+      {isError ? (
+        <SettingsNote tone="warning">{tf("Couldn't load {name}.", { name: label })}</SettingsNote>
+      ) : null}
+      {lastError ? (
+        <SettingsNote tone="warning">{translateServerMessage(lastError)}</SettingsNote>
+      ) : null}
     </>
   );
 }
@@ -223,7 +231,7 @@ export function HistoryServerDetail({ provider }: { provider: LoginHistoryServer
     queryClient.invalidateQueries({ queryKey: queryKeys.historyServers(user?.id) });
   const fail = (fallback: string) => (error: unknown) => {
     const failure = readApiError(error);
-    showError(failure.error || failure.text || fallback);
+    showError(translateServerMessage(failure.error || failure.text || t(fallback)));
   };
   const param = { provider };
 
@@ -342,7 +350,7 @@ export function HistoryServerActions({
   return (
     <>
       <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={onSync}>
-        Sync now
+        {t("Sync now")}
       </button>
       {onImportFavorites ? (
         <button
@@ -351,7 +359,7 @@ export function HistoryServerActions({
           disabled={busy}
           onClick={onImportFavorites}
         >
-          Import favorites
+          {t("Import favorites")}
         </button>
       ) : null}
       <button
@@ -363,7 +371,7 @@ export function HistoryServerActions({
           setConfirmOpen(true);
         }}
       >
-        Disconnect
+        {t("Disconnect")}
       </button>
       <ConfirmModal
         open={confirmOpen}
@@ -390,9 +398,12 @@ export function HistoryServerActions({
               className="artist-checkbox"
             />
             <div>
-              <span className="artist-card-title">Delete imported plays</span>
+              <span className="artist-card-title">{t("Delete imported plays")}</span>
               <p className="artist-modal__subcopy">
-                Remove plays imported from {label}.{onImportFavorites ? " Favorites stay." : ""}
+                {tf("Remove plays imported from {name}.{favorites}", {
+                  name: label,
+                  favorites: onImportFavorites ? ` ${t("Favorites stay.")}` : "",
+                })}
               </p>
             </div>
           </label>

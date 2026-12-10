@@ -13,6 +13,7 @@ import { buildBlocklistArtistSuggestions } from "../../../../utils/blocklistSear
 import { formatDate } from "../../../../utils/dateTime.ts";
 import { plural } from "../../../../utils/monitoringRules.ts";
 import { SettingsGroup, SettingsPage, type ServiceStatus } from "../../SettingsLayout";
+import { t, tf } from "../../../../i18n/index.ts";
 
 type BlocklistKind = "artists" | "genres";
 type ArtistSuggestion = ReturnType<typeof buildBlocklistArtistSuggestions>[number];
@@ -181,7 +182,7 @@ function BlockSearch({
                   className={`artist-menu-item${suggestion === enterTarget ? " is-active" : ""}`}
                   onClick={() => void block(suggestion)}
                   disabled={pending === suggestion.key}
-                  aria-label={`Block ${label}`}
+                  aria-label={tf("Block {name}", { name: label })}
                 >
                   <span className="artist-menu-item__main">
                     {suggestion.kind === "artist" ? (
@@ -208,7 +209,7 @@ function BlockSearch({
                     )}
                     {suggestion.kind === "artist" ? suggestion.artist.name : suggestion.genre}
                   </span>
-                  <span className="blocklist__hint">Block</span>
+                  <span className="blocklist__hint">{t("Block")}</span>
                 </button>
               );
             })}
@@ -231,8 +232,9 @@ function BlockedArtistsList({
   if (blockedArtists.length === 0) {
     return (
       <p className="settings-group__note">
-        Blocked artists stay out of recommendations, radio, playlists, and flows. You can also block
-        from any artist menu.
+        {t(
+          "Blocked artists stay out of recommendations, radio, playlists, and flows. You can also block from any artist menu.",
+        )}
       </p>
     );
   }
@@ -273,9 +275,9 @@ function BlockedArtistsList({
               className="btn btn-ghost btn-sm"
               onClick={() => onUnblock(entry)}
               disabled={pendingArtist === key}
-              aria-label={`Unblock ${name}`}
+              aria-label={tf("Unblock {name}", { name })}
             >
-              Unblock
+              {t("Unblock")}
             </button>
           </li>
         );
@@ -296,8 +298,9 @@ function BlockedGenresList({
   if (blockedGenres.length === 0) {
     return (
       <p className="settings-group__note">
-        Blocked genres stay out of recommendations and flows. Artists in your Library are never
-        hidden.
+        {t(
+          "Blocked genres stay out of recommendations and flows. Artists in your Library are never hidden.",
+        )}
       </p>
     );
   }
@@ -314,9 +317,9 @@ function BlockedGenresList({
             className="btn btn-ghost btn-sm"
             onClick={() => onUnblock(genre)}
             disabled={pendingGenre === genre}
-            aria-label={`Unblock #${genre}`}
+            aria-label={tf("Unblock #{name}", { name: genre })}
           >
-            Unblock
+            {t("Unblock")}
           </button>
         </li>
       ))}
@@ -365,7 +368,7 @@ export function BlocklistDetail() {
       >
         <BlockSearch
           kind="artists"
-          placeholder="Block an artist"
+          placeholder={t("Block an artist")}
           pending={pendingArtist}
           onBlock={block}
         />
@@ -383,7 +386,7 @@ export function BlocklistDetail() {
       >
         <BlockSearch
           kind="genres"
-          placeholder="Block a genre"
+          placeholder={t("Block a genre")}
           pending={pendingGenre}
           hide={(suggestion) => suggestion.kind === "genre" && isGenreBlocked(suggestion.genre)}
           onBlock={block}
