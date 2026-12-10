@@ -1,0 +1,24 @@
+{
+  "allow": [
+    { "text": "Aurral", "why": "product name, never translated" },
+    { "text": "Aurral Connect", "why": "product name, never translated" },
+    { "text": "API", "why": "technical acronym, never translated" },
+    { "text": "URL", "why": "technical acronym, never translated" },
+    { "text": "HTTP", "why": "technical acronym, never translated" },
+    { "text": "JSON", "why": "technical acronym, never translated" },
+    { "text": "CSV", "why": "technical acronym, never translated" },
+    { "text": "PDF", "why": "technical acronym, never translated" },
+    { "text": "MP3", "why": "technical acronym, never translated" },
+    { "text": "FLAC", "why": "technical acronym, never translated" },
+    { "text": "MBID", "why": "MusicBrainz identifier acronym, never translated" },
+    { "text": "Google", "why": "brand name, never translated" },
+    { "text": "Spotify", "why": "brand name, never translated" },
+    { "text": "Plex", "why": "brand name, never translated" },
+    { "text": "Lidarr", "why": "brand name of a download client, never translated" },
+    { "text": "Prowlarr", "why": "brand name of a download client, never translated" },
+    { "text": "Slskd", "why": "brand name of a download client, never translated" },
+    { "text": "Last.fm", "why": "brand name, never translated" },
+    { "text": "YouTube", "why": "brand name, never translated" },
+    { "text": "MusicBrainz", "why": "brand name, never translated" }
+  ]
+}

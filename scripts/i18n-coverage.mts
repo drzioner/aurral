@@ -1,0 +1,431 @@
+// Reports English literals in the frontend that have no Spanish translation.
+//
+// Modes:
+//   node scripts/i18n-coverage.mts [paths...]        -> list uncovered literals (exit 1 if any)
+//   node scripts/i18n-coverage.mts --unused          -> list dictionary keys nobody uses (exit 1 if any)
+//   node scripts/i18n-coverage.mts --check-detector  -> prove the detector is not vacuous
+//
+// The detector is a hand-rolled scanner: it reads the source text of the files in
+// SCOPE and collects the strings a user can actually see. Two kinds of literal
+// qualify:
+//   - JSX text: the run of characters between a tag's ">" and the next "<".
+//   - String props: placeholder/title/aria-label/alt/label with a quoted value.
+//
+// A candidate is covered when it is an exact key of SPANISH_STRINGS or when it
+// is listed in scripts/i18n-coverage-allowlist.json (brands and technical
+// tokens that stay in English).
+
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+const repoRoot = path.resolve(import.meta.dirname, "..");
+
+// The frontend surface this task covers. Paths are repo-relative; a path may be
+// a file or a directory (walked recursively for .ts/.tsx).
+const SCOPE = [
+  "frontend/src/pages/ActivityPage.tsx",
+  "frontend/src/pages/activity",
+  "frontend/src/pages/DiscoverPage.tsx",
+  "frontend/src/pages/DiscoverCards.tsx",
+  "frontend/src/pages/DiscoverPlaylistSection.tsx",
+  "frontend/src/pages/TrendingArtistsRail.tsx",
+  "frontend/src/pages/useDiscoverLayoutState.ts",
+  "frontend/src/components/DiscoverRail.tsx",
+  "frontend/src/components/DiscoverFeed.tsx",
+  "frontend/src/pages/LibraryPage.tsx",
+  "frontend/src/pages/library",
+  "frontend/src/components/LibraryItemMenu.tsx",
+  "frontend/src/pages/Settings/SettingsModal.tsx",
+  "frontend/src/pages/Settings/sections/ProfileSection.tsx",
+  "frontend/src/pages/Settings/sections/LibrarySection.tsx",
+  "frontend/src/pages/Settings/sections/DownloadsSection.tsx",
+  "frontend/src/pages/Settings/sections/downloads",
+  "frontend/src/components/GlobalPlayerBar.tsx",
+  "frontend/src/components/Sidebar.tsx",
+  "frontend/src/components/SidebarPlaylists.tsx",
+  "frontend/src/components/InboxMenu.tsx",
+  "frontend/src/components/UserProfileMenu.tsx",
+  "frontend/src/components/GlobalSearch.tsx",
+  "frontend/src/utils/discoverUtils.ts",
+  "frontend/src/utils/libraryPageData.ts",
+  "frontend/src/utils/albumAddAction.ts",
+  "frontend/src/hooks/useAddTrackToLibrary.ts",
+  "frontend/src/hooks/useTrackSaveActions.ts",
+  "frontend/src/hooks/useQueueTrackActions.ts",
+];
+
+// Props whose value is shown to the user as text.
+const TEXT_PROPS = ["placeholder", "title", "aria-label", "alt", "label"];
+const PROP_PATTERN = new RegExp(`\\b(?:${TEXT_PROPS.join("|")})="([^"{}]+)"`, "g");
+
+// A candidate must look like English prose: it starts with a capital letter or a
+// digit, it is at least two characters long, and it contains at least one letter.
+// These rules skip CSS classes, keys, ids and punctuation-only fragments.
+const STARTS_LIKE_PROSE = /^[A-Z0-9]/;
+const HAS_LETTER = /\p{L}/u;
+
+// Code fragments that survive the JSX scan are not prose. These patterns match
+// operators and interpolation leftovers that a JSX text node can never contain.
+const CODE_FRAGMENT = /[();=]|&&|\|\||=>|\?\s*[:(`]|: /;
+
+// JSX text may carry HTML entities, which React decodes before rendering. The
+// dictionary is keyed by the decoded text, so the candidates are decoded too.
+const HTML_ENTITIES: Record<string, string> = {
+  "&apos;": "'",
+  "&amp;": "&",
+  "&gt;": ">",
+  "&lt;": "<",
+  "&quot;": '"',
+  "&nbsp;": " ",
+};
+const ENTITY_PATTERN = /&(?:apos|amp|gt|lt|quot|nbsp);/g;
+
+const ALLOWLIST_PATH = "scripts/i18n-coverage-allowlist.json";
+const DICTIONARY_PATH = "frontend/src/i18n/es.ts";
+const SERVER_MESSAGES_PATH = "frontend/src/i18n/serverMessages.ts";
+
+// Tokens of an object literal body: string literals and the brackets and commas
+// that structure it.
+const OBJECT_TOKEN = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|[{}[\](),]/g;
+const OPEN_BRACKETS = new Set(["{", "[", "("]);
+const CLOSE_BRACKETS = new Set(["}", "]", ")"]);
+
+type Candidate = { text: string; line: number };
+
+function normalize(text: string): string {
+  return text
+    .replace(ENTITY_PATTERN, (entity) => HTML_ENTITIES[entity] ?? entity)
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isProse(text: string): boolean {
+  if (text.length < 2) return false;
+  if (!STARTS_LIKE_PROSE.test(text)) return false;
+  if (!HAS_LETTER.test(text)) return false;
+  return !CODE_FRAGMENT.test(text);
+}
+
+// True when the ">" at index closes a JSX tag rather than comparing values.
+// A tag close follows a tag name, a quoted attribute or the end of an
+// expression; it never follows "=", "!" or another operator.
+function closesTag(source: string, index: number): boolean {
+  let cursor = index - 1;
+  while (cursor >= 0 && /\s/.test(source.charAt(cursor))) cursor--;
+  return cursor >= 0 && /[\w"'/}<]/.test(source.charAt(cursor));
+}
+
+// The JSX text nodes of a source file: the run between a tag's ">" and the next
+// "<". A "{" starts an expression container, so the text stops there too. Text
+// that still contains a ">", a quote or a backtick is a leftover of a code
+// fragment, not copy.
+function jsxTextNodes(source: string): Candidate[] {
+  const found: Candidate[] = [];
+  for (let index = 0; index < source.length; index++) {
+    if (source[index] !== ">" && source[index] !== "}") continue;
+    if (!closesTag(source, index)) continue;
+    const stops = ["<", "{", "}"].map((char) => source.indexOf(char, index + 1));
+    const next = stops.filter((position) => position >= 0).sort((a, b) => a - b)[0];
+    if (next === undefined) break;
+    const region = source.slice(index + 1, next);
+    if (region.includes(">") || region.includes('"') || region.includes("`")) continue;
+    const text = normalize(region);
+    if (isProse(text)) found.push({ text, line: lineOf(source, index) });
+  }
+  return found;
+}
+
+// Every user-visible literal of a source file, with the line it sits on.
+function candidatesInSource(source: string): Candidate[] {
+  const candidates: Candidate[] = [];
+  candidates.push(...jsxTextNodes(source));
+
+  PROP_PATTERN.lastIndex = 0;
+  let match = PROP_PATTERN.exec(source);
+  while (match) {
+    const text = normalize(match[1] ?? "");
+    if (isProse(text)) candidates.push({ text, line: lineOf(source, match.index) });
+    match = PROP_PATTERN.exec(source);
+  }
+  return candidates;
+}
+
+function lineOf(source: string, index: number): number {
+  let line = 1;
+  for (let cursor = 0; cursor < index; cursor++) {
+    if (source[cursor] === "\n") line++;
+  }
+  return line;
+}
+
+// Resolves a path argument: repo-relative first, then relative to the current
+// working directory.
+function resolveTarget(target: string): string {
+  const fromRepo = path.resolve(repoRoot, target);
+  if (statSync(fromRepo, { throwIfNoEntry: false })) return fromRepo;
+  return path.resolve(process.cwd(), target);
+}
+
+function walk(target: string, into: string[]): void {
+  const absolute = resolveTarget(target);
+  const stats = statSync(absolute, { throwIfNoEntry: false });
+  if (!stats) return;
+  if (!stats.isDirectory()) {
+    if (/\.(tsx?|mts)$/.test(absolute)) into.push(absolute);
+    return;
+  }
+  for (const entry of readdirSync(absolute)) {
+    walk(path.join(absolute, entry), into);
+  }
+}
+
+function repoRelative(absolute: string): string {
+  return path.relative(repoRoot, absolute).split(path.sep).join("/");
+}
+
+async function spanishDictionary(): Promise<Record<string, string>> {
+  try {
+    const module = await import("../frontend/src/i18n/es.ts");
+    return module.SPANISH_STRINGS;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Could not load the Spanish dictionary (${DICTIONARY_PATH}): ${reason}`);
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function allowlist(): Set<string> {
+  const raw = readFileSync(path.join(repoRoot, ALLOWLIST_PATH), "utf8");
+  const parsed: unknown = JSON.parse(raw);
+  if (!isRecord(parsed) || !Array.isArray(parsed.allow)) {
+    throw new Error(`${ALLOWLIST_PATH} must have an "allow" array`);
+  }
+  const texts = new Set<string>();
+  for (const entry of parsed.allow) {
+    if (!isRecord(entry)) {
+      throw new Error(`${ALLOWLIST_PATH} entries must be objects with "text" and "why"`);
+    }
+    const { text, why } = entry;
+    if (typeof text !== "string" || text.length === 0) {
+      throw new Error(`${ALLOWLIST_PATH} entries need a non-empty "text"`);
+    }
+    if (typeof why !== "string" || why.trim().length === 0) {
+      throw new Error(`${ALLOWLIST_PATH} entry "${text}" needs a non-empty "why"`);
+    }
+    texts.add(text);
+  }
+  return texts;
+}
+
+// The detector must find a literal that the dictionary does not cover. A
+// detector that finds nothing here would silently pass every build.
+function checkDetector(covered: Set<string>): number {
+  const fixture = '<button type="button">Untranslated fixture</button>';
+  const found = candidatesInSource(fixture);
+  if (found.length !== 1) {
+    console.error("detector FAILED");
+    console.error(`expected 1 fixture literal, found ${found.length}`);
+    return 2;
+  }
+  const literal = found[0]?.text ?? "";
+  if (covered.has(literal)) {
+    console.error("detector FAILED");
+    console.error(`the fixture literal "${literal}" is already in the dictionary`);
+    return 2;
+  }
+  console.log("detector ok: found 1 fixture literal");
+  return 1;
+}
+
+async function main(): Promise<number> {
+  const args = process.argv.slice(2);
+  const dictionary = await spanishDictionary();
+  const covered = new Set(Object.keys(dictionary));
+
+  if (args.includes("--check-detector")) {
+    return checkDetector(covered);
+  }
+
+  const allowed = allowlist();
+
+  if (args.includes("--unused")) {
+    return reportUnusedKeys(dictionary);
+  }
+
+  const targets = args.filter((arg) => !arg.startsWith("--"));
+  const files: string[] = [];
+  for (const target of targets.length > 0 ? targets : SCOPE) walk(target, files);
+
+  let uncovered = 0;
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    for (const candidate of candidatesInSource(source)) {
+      if (covered.has(candidate.text) || allowed.has(candidate.text)) continue;
+      uncovered++;
+      console.log(`${repoRelative(file)}:${candidate.line}: ${candidate.text}`);
+    }
+  }
+  console.log(`${uncovered} uncovered`);
+  return uncovered > 0 ? 1 : 0;
+}
+
+// A dictionary key is dead when no file under frontend/src passes it to t(),
+// tNode() or tf(), and it is not a key of the server message table.
+function reportUnusedKeys(dictionary: Record<string, string>): number {
+  const files: string[] = [];
+  walk("frontend/src", files);
+  const sources = files.map((file) => ({ file, text: readFileSync(file, "utf8") }));
+  const serverMessageKeys = readServerMessageKeys();
+
+  const unused: { key: string; file: string; line: number }[] = [];
+  for (const key of Object.keys(dictionary)) {
+    if (serverMessageKeys.has(key)) continue;
+    if (findUsage(key, sources)) continue;
+    unused.push(findDeclaration(key));
+  }
+
+  for (const entry of unused) {
+    console.log(`${repoRelative(entry.file)}:${entry.line}: dead key ${entry.key}`);
+  }
+  console.log(`${unused.length} unused`);
+  return unused.length > 0 ? 1 : 0;
+}
+
+const USAGE_PATTERN = /(?<![A-Za-z0-9_$])(?:t|tNode|tf)\(\s*"((?:[^"\\]|\\.)*)"/g;
+
+function findUsage(
+  key: string,
+  sources: { file: string; text: string }[],
+): { file: string; line: number } | null {
+  for (const source of sources) {
+    USAGE_PATTERN.lastIndex = 0;
+    let match = USAGE_PATTERN.exec(source.text);
+    while (match) {
+      if (match[1] === key) return { file: source.file, line: lineOf(source.text, match.index) };
+      match = USAGE_PATTERN.exec(source.text);
+    }
+  }
+  return null;
+}
+
+// Keys of the SERVER_MESSAGES object literal, when that file exists. Only the
+// top level of the literal counts: a key nested inside another object is not a
+// server message.
+function readServerMessageKeys(): Set<string> {
+  const keys = new Set<string>();
+  const absolute = path.join(repoRoot, SERVER_MESSAGES_PATH);
+  if (!statSync(absolute, { throwIfNoEntry: false })) return keys;
+  const source = readFileSync(absolute, "utf8");
+  const declaration = source.indexOf("SERVER_MESSAGES");
+  if (declaration < 0) return keys;
+  const body = source.slice(declaration);
+  const start = body.indexOf("{");
+  if (start < 0) return keys;
+
+  let depth = 0;
+  for (let index = start; index < body.length; index++) {
+    const char = body[index];
+    if (char === "{") depth++;
+    else if (char === "}") {
+      depth--;
+      if (depth === 0) {
+        for (const key of topLevelKeys(body.slice(start + 1, index))) keys.add(key);
+        return keys;
+      }
+    }
+  }
+  return keys;
+}
+
+// The keys of an object literal body, ignoring the ones nested deeper.
+function topLevelKeys(body: string): string[] {
+  const keys: string[] = [];
+  for (const entry of splitTopLevelEntries(body)) {
+    const key = keyOfEntry(entry);
+    if (key !== null) keys.push(key);
+  }
+  return keys;
+}
+
+// Splits an object literal body into its entries, on the commas that separate
+// them at the top level.
+function splitTopLevelEntries(body: string): string[] {
+  const entries: string[] = [];
+  let depth = 0;
+  let start = 0;
+  OBJECT_TOKEN.lastIndex = 0;
+  let token = OBJECT_TOKEN.exec(body);
+  while (token) {
+    const text = token[0];
+    if (text === "," && depth === 0) {
+      entries.push(body.slice(start, token.index));
+      start = token.index + 1;
+    } else if (OPEN_BRACKETS.has(text)) depth++;
+    else if (CLOSE_BRACKETS.has(text)) depth--;
+    token = OBJECT_TOKEN.exec(body);
+  }
+  entries.push(body.slice(start));
+  return entries;
+}
+
+// The key of one entry of an object literal, or null when it has none.
+function keyOfEntry(entry: string): string | null {
+  const trimmed = entry.trim();
+  if (trimmed.startsWith('"') || trimmed.startsWith("'")) {
+    const literal = readStringLiteral(trimmed, 0);
+    if (!literal) return null;
+    return /^\s*:/.test(trimmed.slice(literal.end)) ? literal.value : null;
+  }
+  const identifier = trimmed.match(/^[A-Za-z_$][\w$]*/)?.[0];
+  if (!identifier) return null;
+  return /^\s*:/.test(trimmed.slice(identifier.length)) ? identifier : null;
+}
+
+// Reads a quoted string literal, returning its value and the index just past
+// its closing quote.
+function readStringLiteral(source: string, start: number): { value: string; end: number } | null {
+  const quote = source[start];
+  if (quote !== '"' && quote !== "'" && quote !== "`") return null;
+  let value = "";
+  let index = start + 1;
+  while (index < source.length) {
+    const char = source[index];
+    if (char === "\\") {
+      value += source[index + 1] ?? "";
+      index += 2;
+      continue;
+    }
+    if (char === quote) return { value, end: index + 1 };
+    value += char;
+    index++;
+  }
+  return null;
+}
+
+// Where the key is declared in the dictionary file, so the report points at the
+// line to delete.
+function findDeclaration(key: string): { key: string; file: string; line: number } {
+  const file = path.join(repoRoot, DICTIONARY_PATH);
+  const lines = readFileSync(file, "utf8").split("\n");
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index] ?? "";
+    const quoted = line.match(/^\s*"(.*)":/);
+    if (quoted?.[1] === key) return { key, file, line: index + 1 };
+    const bare = line.match(/^\s*([A-Za-z_$][\w$]*)\s*:/);
+    if (bare?.[1] === key) return { key, file, line: index + 1 };
+  }
+  return { key, file, line: 1 };
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 2;
+  },
+);
