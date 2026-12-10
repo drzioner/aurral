@@ -1789,6 +1789,7 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Startup directory": "Directorio de inicio",
   Links: "Enlaces",
   "share|Done": "Hecho",
+  "plugins|Done": "Hecho",
   "In 1 day": "En 1 día",
   "In 7 days": "En 7 días",
   "In 30 days": "En 30 días",

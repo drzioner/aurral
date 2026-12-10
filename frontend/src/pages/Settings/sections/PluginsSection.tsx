@@ -25,7 +25,7 @@ import {
 } from "../SettingsLayout";
 import { readApiError } from "../../../utils/api/errors.ts";
 import { COMMUNITY_PLUGINS_URL } from "../../../../../lib/officialPlugins.ts";
-import { t, tf } from "../../../i18n/index.ts";
+import { t, tc, tf } from "../../../i18n/index.ts";
 import { translateServerMessage } from "../../../i18n/serverMessages.ts";
 
 type PluginList = InferResponseType<typeof pluginsClient.$get, 200>;
@@ -247,7 +247,7 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
   const { manifest } = plugin;
   if (!manifest)
     return (
-      <SettingsPage title={plugin.id} back="Plugins">
+      <SettingsPage title={<span>{plugin.id}</span>} back="Plugins">
         <SettingsNote tone="error">
           {plugin.error ? translateServerMessage(plugin.error) : null}
         </SettingsNote>
@@ -255,7 +255,7 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
       </SettingsPage>
     );
   return (
-    <SettingsPage title={manifest.name} back="Plugins">
+    <SettingsPage title={<span>{manifest.name}</span>} back="Plugins">
       {plugin.lastError ? (
         <SettingsNote tone="error">
           {translateServerMessage(plugin.lastError)}
@@ -473,7 +473,7 @@ function InstallGroup({ list }: { list: PluginList }) {
             onClick={close}
             disabled={install.isPending}
           >
-            {t("Done")}
+            {tc("plugins", "Done")}
           </button>
         </SettingsActions>
       </SettingsGroup>
