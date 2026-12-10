@@ -31,26 +31,27 @@ import {
   qualityPresetOf,
   type QualityPreset,
 } from "../../../../../../lib/qualityTiers.ts";
+import { t, tf } from "../../../../i18n/index.ts";
 
 type ServerSettings = ReturnType<typeof useServerSettings>;
 
 const PRESET_OPTIONS = [
   {
     value: "lossless",
-    label: "Lossless",
-    help: "FLAC first. Falls back to MP3 or AAC when FLAC isn't found.",
+    label: t("Lossless"),
+    help: t("FLAC first. Falls back to MP3 or AAC when FLAC isn't found."),
   },
   {
     value: "smaller",
-    label: "Smaller files",
-    help: "MP3 and AAC first, best bitrate first. FLAC only when nothing else is found.",
+    label: t("Smaller files"),
+    help: t("MP3 and AAC first, best bitrate first. FLAC only when nothing else is found."),
   },
 ] satisfies { value: QualityPreset; label: string; help: string }[];
 
 const CUSTOM_OPTION = {
   value: "custom",
-  label: "Custom",
-  help: "Your own tiers from Advanced. Pick a choice to replace them.",
+  label: t("Custom"),
+  help: t("Your own tiers from Advanced. Pick a choice to replace them."),
 };
 
 const tierLabel = (id: string) => QUALITY_TIERS.find((tier) => tier.id === id)?.label ?? id;
@@ -96,7 +97,7 @@ export function QualityGroup() {
         </button>
       }
     >
-      <SettingsRow label="Prefer" htmlFor="quality-preset" help={choice.help}>
+      <SettingsRow label={t("Prefer")} htmlFor="quality-preset" help={choice.help}>
         <Select
           id="quality-preset"
           value={choice.value}
@@ -140,8 +141,8 @@ function QualityTier({
     >
       <TooltipButton
         ref={setActivatorNodeRef}
-        label="Drag to reorder"
-        aria-label={`Reorder ${label}`}
+        label={t("Drag to reorder")}
+        aria-label={tf("Reorder {name}", { name: label })}
         className="btn btn-ghost btn-icon btn-sm downloads-quality__grip"
         {...attributes}
         {...listeners}
@@ -149,11 +150,11 @@ function QualityTier({
         <GripVertical aria-hidden="true" />
       </TooltipButton>
       <span className="downloads-quality__name">{label}</span>
-      {cutoff ? <span className="downloads-muted">Cutoff</span> : null}
+      {cutoff ? <span className="downloads-muted">{t("Cutoff")}</span> : null}
       <PillToggle
         checked={allowed}
         disabled={cutoff}
-        aria-label={`Allow ${label}`}
+        aria-label={tf("Allow {name}", { name: label })}
         onChange={(event) => onAllowed(event.target.checked)}
       />
     </div>
@@ -190,7 +191,7 @@ export function QualityProfileDetail() {
     <SettingsPage title="Quality" back="Downloads">
       <SettingsGroup>
         <p className="settings-group__note">
-          Rank best first. Downloads use allowed qualities, and upgrades stop at the cutoff.
+          {t("Rank best first. Downloads use allowed qualities, and upgrades stop at the cutoff.")}
         </p>
         <DndContext
           sensors={sensors}
@@ -212,32 +213,32 @@ export function QualityProfileDetail() {
             </div>
           </SortableContext>
         </DndContext>
-        <SettingsRow label="Cutoff" htmlFor="quality-cutoff">
+        <SettingsRow label={t("Cutoff")} htmlFor="quality-cutoff">
           <Select
             id="quality-cutoff"
             value={profile.cutoff ?? ""}
             onChange={(cutoff) => update({ cutoff })}
             options={[
-              ...(profile.cutoff === undefined ? [{ value: "", label: "Not set" }] : []),
+              ...(profile.cutoff === undefined ? [{ value: "", label: t("Not set") }] : []),
               ...order
                 .filter((id) => enabled.has(id))
                 .map((id) => ({ value: id, label: tierLabel(id) })),
             ]}
           />
         </SettingsRow>
-        <SettingsRow label="Automatic upgrades" htmlFor="quality-automatic-upgrades">
+        <SettingsRow label={t("Automatic upgrades")} htmlFor="quality-automatic-upgrades">
           <PillToggle
             id="quality-automatic-upgrades"
             checked={profile.automaticUpgrades === true}
-            aria-label="Automatic upgrades"
+            aria-label={t("Automatic upgrades")}
             onChange={(event) => update({ automaticUpgrades: event.target.checked })}
           />
         </SettingsRow>
         {profile.automaticUpgrades === true ? (
           <SettingsRow
-            label="Upgrade interval"
+            label={t("Upgrade interval")}
             htmlFor="quality-upgrade-interval"
-            help="Days between checks for each track."
+            help={t("Days between checks for each track.")}
           >
             <SettingsInput
               id="quality-upgrade-interval"

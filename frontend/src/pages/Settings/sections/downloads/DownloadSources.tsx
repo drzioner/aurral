@@ -27,6 +27,7 @@ import { readApiError } from "../../../../utils/api/errors.ts";
 import { useServerSettings } from "../../SettingsProviders";
 import { SettingsServiceRow, type ServiceStatus } from "../../SettingsLayout";
 import { clientConfig, type DownloadClientDefinition } from "./DownloadClients";
+import { t, tf } from "../../../../i18n/index.ts";
 
 type PluginList = InferResponseType<typeof pluginsClient.$get, 200>;
 
@@ -59,8 +60,8 @@ function DownloadSource({ row }: { row: DownloadSourceRow }) {
     >
       <TooltipButton
         ref={setActivatorNodeRef}
-        label="Drag to reorder"
-        aria-label={`Reorder ${row.name}`}
+        label={t("Drag to reorder")}
+        aria-label={tf("Reorder {name}", { name: row.name })}
         className="btn btn-ghost btn-icon btn-sm downloads-quality__grip"
         {...attributes}
         {...listeners}
@@ -99,7 +100,7 @@ export function DownloadSourceList({ rows }: { rows: DownloadSourceRow[] }) {
             }
           : list,
       ),
-    onError: (error) => showError(readApiError(error).error || "Couldn't save the order"),
+    onError: (error) => showError(readApiError(error).error || t("Couldn't save the order")),
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.plugins }),
   });
 

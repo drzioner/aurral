@@ -13,6 +13,7 @@ import {
   SettingsRow,
 } from "../../SettingsLayout";
 import { readApiError } from "../../../../utils/api/errors.ts";
+import { t, tf } from "../../../../i18n/index.ts";
 
 type ServerSettings = ReturnType<typeof useServerSettings>;
 type DownloadClientSettings = NonNullable<ServerSettings["downloadClientSettings"]>;
@@ -59,11 +60,13 @@ function validateClientBeforeTest(
   config: Record<string, unknown>,
 ): string | null {
   if (definition.testRequiresEnabled && !isClientEnabled(definition, config)) {
-    return `Enable ${definition.label} and enter its required settings first.`;
+    return tf("Enable {client} and enter its required settings first.", {
+      client: definition.label,
+    });
   }
   const missing = missingRequiredFields(definition, config);
   if (missing.length > 0) {
-    return `Enter ${missing.join(" and ")} first.`;
+    return tf("Enter {fields} first.", { fields: missing.join(" and ") });
   }
   return null;
 }
@@ -73,13 +76,15 @@ function interpretClientTestResult(
   result: { warning?: unknown; message?: string; soulseekConnected?: boolean },
 ): { status: TestStatus; toast: "info" | "success"; toastMessage: string } {
   if (result.warning || result.soulseekConnected === false) {
-    const warning = result.message || `${label} is reachable, but its service is not connected`;
+    const warning =
+      result.message ||
+      tf("{client} is reachable, but its service is not connected", { client: label });
     return { status: { tone: "warning", message: warning }, toast: "info", toastMessage: warning };
   }
   return {
-    status: { tone: "success", message: "Connected." },
+    status: { tone: "success", message: t("Connected.") },
     toast: "success",
-    toastMessage: result.message || `${label} connection OK`,
+    toastMessage: result.message || tf("{client} connection OK", { client: label }),
   };
 }
 
@@ -136,7 +141,10 @@ export function DownloadClientDetail({
     } catch (error) {
       const failure = readApiError(error);
       fail(
-        failure.message || failure.error || failure.text || `${definition.label} connection failed`,
+        failure.message ||
+          failure.error ||
+          failure.text ||
+          tf("{client} connection failed", { client: definition.label }),
       );
     } finally {
       setTesting(false);
@@ -155,7 +163,7 @@ export function DownloadClientDetail({
             onClick={test}
           >
             {testing ? <DotLoader size="xs" label={null} /> : null}
-            {testing ? "Testing…" : "Test connection"}
+            {testing ? t("Testing…") : t("Test connection")}
           </button>
         </SettingsActions>
         {testStatus?.tone === "warning" ? (
@@ -197,7 +205,7 @@ export function AddDownloadClient({
     <SettingsPage title="Add client" back="Downloads">
       <SettingsGroup>
         {available.length === 0 ? (
-          <p className="settings-group__note">Every download client is already on.</p>
+          <p className="settings-group__note">{t("Every download client is already on.")}</p>
         ) : (
           available.map((definition) => (
             <SettingsRow key={definition.key} label={definition.label} help={definition.subtitle}>
@@ -206,7 +214,7 @@ export function AddDownloadClient({
                 className="btn btn-secondary btn-sm"
                 onClick={() => add(definition)}
               >
-                Add
+                {t("Add")}
               </button>
             </SettingsRow>
           ))

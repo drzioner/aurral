@@ -23,6 +23,7 @@ import { PathMappingDetail, PathMappingsTable, resolveMappingItem } from "./down
 import { pluginStatus, usePlugins } from "./PluginsSection";
 import { DownloadSourceList, type DownloadSourceRow } from "./downloads/DownloadSources";
 import { ManagedSlskdPrompt, SlskdDetail, useManagedSlskd } from "./downloads/SlskdDetail";
+import { t } from "../../../i18n/index.ts";
 
 const SOURCE_IDS: Partial<Record<string, string>> = { nzbget: "usenet", sabnzbd: "usenet" };
 const sourceId = (row: DownloadSourceRow) =>
@@ -129,9 +130,9 @@ export function DownloadsSection() {
 
   let clientsNote: string | undefined;
   if (downloadClientSettings && sources.length === 0) {
-    clientsNote = "No clients are on.";
+    clientsNote = t("No clients are on.");
   } else if (sources.length > 1) {
-    clientsNote = "Aurral tries them top to bottom.";
+    clientsNote = t("Aurral tries them top to bottom.");
   }
 
   return (
@@ -146,14 +147,14 @@ export function DownloadsSection() {
               className="btn btn-secondary btn-sm"
               onClick={() => route.open("downloads/add-client")}
             >
-              Add client
+              {t("Add client")}
             </button>
           ) : null
         }
       >
         {downloadClientSettings ? null : (
           <SettingsNote tone="warning">
-            Couldn&apos;t load download clients. Refresh the page to retry.
+            {t("Couldn't load download clients. Refresh the page to retry.")}
           </SettingsNote>
         )}
         <DownloadSourceList rows={sources} />
@@ -169,14 +170,16 @@ export function DownloadsSection() {
       <QualityGroup />
       <SettingsGroup
         title="Remote path mappings"
-        note="Only needed when a download client sees your files at a different path than Aurral."
+        note={t(
+          "Only needed when a download client sees your files at a different path than Aurral.",
+        )}
         actions={
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => route.open("downloads/mapping")}
           >
-            Add mapping
+            {t("Add mapping")}
           </button>
         }
       >

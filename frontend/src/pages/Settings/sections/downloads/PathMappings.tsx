@@ -7,12 +7,13 @@ import { Select } from "../../../../components/Select";
 import { useServerSettings } from "../../SettingsProviders";
 import { useSettingsRoute } from "../../../../navigation/settingsRoute";
 import { SettingsActions, SettingsGroup, SettingsPage, SettingsRow } from "../../SettingsLayout";
+import { t } from "../../../../i18n/index.ts";
 
 type ServerSettings = ReturnType<typeof useServerSettings>;
 type PathMapping = ReturnType<typeof readPathMappings>[number];
 
 const PATH_MAPPING_SOURCE_OPTIONS = [
-  { value: "all", label: "All sources" },
+  { value: "all", label: t("All sources") },
   { value: "slskd", label: "slskd" },
   { value: "nzbget", label: "NZBGet" },
   { value: "sabnzbd", label: "SABnzbd" },
@@ -71,11 +72,11 @@ export function PathMappingsTable() {
       <table className="settings-table">
         <thead>
           <tr>
-            <th scope="col">Applies to</th>
-            <th scope="col">Remote path</th>
-            <th scope="col">Local path</th>
+            <th scope="col">{t("Applies to")}</th>
+            <th scope="col">{t("Remote path")}</th>
+            <th scope="col">{t("Local path")}</th>
             <th scope="col" className="settings-table__actions">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </th>
           </tr>
         </thead>
@@ -91,14 +92,14 @@ export function PathMappingsTable() {
               </td>
               <td className="settings-table__actions">
                 <TooltipButton
-                  label="Edit mapping"
+                  label={t("Edit mapping")}
                   className="btn btn-ghost btn-icon btn-sm"
                   onClick={() => route.open(`downloads/mapping-${index}`)}
                 >
                   <Pencil aria-hidden="true" />
                 </TooltipButton>
                 <TooltipButton
-                  label="Delete mapping"
+                  label={t("Delete mapping")}
                   className="btn btn-ghost btn-icon btn-sm"
                   onClick={() =>
                     save(mappings.filter((_entry, entryIndex) => entryIndex !== index))
@@ -149,10 +150,10 @@ export function PathMappingDetail({ index }: { index: number | null }) {
   };
 
   return (
-    <SettingsPage title={index === null ? "Add mapping" : "Edit mapping"} back="Downloads">
+    <SettingsPage title={index === null ? t("Add mapping") : t("Edit mapping")} back="Downloads">
       <SettingsGroup>
         <form onSubmit={submit}>
-          <SettingsRow label="Applies to" htmlFor="path-mapping-source">
+          <SettingsRow label={t("Applies to")} htmlFor="path-mapping-source">
             <Select
               id="path-mapping-source"
               value={draft.source}
@@ -161,9 +162,9 @@ export function PathMappingDetail({ index }: { index: number | null }) {
             />
           </SettingsRow>
           <SettingsRow
-            label="Remote path"
+            label={t("Remote path")}
             htmlFor="path-mapping-remote"
-            help="The path the other app reports."
+            help={t("The path the other app reports.")}
           >
             <SettingsInput
               id="path-mapping-remote"
@@ -175,9 +176,9 @@ export function PathMappingDetail({ index }: { index: number | null }) {
             />
           </SettingsRow>
           <SettingsRow
-            label="Local path"
+            label={t("Local path")}
             htmlFor="path-mapping-local"
-            help="The same folder as Aurral sees it."
+            help={t("The same folder as Aurral sees it.")}
           >
             <DownloadFolderField
               id="path-mapping-local"
@@ -188,13 +189,13 @@ export function PathMappingDetail({ index }: { index: number | null }) {
             />
           </SettingsRow>
           <SettingsActions
-            status={incomplete ? { tone: "error", message: "Enter both paths." } : null}
+            status={incomplete ? { tone: "error", message: t("Enter both paths.") } : null}
           >
             <button type="submit" className="btn btn-primary btn-sm">
-              {index === null ? "Add mapping" : "Save"}
+              {index === null ? t("Add mapping") : t("Save")}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={route.back}>
-              Cancel
+              {t("Cancel")}
             </button>
           </SettingsActions>
         </form>

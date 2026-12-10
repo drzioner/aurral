@@ -18,6 +18,7 @@ import {
   SettingsRow,
 } from "../../SettingsLayout";
 import { readApiError } from "../../../../utils/api/errors.ts";
+import { t, tf } from "../../../../i18n/index.ts";
 
 type ServerSettings = ReturnType<typeof useServerSettings>;
 type ProwlarrDraft = Partial<ServerSettings["settings"]["integrations"]["prowlarr"]>;
@@ -55,22 +56,24 @@ function ProwlarrIndexersTable({
   updateIndexer: (id: number, entry: ProwlarrIndexerOverride) => void;
 }) {
   if (!connected) {
-    return <p className="settings-group__note">Connect Prowlarr to load its indexers.</p>;
+    return <p className="settings-group__note">{t("Connect Prowlarr to load its indexers.")}</p>;
   }
   if (indexers.length === 0) {
     if (loadingIndexers) return null;
-    return <p className="settings-group__note">Prowlarr returned no audio indexers.</p>;
+    return <p className="settings-group__note">{t("Prowlarr returned no audio indexers.")}</p>;
   }
   return (
     <div className="settings-table-wrap">
       <table className="settings-table">
         <thead>
           <tr>
-            <th scope="col">Indexer</th>
-            <th scope="col">Type</th>
-            <th scope="col">Download client</th>
+            <th scope="col">{t("Indexer")}</th>
+            {/* The bare "Type" key translates the search hint "Type to search"; the
+                placeholder keeps this column translatable without touching that hint. */}
+            <th scope="col">{tf("Type{none}", { none: "" })}</th>
+            <th scope="col">{t("Download client")}</th>
             <th scope="col" className="settings-table__actions">
-              Use
+              {t("Use")}
             </th>
           </tr>
         </thead>
@@ -82,7 +85,7 @@ function ProwlarrIndexersTable({
                 <td>
                   {indexer.name}
                   {indexer.enabledInProwlarr === false ? (
-                    <span className="downloads-muted"> Off in Prowlarr</span>
+                    <span className="downloads-muted"> {t("Off in Prowlarr")}</span>
                   ) : null}
                 </td>
                 <td>{indexer.protocol === "torrent" ? "Torrent" : "Usenet"}</td>
@@ -91,7 +94,7 @@ function ProwlarrIndexersTable({
                     "qBittorrent"
                   ) : (
                     <Select
-                      aria-label={`${indexer.name} download client`}
+                      aria-label={tf("{name} download client", { name: indexer.name })}
                       value={state.downloadClient ?? ""}
                       onChange={(downloadClient) =>
                         updateIndexer(indexer.id, {
@@ -100,14 +103,14 @@ function ProwlarrIndexersTable({
                           ...(downloadClient && { downloadClient }),
                         })
                       }
-                      options={[{ value: "", label: "Automatic" }, ...DOWNLOAD_CLIENT_OPTIONS]}
+                      options={[{ value: "", label: t("Automatic") }, ...DOWNLOAD_CLIENT_OPTIONS]}
                     />
                   )}
                 </td>
                 <td className="settings-table__actions">
                   <PillToggle
                     checked={state.enabled}
-                    aria-label={`Use ${indexer.name} in Aurral`}
+                    aria-label={tf("Use {name} in Aurral", { name: indexer.name })}
                     onChange={(event) =>
                       updateIndexer(indexer.id, {
                         ...state,
@@ -185,12 +188,12 @@ export function ProwlarrDetail() {
     try {
       const { data } = await indexersQuery.refetch({ throwOnError: true });
       const count = data?.indexers.length || 0;
-      if (count > 0) showSuccess(`Loaded ${count} indexer(s)`);
-      else showInfo("No usable audio indexers found in Prowlarr");
+      if (count > 0) showSuccess(tf("Loaded {count} indexer(s)", { count }));
+      else showInfo(t("No usable audio indexers found in Prowlarr"));
     } catch (error) {
       const failure = readApiError(error);
       showError(
-        failure.message || failure.error || failure.text || "Failed to load Prowlarr indexers",
+        failure.message || failure.error || failure.text || t("Failed to load Prowlarr indexers"),
       );
     }
   };
@@ -198,8 +201,11 @@ export function ProwlarrDetail() {
   const test = async () => {
     setTestStatus(null);
     if (prowlarr.enabled !== true || !prowlarr.url || !prowlarr.apiKey) {
-      setTestStatus({ tone: "error", message: "Enable Prowlarr and enter the URL and API key." });
-      showError("Enable Prowlarr and enter URL and API key first");
+      setTestStatus({
+        tone: "error",
+        message: t("Enable Prowlarr and enter the URL and API key."),
+      });
+      showError(t("Enable Prowlarr and enter URL and API key first"));
       return;
     }
     setTesting(true);
@@ -209,15 +215,17 @@ export function ProwlarrDetail() {
       queryClient.setQueryData(queryKeys.prowlarrIndexers, {
         indexers: Array.isArray(result.indexers) ? result.indexers : [],
       });
-      setTestStatus({ tone: "success", message: "Connected." });
-      showSuccess(result.message || "Prowlarr connection OK");
+      setTestStatus({ tone: "success", message: t("Connected.") });
+      showSuccess(result.message || t("Prowlarr connection OK"));
     } catch (error) {
       setTestStatus({
         tone: "error",
-        message: "Connection failed. Check the URL and API key, then retry.",
+        message: t("Connection failed. Check the URL and API key, then retry."),
       });
       const failure = readApiError(error);
-      showError(failure.message || failure.error || failure.text || "Prowlarr connection failed");
+      showError(
+        failure.message || failure.error || failure.text || t("Prowlarr connection failed"),
+      );
     } finally {
       setTesting(false);
     }
@@ -226,17 +234,17 @@ export function ProwlarrDetail() {
   return (
     <SettingsPage title="Prowlarr" back="Downloads">
       <SettingsGroup>
-        <SettingsRow label="Enable Prowlarr" htmlFor="prowlarr-enabled">
+        <SettingsRow label={t("Enable Prowlarr")} htmlFor="prowlarr-enabled">
           <PillToggle
             id="prowlarr-enabled"
             checked={prowlarr.enabled === true}
-            aria-label="Enable Prowlarr"
+            aria-label={t("Enable Prowlarr")}
             onChange={(event) => update({ enabled: event.target.checked })}
           />
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup title="Connection">
-        <SettingsRow label="Server URL" htmlFor="prowlarr-url">
+        <SettingsRow label={t("Server URL")} htmlFor="prowlarr-url">
           <SettingsInput
             id="prowlarr-url"
             type="url"
@@ -246,7 +254,7 @@ export function ProwlarrDetail() {
             onChange={(event) => update({ url: event.target.value })}
           />
         </SettingsRow>
-        <SettingsRow label="API key" htmlFor="prowlarr-api-key">
+        <SettingsRow label={t("API key")} htmlFor="prowlarr-api-key">
           <SettingsInput
             id="prowlarr-api-key"
             type="password"
@@ -265,10 +273,10 @@ export function ProwlarrDetail() {
             {testing ? (
               <>
                 <DotLoader size="xs" label={null} />
-                Testing…
+                {t("Testing…")}
               </>
             ) : (
-              "Test connection"
+              t("Test connection")
             )}
           </button>
         </SettingsActions>
@@ -285,10 +293,10 @@ export function ProwlarrDetail() {
             {loadingIndexers ? (
               <>
                 <DotLoader size="xs" label={null} />
-                Refreshing…
+                {t("Refreshing…")}
               </>
             ) : (
-              "Refresh"
+              t("Refresh")
             )}
           </button>
         }
@@ -322,7 +330,9 @@ function ProwlarrPrioritiesGroup({
   if (indexers.length === 0) return null;
   return (
     <SettingsAdvancedGroup>
-      <p className="settings-group__note">Indexers with a lower priority are searched first.</p>
+      <p className="settings-group__note">
+        {t("Indexers with a lower priority are searched first.")}
+      </p>
       {indexers.map((indexer) => {
         const state = indexerState(indexer);
         const id = `prowlarr-indexer-${indexer.id}-priority`;
