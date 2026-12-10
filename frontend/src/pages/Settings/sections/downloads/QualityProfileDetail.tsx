@@ -93,7 +93,7 @@ export function QualityGroup() {
           className="btn btn-secondary btn-sm"
           onClick={() => route.open("downloads/quality")}
         >
-          Advanced
+          {t("Advanced")}
         </button>
       }
     >
