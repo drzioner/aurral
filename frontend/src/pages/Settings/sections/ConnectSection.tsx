@@ -13,6 +13,8 @@ import { SettingsLink } from "../../../navigation/settingsRoute";
 import { queryKeys } from "../../../queryClient.ts";
 import { connectStatusQueryOptions } from "../../../queryOptions.ts";
 import { connectClient } from "../../../utils/api/clients/connect.ts";
+import { t, tf } from "../../../i18n/index.ts";
+import { translateServerMessage } from "../../../i18n/serverMessages.ts";
 import { readApiError } from "../../../utils/api/errors.ts";
 import { onThisComputer } from "../../../utils/desktop.ts";
 import { HOSTED } from "../../../utils/server.ts";
@@ -33,6 +35,7 @@ type ConnectStatus = InferResponseType<typeof connectClient.$get, 200>;
 const STATUS_POLL_MS = 3000;
 const CONNECT_DOCS = "https://docs.aurral.org/using/connect/";
 const SLUG_HELP = "3 to 32 lowercase letters, numbers, or hyphens.";
+const SLUG_RULE_ERROR = "Use 3 to 32 lowercase letters, numbers, or hyphens.";
 const RETRYING_STATES = new Set<ConnectStatus["state"]>([
   "connecting",
   "error",
@@ -61,7 +64,9 @@ export { useConnectNeedsAttention } from "../settingsIndicators";
 function connectErrorInfo(error: unknown) {
   const failure = readApiError(error);
   const code = failure.error;
-  const message = failure.message || failure.text || "Couldn't reach aurral.org. Try again.";
+  const message = translateServerMessage(
+    failure.message || failure.text || "Couldn't reach aurral.org. Try again.",
+  );
   return { code, message, isSlugError: Boolean(code && SLUG_ERROR_CODES.has(code)) };
 }
 
@@ -74,20 +79,20 @@ function LinkedBillingHelp({ handle, hubOrigin }: { handle: string | null; hubOr
         className="settings-link"
         onClick={() => openManageAccount({ focus: "connect", hubOrigin })}
       >
-        View Connect subscription
+        {t("View Connect subscription")}
       </button>
     );
   }
   return (
     <>
-      Linked as @{handle}
+      {tf("Linked as @{handle}", { handle })}
       {"\u00A0·\u00A0"}
       <button
         type="button"
         className="settings-link"
         onClick={() => openManageAccount({ focus: "connect", hubOrigin })}
       >
-        View Connect subscription
+        {t("View Connect subscription")}
       </button>
     </>
   );
@@ -96,10 +101,11 @@ function LinkedBillingHelp({ handle, hubOrigin }: { handle: string | null; hubOr
 function SetupIntro() {
   return (
     <>
-      Give this server its own address, like https://home.aurral.dev, so everyone on it can listen
-      away from home with no router setup. You don&apos;t need it at home.{" "}
+      {t(
+        "Give this server its own address, like https://home.aurral.dev, so everyone on it can listen away from home with no router setup. You don't need it at home.",
+      )}{" "}
       <a href={CONNECT_DOCS} target="_blank" rel="noopener noreferrer" className="settings-link">
-        How it works
+        {t("How it works")}
       </a>
     </>
   );
@@ -132,17 +138,21 @@ function buildSetupConnectCtaNote({
 }) {
   if (alreadySubscribed) {
     const usage =
-      maxServers !== null ? `\u00A0·\u00A0${serverCount} of ${maxServers} servers used` : "";
-    return `Linked as @${handle}${usage}`;
+      maxServers !== null
+        ? `\u00A0·\u00A0${tf("{serverCount} of {maxServers} servers used", { serverCount, maxServers })}`
+        : "";
+    return `${tf("Linked as @{handle}", { handle })}${usage}`;
   }
-  const linkedAs = `Linked as @${handle}.`;
+  const linkedAs = `${tf("Linked as @{handle}", { handle })}.`;
   if (mustSubscribe) {
     if (awaitingCheckout) {
-      return "Waiting for your subscription in Polar. Come back here once checkout finishes.";
+      return t("Waiting for your subscription in Polar. Come back here once checkout finishes.");
     }
-    return `$5/month or $50/year in Polar. Come back here once you've subscribed. ${linkedAs}`;
+    return tf("$5/month or $50/year in Polar. Come back here once you've subscribed. {linkedAs}", {
+      linkedAs,
+    });
   }
-  return `No card needed. Then $5/month or $50/year to keep it. ${linkedAs}`;
+  return tf("No card needed. Then $5/month or $50/year to keep it. {linkedAs}", { linkedAs });
 }
 
 function setupSubmitLabel(
@@ -150,9 +160,9 @@ function setupSubmitLabel(
   loadingAccount: boolean,
   alreadySubscribed: boolean,
 ) {
-  if (enablePending) return "Turning on…";
-  if (loadingAccount) return "Checking account…";
-  return alreadySubscribed ? "Turn on Aurral Connect" : "Start 14-day free trial";
+  if (enablePending) return t("Turning on…");
+  if (loadingAccount) return t("Checking account…");
+  return alreadySubscribed ? t("Turn on Aurral Connect") : t("Start 14-day free trial");
 }
 
 function SetupConnectFields({
@@ -181,11 +191,11 @@ function SetupConnectFields({
   if (!showFields) {
     return (
       <SettingsRow
-        label={name.trim() || "This computer"}
+        label={name.trim() || t("This computer")}
         help={`https://${normalizedSlug}.${connectDomain}`}
       >
         <button type="button" className="btn btn-secondary btn-sm" onClick={onCustomize}>
-          Customize
+          {t("Customize")}
         </button>
       </SettingsRow>
     );
@@ -193,9 +203,9 @@ function SetupConnectFields({
   return (
     <>
       <SettingsRow
-        label="Server name"
+        label={t("Server name")}
         htmlFor={`${formId}-name`}
-        help="Shown when you pick a server on music.aurral.org and Aurral Desktop."
+        help={t("Shown when you pick a server on music.aurral.org and Aurral Desktop.")}
       >
         <SettingsInput
           id={`${formId}-name`}
@@ -207,13 +217,15 @@ function SetupConnectFields({
         />
       </SettingsRow>
       <SettingsRow
-        label="Address"
+        label={t("Address")}
         htmlFor={`${formId}-slug`}
         help={
           slugError ??
           (normalizedSlug
-            ? `Your server will be at https://${normalizedSlug}.${connectDomain}.`
-            : SLUG_HELP)
+            ? tf("Your server will be at {url}.", {
+                url: `https://${normalizedSlug}.${connectDomain}`,
+              })
+            : t(SLUG_HELP))
         }
         tone={slugError ? "error" : "default"}
       >
@@ -266,7 +278,7 @@ function SetupConnectActions({
           onClick={onSubscribe}
         >
           {openingCheckout ? <DotLoader size="xs" label={null} /> : null}
-          Subscribe to Aurral Connect
+          {t("Subscribe to Aurral Connect")}
           <ExternalLink aria-hidden="true" />
         </button>
       ) : (
@@ -281,7 +293,7 @@ function SetupConnectActions({
           <>
             {" "}
             <button type="button" className="settings-link" onClick={onCancelWait}>
-              Cancel
+              {t("Cancel")}
             </button>
           </>
         ) : null}
@@ -347,7 +359,7 @@ function SetupConnect({
   const { openConnectCheckout, openManageAccount } = useAurralAccount();
   const { showSuccess } = useToast();
   const [name, setName] = useState(
-    () => status.name || (onThisComputer ? "This computer" : "Home Server"),
+    () => status.name || (onThisComputer ? t("This computer") : t("Home Server")),
   );
   const [slug, setSlug] = useState(() => status.slug || handle.replace(/_/g, "-"));
   const [slugEdited, setSlugEdited] = useState(false);
@@ -371,7 +383,7 @@ function SetupConnect({
       setFormError(null);
       setAwaitingCheckout(false);
       onEnabled(next);
-      showSuccess("Aurral Connect is on");
+      showSuccess(t("Aurral Connect is on"));
     },
     onError: (error) => {
       setAwaitingCheckout(false);
@@ -438,7 +450,7 @@ function SetupConnect({
     event.preventDefault();
     if (!derived.slugValid) {
       setCustomizing(true);
-      setSlugError(`Use ${SLUG_HELP}`);
+      setSlugError(t(SLUG_RULE_ERROR));
       return;
     }
     setSlugError(null);
@@ -483,9 +495,9 @@ function SetupConnect({
         />
         {derived.accountUnavailable ? (
           <SettingsNote tone="error">
-            Couldn&apos;t reach aurral.org to check your account.{" "}
+            {t("Couldn't reach aurral.org to check your account.")}{" "}
             <button type="button" className="settings-link" onClick={() => void refetchAccount()}>
-              Try again
+              {t("Try again")}
             </button>
           </SettingsNote>
         ) : null}
@@ -497,7 +509,7 @@ function SetupConnect({
               className="settings-link"
               onClick={() => openManageAccount({ focus: "connect", hubOrigin: status.hubOrigin })}
             >
-              View Connect subscription
+              {t("View Connect subscription")}
             </button>
           </SettingsNote>
         ) : null}
@@ -546,7 +558,7 @@ function ActiveConnectStatusRow({
   const billingHelp = <LinkedBillingHelp handle={handle} hubOrigin={status.hubOrigin} />;
   if (status.state === "online") {
     return (
-      <SettingsRow label="Online" help={billingHelp}>
+      <SettingsRow label={t("Online")} help={billingHelp}>
         {!HOSTED ? (
           <a
             href={`${status.appOrigin}/#${status.connectUrl}`}
@@ -554,7 +566,7 @@ function ActiveConnectStatusRow({
             rel="noopener noreferrer"
             className="btn btn-secondary btn-sm"
           >
-            Open {appHost}
+            {tf("Open {name}", { name: appHost })}
             <ExternalLink aria-hidden="true" />
           </a>
         ) : null}
@@ -566,7 +578,7 @@ function ActiveConnectStatusRow({
       <SettingsRow
         label={
           <>
-            <DotLoader size="xs" label={null} /> Connecting…
+            <DotLoader size="xs" label={null} /> {t("Connecting…")}
           </>
         }
         help={billingHelp}
@@ -575,16 +587,19 @@ function ActiveConnectStatusRow({
   }
   if (status.state === "subscription_required") {
     return (
-      <SettingsRow label="Subscription needed" help={handle ? `Linked as @${handle}` : undefined}>
+      <SettingsRow
+        label={t("Subscription needed")}
+        help={handle ? tf("Linked as @{handle}", { handle }) : undefined}
+      >
         <button type="button" className="btn btn-primary btn-sm" onClick={onManageSubscription}>
-          View Connect subscription
+          {t("View Connect subscription")}
         </button>
       </SettingsRow>
     );
   }
   if (status.state === "replaced") {
     return (
-      <SettingsRow label="Disconnected" help={billingHelp}>
+      <SettingsRow label={t("Disconnected")} help={billingHelp}>
         <button
           type="button"
           className="btn btn-secondary btn-sm"
@@ -592,12 +607,12 @@ function ActiveConnectStatusRow({
           onClick={onReconnect}
         >
           {reconnecting ? <DotLoader size="xs" label={null} /> : null}
-          Use this copy
+          {t("Use this copy")}
         </button>
       </SettingsRow>
     );
   }
-  return <SettingsRow label="Offline" help={billingHelp} />;
+  return <SettingsRow label={t("Offline")} help={billingHelp} />;
 }
 
 function ActiveConnectSubsonicRow({
@@ -610,15 +625,20 @@ function ActiveConnectSubsonicRow({
   if (needsPassword) {
     return (
       <SettingsRow
-        label="Subsonic apps"
+        label={t("Subsonic apps")}
         help={
           username
-            ? `Set a local password to connect Subsonic apps like Amperfy, Symfonium, or Feishin (username: ${username}).`
-            : "Set a local password to connect Subsonic apps like Amperfy, Symfonium, or Feishin."
+            ? tf(
+                "Set a local password to connect Subsonic apps like Amperfy, Symfonium, or Feishin (username: {username}).",
+                { username },
+              )
+            : t(
+                "Set a local password to connect Subsonic apps like Amperfy, Symfonium, or Feishin.",
+              )
         }
       >
         <SettingsLink to="profile/password" className="btn btn-primary btn-sm">
-          Set password
+          {t("Set password")}
         </SettingsLink>
       </SettingsRow>
     );
@@ -626,17 +646,19 @@ function ActiveConnectSubsonicRow({
   if (username) {
     return (
       <AddressRow
-        label="Subsonic apps"
+        label={t("Subsonic apps")}
         address={username}
-        copyLabel="Copy username"
-        help="Use the Connect address above with this username and your password, not an API key."
+        copyLabel={t("Copy username")}
+        help={t(
+          "Use the Connect address above with this username and your password, not an API key.",
+        )}
       />
     );
   }
   return (
     <SettingsRow
-      label="Subsonic apps"
-      help="Use this address with your username and password, not an API key."
+      label={t("Subsonic apps")}
+      help={t("Use this address with your username and password, not an API key.")}
     />
   );
 }
@@ -662,17 +684,22 @@ function ActiveConnectConnectionGroup({
     <SettingsGroup title="Connection">
       {status.state === "subscription_required" ? (
         <SettingsNote tone="warning">
-          Renew on aurral.org to bring {currentHost} back online. Aurral keeps trying.
+          {tf("Renew on aurral.org to bring {host} back online. Aurral keeps trying.", {
+            host: currentHost,
+          })}
         </SettingsNote>
       ) : null}
       {status.state === "replaced" ? (
         <SettingsNote tone="warning">
-          Another copy of this server is using {currentHost}, probably one restored from a backup.
+          {tf("Another copy of this server is using {host}, probably one restored from a backup.", {
+            host: currentHost,
+          })}
         </SettingsNote>
       ) : null}
       {status.state === "error" ? (
         <SettingsNote tone="error">
-          {status.lastError || "Couldn't reach aurral.org."} Aurral keeps trying.
+          {translateServerMessage(status.lastError || "Couldn't reach aurral.org.")}{" "}
+          {t("Aurral keeps trying.")}
         </SettingsNote>
       ) : null}
 
@@ -686,7 +713,7 @@ function ActiveConnectConnectionGroup({
       />
 
       {status.connectUrl ? (
-        <AddressRow label="Connect address" address={status.connectUrl} />
+        <AddressRow label={t("Connect address")} address={status.connectUrl} />
       ) : null}
     </SettingsGroup>
   );
@@ -707,17 +734,21 @@ function ActiveConnectWhereToUse({
   return (
     <SettingsGroup title="Where to use it">
       <SettingsRow
-        label="In a browser or Aurral Desktop"
+        label={t("In a browser or Aurral Desktop")}
         help={
           status.allowHubSignIn
-            ? `Open ${appHost} or Aurral Desktop and sign in with Aurral, or enter this address.`
-            : `Open ${appHost} or Aurral Desktop and enter this address.`
+            ? tf("Open {host} or Aurral Desktop and sign in with Aurral, or enter this address.", {
+                host: appHost,
+              })
+            : tf("Open {host} or Aurral Desktop and enter this address.", { host: appHost })
         }
       />
       <ActiveConnectSubsonicRow needsPassword={needsPassword} username={username} />
       <SettingsRow
-        label="People on this server"
-        help="Send them this address. They sign in with their username and password, or with a linked Aurral account, at no extra cost."
+        label={t("People on this server")}
+        help={t(
+          "Send them this address. They sign in with their username and password, or with a linked Aurral account, at no extra cost.",
+        )}
       />
     </SettingsGroup>
   );
@@ -728,11 +759,11 @@ function ConnectUnavailableNotice({ enabled }: { enabled: boolean }) {
     return (
       <SettingsGroup title="Connection">
         <SettingsRow
-          label="Offline"
-          help="aurral.org accounts are off in Users, so Aurral Connect is offline."
+          label={t("Offline")}
+          help={t("aurral.org accounts are off in Users, so Aurral Connect is offline.")}
         >
           <SettingsLink to="users" className="btn btn-secondary btn-sm">
-            Open Users
+            {t("Open Users")}
           </SettingsLink>
         </SettingsRow>
       </SettingsGroup>
@@ -741,9 +772,9 @@ function ConnectUnavailableNotice({ enabled }: { enabled: boolean }) {
   return (
     <SettingsGroup>
       <SettingsNote>
-        aurral.org accounts are off on this server.{" "}
+        {t("aurral.org accounts are off on this server.")}{" "}
         <SettingsLink to="users" className="settings-link">
-          Turn them on in Users
+          {t("Turn them on in Users")}
         </SettingsLink>
         .
       </SettingsNote>
@@ -781,9 +812,9 @@ function ActiveConnectDetailsGroup({
   return (
     <SettingsGroup title="Server details">
       <SettingsRow
-        label="Server name"
+        label={t("Server name")}
         htmlFor={`${formId}-name`}
-        help="Shown when you pick a server on music.aurral.org."
+        help={t("Shown when you pick a server on music.aurral.org.")}
       >
         <SettingsCommitInput
           id={`${formId}-name`}
@@ -796,13 +827,15 @@ function ActiveConnectDetailsGroup({
         />
       </SettingsRow>
       <SettingsRow
-        label="Address"
+        label={t("Address")}
         htmlFor={`${formId}-slug`}
         help={
           slugError ??
           (isEditingSlug && normalizedDraft
-            ? `Your server will be at https://${normalizedDraft}.${status.connectDomain}.`
-            : "Changing it breaks the old address in apps and listen links.")
+            ? tf("Your server will be at {url}.", {
+                url: `https://${normalizedDraft}.${status.connectDomain}`,
+              })
+            : t("Changing it breaks the old address in apps and listen links."))
         }
         tone={slugError ? "error" : "default"}
       >
@@ -830,8 +863,10 @@ function ActiveConnectDetailsGroup({
       </SettingsRow>
       {!status.allowHubSignIn ? (
         <SettingsRow
-          label="Sign in with Aurral"
-          help="Off from an earlier setting. Allow linked Aurral accounts to sign in on music.aurral.org and Aurral Desktop."
+          label={t("Sign in with Aurral")}
+          help={t(
+            "Off from an earlier setting. Allow linked Aurral accounts to sign in on music.aurral.org and Aurral Desktop.",
+          )}
         >
           <button
             type="button"
@@ -839,7 +874,7 @@ function ActiveConnectDetailsGroup({
             disabled={updating}
             onClick={onEnableHubSignIn}
           >
-            Enable
+            {t("Enable")}
           </button>
         </SettingsRow>
       ) : null}
@@ -881,9 +916,9 @@ function ActiveConnect({
         setPendingSlug(null);
         setSlugDraft(null);
         setSlugError(null);
-        showSuccess("Address changed");
+        showSuccess(t("Address changed"));
       } else if (variables.name !== undefined) {
-        showSuccess("Server name saved");
+        showSuccess(t("Server name saved"));
       }
     },
     onError: (error, variables) => {
@@ -901,7 +936,7 @@ function ActiveConnect({
     mutationFn: () => parseResponse(connectClient.reconnect.$post()),
     onSuccess: (next) => {
       onUpdated(next);
-      showSuccess("Reconnecting…");
+      showSuccess(t("Reconnecting…"));
     },
     onError: (error) => showError(connectErrorInfo(error).message),
   });
@@ -911,7 +946,7 @@ function ActiveConnect({
     onSuccess: (next) => {
       setConfirmTurnOff(false);
       onUpdated(next);
-      showSuccess("Aurral Connect is off");
+      showSuccess(t("Aurral Connect is off"));
     },
     onError: (error) => showError(connectErrorInfo(error).message),
   });
@@ -931,7 +966,7 @@ function ActiveConnect({
       return;
     }
     if (!CONNECT_SLUG_PATTERN.test(candidate)) {
-      setSlugError(`Use ${SLUG_HELP}`);
+      setSlugError(t(SLUG_RULE_ERROR));
       return;
     }
     setSlugError(null);
@@ -939,7 +974,10 @@ function ActiveConnect({
   };
 
   const appHost = new URL(status.appOrigin).host;
-  const turnOffWarning = `${currentHost} stops working. Nobody else can claim it for 90 days. Aurral keeps working at home.`;
+  const turnOffWarning = tf(
+    "{host} stops working. Nobody else can claim it for 90 days. Aurral keeps working at home.",
+    { host: currentHost },
+  );
 
   return (
     <>
@@ -987,23 +1025,27 @@ function ActiveConnect({
       />
 
       <SettingsGroup>
-        <SettingsRow label="Turn off Aurral Connect" help={turnOffWarning}>
+        <SettingsRow label={t("Turn off Aurral Connect")} help={turnOffWarning}>
           <button
             type="button"
             className="btn btn-danger btn-sm"
             onClick={() => setConfirmTurnOff(true)}
           >
-            Turn off
+            {t("Turn off")}
           </button>
         </SettingsRow>
       </SettingsGroup>
 
       <ConfirmModal
         open={pendingSlug !== null}
-        title="Change address?"
-        body={`Move to ${pendingSlug ?? ""}.${status.connectDomain}? Apps and listen links using ${currentHost} stop working. Nobody else can claim ${currentHost} for 90 days.`}
-        confirmLabel="Change address"
-        busyLabel="Changing…"
+        title={t("Change address?")}
+        body={tf(
+          "Move to {newHost}? Apps and listen links using {host} stop working. Nobody else can claim {host} for 90 days.",
+          { newHost: `${pendingSlug ?? ""}.${status.connectDomain}`, host: currentHost },
+        )}
+        confirmLabel={t("Change address")}
+        cancelLabel={t("Cancel")}
+        busyLabel={t("Changing…")}
         busy={update.isPending}
         onCancel={() => {
           setPendingSlug(null);
@@ -1017,14 +1059,15 @@ function ActiveConnect({
 
       <ConfirmModal
         open={confirmTurnOff}
-        title="Turn off Aurral Connect?"
+        title={t("Turn off Aurral Connect?")}
         body={
           paidPlan
-            ? `${turnOffWarning} Your plan keeps running until you cancel it on aurral.org.`
+            ? `${turnOffWarning} ${t("Your plan keeps running until you cancel it on aurral.org.")}`
             : turnOffWarning
         }
-        confirmLabel="Turn off"
-        busyLabel="Turning off…"
+        confirmLabel={t("Turn off")}
+        cancelLabel={t("Cancel")}
+        busyLabel={t("Turning off…")}
         tone="danger"
         busy={disable.isPending}
         onCancel={() => setConfirmTurnOff(false)}
@@ -1054,7 +1097,7 @@ function ConnectSectionContent({
     return (
       <SettingsGroup>
         <p className="settings-loading">
-          <DotLoader size="sm" label={null} /> Loading Aurral Connect…
+          <DotLoader size="sm" label={null} /> {t("Loading Aurral Connect…")}
         </p>
       </SettingsGroup>
     );
@@ -1064,9 +1107,9 @@ function ConnectSectionContent({
     return (
       <SettingsGroup>
         <SettingsNote tone="error">
-          Couldn&apos;t load Aurral Connect.{" "}
+          {t("Couldn't load Aurral Connect.")}{" "}
           <button type="button" className="settings-link" onClick={() => statusQuery.refetch()}>
-            Try again
+            {t("Try again")}
           </button>
         </SettingsNote>
       </SettingsGroup>
@@ -1090,7 +1133,7 @@ function ConnectSectionContent({
     return (
       <SettingsGroup>
         <p className="settings-loading">
-          <DotLoader size="sm" label={null} /> Checking aurral.org link…
+          <DotLoader size="sm" label={null} /> {t("Checking aurral.org link…")}
         </p>
       </SettingsGroup>
     );
@@ -1100,18 +1143,18 @@ function ConnectSectionContent({
       <SettingsGroup title="Set up Aurral Connect" note={<SetupIntro />}>
         {hubLink.data?.state === "broken" ? (
           <SettingsRow
-            label="aurral.org account"
-            help="This link stopped working. Relink it in Profile."
+            label={t("aurral.org account")}
+            help={t("This link stopped working. Relink it in Profile.")}
             tone="error"
           >
             <SettingsLink to="profile" className="btn btn-primary btn-sm">
-              Open Profile
+              {t("Open Profile")}
             </SettingsLink>
           </SettingsRow>
         ) : (
           <HubLinkStartRow
-            label="aurral.org account"
-            help="Free. Aurral Connect is a paid add-on to it."
+            label={t("aurral.org account")}
+            help={t("Free. Aurral Connect is a paid add-on to it.")}
             primary
             showWizard={false}
           />

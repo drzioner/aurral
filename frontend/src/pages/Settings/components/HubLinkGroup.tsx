@@ -7,6 +7,8 @@ import { FriendsDialog } from "../../../components/PlayerFriends";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useAurralAccount } from "../../../contexts/AurralAccountContext";
 import { useToast } from "../../../contexts/ToastContext";
+import { t, tf } from "../../../i18n/index.ts";
+import { translateServerMessage } from "../../../i18n/serverMessages.ts";
 import { queryKeys } from "../../../queryClient.ts";
 import { hubLinkClient } from "../../../utils/api/clients/hubLink.ts";
 import { readApiError } from "../../../utils/api/errors.ts";
@@ -38,7 +40,7 @@ function useHubLinkStatus() {
     status.data && "error" in status.data && status.data.error === "duplicate_account";
   useEffect(() => {
     if (duplicateError) {
-      showError("That aurral.org account is already linked to another user on this server.");
+      showError(t("That aurral.org account is already linked to another user on this server."));
     }
   }, [duplicateError, showError]);
 
@@ -51,7 +53,7 @@ function useHubLinkStatus() {
     onSuccess: settle,
     onError: (error) => {
       const apiErr = readApiError(error);
-      showError(apiErr.message || apiErr.error || "Couldn't cancel.");
+      showError(translateServerMessage(apiErr.message || apiErr.error || "Couldn't cancel."));
     },
   });
   return { status, settle, cancel, queryKey };
@@ -88,7 +90,10 @@ export function HubLinkStartRow({
     return (
       <SettingsRow
         label={link.code}
-        help={`Waiting for approval on ${host}. Expires at ${clockTime(link.expiresAt)}.`}
+        help={tf("Waiting for approval on {host}. Expires at {time}.", {
+          host,
+          time: clockTime(link.expiresAt),
+        })}
       >
         <>
           <button
@@ -97,7 +102,7 @@ export function HubLinkStartRow({
             disabled={linking}
             onClick={() => void handleLink()}
           >
-            Sign in to Aurral
+            {t("Sign in to Aurral")}
           </button>
           <button
             type="button"
@@ -105,7 +110,7 @@ export function HubLinkStartRow({
             disabled={cancel.isPending}
             onClick={() => cancel.mutate()}
           >
-            Cancel
+            {t("Cancel")}
           </button>
         </>
       </SettingsRow>
@@ -120,7 +125,7 @@ export function HubLinkStartRow({
         disabled={linking}
         onClick={() => void handleLink()}
       >
-        Sign in to Aurral
+        {t("Sign in to Aurral")}
       </button>
     </SettingsRow>
   );
@@ -167,8 +172,8 @@ function HubLinkConnectedRows({
         label={`@${link.handle}`}
         help={
           link.state === "broken"
-            ? `${host} no longer accepts this link.`
-            : `Linked ${shortDate(link.linkedAt)}`
+            ? tf("{host} no longer accepts this link.", { host })
+            : tf("Linked {date}", { date: shortDate(link.linkedAt) })
         }
         tone={link.state === "broken" ? "error" : undefined}
       >
@@ -180,11 +185,11 @@ function HubLinkConnectedRows({
               disabled={relinking}
               onClick={onRelink}
             >
-              Relink
+              {t("Relink")}
             </button>
           ) : (
             <button type="button" className="btn btn-secondary btn-sm" onClick={onManageAccount}>
-              Manage account
+              {t("Manage account")}
             </button>
           )}
           <button
@@ -193,19 +198,22 @@ function HubLinkConnectedRows({
             disabled={signInRequired}
             onClick={onConfirmUnlink}
           >
-            Unlink
+            {t("Unlink")}
           </button>
         </>
       </SettingsRow>
       {signInRequired ? (
         <SettingsNote tone="warning">
-          Set a password before unlinking. It&apos;s how you&apos;ll sign in here after.
+          {t("Set a password before unlinking. It's how you'll sign in here after.")}
         </SettingsNote>
       ) : null}
       {isLinkedAvailable && !link.allowSignIn ? (
         <SettingsRow
-          label="Sign in to this server"
-          help={`Off from an earlier link. Allow @${link.handle} to sign in to this server without a password.`}
+          label={t("Sign in to this server")}
+          help={tf(
+            "Off from an earlier link. Allow @{handle} to sign in to this server without a password.",
+            { handle: link.handle },
+          )}
         >
           <button
             type="button"
@@ -213,26 +221,28 @@ function HubLinkConnectedRows({
             disabled={enablingSignIn}
             onClick={onEnableSignIn}
           >
-            Allow sign-in
+            {t("Allow sign-in")}
           </button>
         </SettingsRow>
       ) : null}
       {isLinkedAvailable ? (
-        <SettingsRow label="Friends" help="Add friends and answer requests.">
+        <SettingsRow label={t("Friends")} help={t("Add friends and answer requests.")}>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onManageFriends}>
-            Manage
+            {t("Manage")}
           </button>
         </SettingsRow>
       ) : null}
       <SettingsRow
-        label="Share with friends"
-        help="What you're playing and your top 100 tracks from the last 30 days, for your profile and Blends."
+        label={t("Share with friends")}
+        help={t(
+          "What you're playing and your top 100 tracks from the last 30 days, for your profile and Blends.",
+        )}
       >
         <PillToggle
           id="hub-share-listening"
           checked={sharingChecked}
           disabled={sharingDisabled}
-          aria-label="Share with friends"
+          aria-label={t("Share with friends")}
           onChange={(event) => onToggleSharing(event.target.checked)}
         />
       </SettingsRow>
@@ -253,7 +263,8 @@ export function HubLinkGroup() {
     mutationFn: (shared: boolean) =>
       parseResponse(hubLinkClient.sharing.$put({ json: { shared } })),
     onSuccess: (next) => queryClient.setQueryData(queryKey, next),
-    onError: (error) => showError(readApiError(error).error || "Couldn't reach aurral.org."),
+    onError: (error) =>
+      showError(translateServerMessage(readApiError(error).error || "Couldn't reach aurral.org.")),
   });
   const enableSignIn = useMutation({
     mutationFn: async () => {
@@ -270,7 +281,11 @@ export function HubLinkGroup() {
     },
     onError: (error) => {
       const apiErr = readApiError(error);
-      showError(apiErr.message || apiErr.error || "Couldn't update sign-in setting.");
+      showError(
+        translateServerMessage(
+          apiErr.message || apiErr.error || "Couldn't update sign-in setting.",
+        ),
+      );
     },
   });
   const unlink = useMutation({
@@ -280,11 +295,11 @@ export function HubLinkGroup() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicPlaylists(user?.id) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.communityPlaylists(user?.id) });
       setConfirmUnlink(false);
-      if (handle) showSuccess(`Unlinked @${handle}.`);
+      if (handle) showSuccess(tf("Unlinked @{handle}.", { handle }));
     },
     onError: (error) => {
       const apiErr = readApiError(error);
-      showError(apiErr.message || apiErr.error || "Couldn't unlink.");
+      showError(translateServerMessage(apiErr.message || apiErr.error || "Couldn't unlink."));
     },
   });
 
@@ -298,8 +313,10 @@ export function HubLinkGroup() {
   return (
     <SettingsGroup title="Aurral account">
       <HubLinkStartRow
-        label="Not linked"
-        help="Free and optional. Separate from your local server login — lets you sign in with Aurral, add friends, and turn on Aurral Connect."
+        label={t("Not linked")}
+        help={t(
+          "Free and optional. Separate from your local server login — lets you sign in with Aurral, add friends, and turn on Aurral Connect.",
+        )}
       />
       {linkedLink ? (
         <HubLinkConnectedRows
@@ -326,10 +343,11 @@ export function HubLinkGroup() {
       <FriendsDialog open={managingFriends} onClose={() => setManagingFriends(false)} />
       <ConfirmModal
         open={confirmUnlink}
-        title={linkedLink ? `Unlink @${linkedLink.handle}?` : "Unlink?"}
+        title={linkedLink ? tf("Unlink @{handle}?", { handle: linkedLink.handle }) : t("Unlink?")}
         body={buildUnlinkConfirmBody(link.publicPlaylists)}
-        confirmLabel="Unlink"
-        busyLabel="Unlinking…"
+        confirmLabel={t("Unlink")}
+        cancelLabel={t("Cancel")}
+        busyLabel={t("Unlinking…")}
         tone="danger"
         busy={unlink.isPending}
         onCancel={() => setConfirmUnlink(false)}
@@ -340,11 +358,12 @@ export function HubLinkGroup() {
 }
 
 function buildUnlinkConfirmBody(publicPlaylists: number) {
-  let playlistsNote = "";
+  const parts = [t("This server can no longer publish as you on aurral.org.")];
   if (publicPlaylists === 1) {
-    playlistsNote = " Your public playlist stops being public.";
+    parts.push(t("Your public playlist stops being public."));
   } else if (publicPlaylists > 1) {
-    playlistsNote = ` Your ${publicPlaylists} public playlists stop being public.`;
+    parts.push(tf("Your {count} public playlists stop being public.", { count: publicPlaylists }));
   }
-  return `This server can no longer publish as you on aurral.org.${playlistsNote} You can link again anytime.`;
+  parts.push(t("You can link again anytime."));
+  return parts.join(" ");
 }

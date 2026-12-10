@@ -1233,4 +1233,173 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "{name}'s Lounge": "Sala de {name}",
   "Add to library": "Añadir a la biblioteca",
   "Queue cleared": "Cola vaciada",
+  // Connect settings section and Aurral account group.
+  "Give this server its own address, like https://home.aurral.dev, so everyone on it can listen away from home with no router setup. You don't need it at home.":
+    "Dale a este servidor su propia dirección, como https://home.aurral.dev, para que todos los que lo usan puedan escuchar fuera de casa sin configurar el router. En casa no la necesitas.",
+  "Listen away from home": "Escuchar fuera de casa",
+  "How it works": "Cómo funciona",
+  "View Connect subscription": "Ver la suscripción de Connect",
+  "Linked as @{handle}": "Vinculada como @{handle}",
+  "{serverCount} of {maxServers} servers used": "{serverCount} de {maxServers} servidores en uso",
+  "Waiting for your subscription in Polar. Come back here once checkout finishes.":
+    "Esperando tu suscripción en Polar. Vuelve aquí cuando termines el pago.",
+  "$5/month or $50/year in Polar. Come back here once you've subscribed. {linkedAs}":
+    "$5 al mes o $50 al año en Polar. Vuelve aquí cuando te hayas suscrito. {linkedAs}",
+  "No card needed. Then $5/month or $50/year to keep it. {linkedAs}":
+    "No hace falta tarjeta. Después, $5 al mes o $50 al año para conservarla. {linkedAs}",
+  "Turning on…": "Activando…",
+  "Checking account…": "Comprobando la cuenta…",
+  "Turn on Aurral Connect": "Activar Aurral Connect",
+  "Start 14-day free trial": "Empezar la prueba gratuita de 14 días",
+  "This computer": "Este equipo",
+  "Home Server": "Servidor doméstico",
+  Customize: "Personalizar",
+  "Server name": "Nombre del servidor",
+  "Shown when you pick a server on music.aurral.org and Aurral Desktop.":
+    "Se muestra al elegir un servidor en music.aurral.org y en Aurral Desktop.",
+  Address: "Dirección",
+  "Your server will be at {url}.": "Tu servidor estará en {url}.",
+  "3 to 32 lowercase letters, numbers, or hyphens.":
+    "De 3 a 32 letras minúsculas, números o guiones.",
+  "Use 3 to 32 lowercase letters, numbers, or hyphens.":
+    "Usa de 3 a 32 letras minúsculas, números o guiones.",
+  "Subscribe to Aurral Connect": "Suscribirte a Aurral Connect",
+  "Aurral Connect is on": "Aurral Connect está activado",
+  "Couldn't reach aurral.org to check your account.":
+    "No se pudo conectar con aurral.org para comprobar tu cuenta.",
+  Online: "En línea",
+  "Connecting…": "Conectando…",
+  "Subscription needed": "Suscripción necesaria",
+  Disconnected: "Desconectado",
+  "Use this copy": "Usar esta copia",
+  Offline: "Sin conexión",
+  "Subsonic apps": "Aplicaciones Subsonic",
+  "Set a local password to connect Subsonic apps like Amperfy, Symfonium, or Feishin (username: {username}).":
+    "Crea una contraseña local para conectar aplicaciones Subsonic como Amperfy, Symfonium o Feishin (usuario: {username}).",
+  "Set a local password to connect Subsonic apps like Amperfy, Symfonium, or Feishin.":
+    "Crea una contraseña local para conectar aplicaciones Subsonic como Amperfy, Symfonium o Feishin.",
+  "Copy username": "Copiar usuario",
+  "Use the Connect address above with this username and your password, not an API key.":
+    "Usa la dirección de Connect de arriba con este usuario y tu contraseña, no una clave de API.",
+  "Use this address with your username and password, not an API key.":
+    "Usa esta dirección con tu usuario y tu contraseña, no una clave de API.",
+  "Renew on aurral.org to bring {host} back online. Aurral keeps trying.":
+    "Renueva en aurral.org para que {host} vuelva a estar en línea. Aurral sigue intentándolo.",
+  "Another copy of this server is using {host}, probably one restored from a backup.":
+    "Otra copia de este servidor está usando {host}, probablemente una restaurada desde una copia de seguridad.",
+  "Aurral keeps trying.": "Aurral sigue intentándolo.",
+  "Connect address": "Dirección de Connect",
+  "Where to use it": "Dónde usarlo",
+  "In a browser or Aurral Desktop": "En un navegador o en Aurral Desktop",
+  "Open {host} or Aurral Desktop and sign in with Aurral, or enter this address.":
+    "Abre {host} o Aurral Desktop e inicia sesión con Aurral, o introduce esta dirección.",
+  "Open {host} or Aurral Desktop and enter this address.":
+    "Abre {host} o Aurral Desktop e introduce esta dirección.",
+  "People on this server": "Personas de este servidor",
+  "Send them this address. They sign in with their username and password, or with a linked Aurral account, at no extra cost.":
+    "Envíales esta dirección. Inician sesión con su usuario y contraseña, o con una cuenta de Aurral vinculada, sin coste adicional.",
+  "aurral.org accounts are off in Users, so Aurral Connect is offline.":
+    "Las cuentas de aurral.org están desactivadas en Usuarios, así que Aurral Connect está sin conexión.",
+  "Open Users": "Abrir Usuarios",
+  "aurral.org accounts are off on this server.":
+    "Las cuentas de aurral.org están desactivadas en este servidor.",
+  "Turn them on in Users": "Actívalas en Usuarios",
+  "Server details": "Datos del servidor",
+  "Shown when you pick a server on music.aurral.org.":
+    "Se muestra al elegir un servidor en music.aurral.org.",
+  "Changing it breaks the old address in apps and listen links.":
+    "Al cambiarla, la dirección anterior deja de funcionar en las aplicaciones y los enlaces de escucha.",
+  "Sign in with Aurral": "Iniciar sesión con Aurral",
+  "Off from an earlier setting. Allow linked Aurral accounts to sign in on music.aurral.org and Aurral Desktop.":
+    "Desactivado por un ajuste anterior. Permite que las cuentas de Aurral vinculadas inicien sesión en music.aurral.org y en Aurral Desktop.",
+  Enable: "Activar",
+  "Address changed": "Dirección cambiada",
+  "Server name saved": "Nombre del servidor guardado",
+  "Aurral Connect is off": "Aurral Connect está desactivado",
+  "{host} stops working. Nobody else can claim it for 90 days. Aurral keeps working at home.":
+    "{host} deja de funcionar. Nadie más podrá reclamarla durante 90 días. Aurral sigue funcionando en casa.",
+  "Turn off Aurral Connect": "Desactivar Aurral Connect",
+  "Turn off": "Desactivar",
+  "Change address?": "¿Cambiar la dirección?",
+  "Move to {newHost}? Apps and listen links using {host} stop working. Nobody else can claim {host} for 90 days.":
+    "¿Mover a {newHost}? Las aplicaciones y los enlaces de escucha que usan {host} dejan de funcionar. Nadie más podrá reclamar {host} durante 90 días.",
+  "Change address": "Cambiar la dirección",
+  "Changing…": "Cambiando…",
+  "Turn off Aurral Connect?": "¿Desactivar Aurral Connect?",
+  "Your plan keeps running until you cancel it on aurral.org.":
+    "Tu plan sigue activo hasta que lo canceles en aurral.org.",
+  "Turning off…": "Desactivando…",
+  "Loading Aurral Connect…": "Cargando Aurral Connect…",
+  "Couldn't load Aurral Connect.": "No se pudo cargar Aurral Connect.",
+  "Checking aurral.org link…": "Comprobando el vínculo con aurral.org…",
+  "Set up Aurral Connect": "Configurar Aurral Connect",
+  "aurral.org account": "Cuenta de aurral.org",
+  "This link stopped working. Relink it in Profile.":
+    "Este vínculo dejó de funcionar. Vuelve a vincularlo en el perfil.",
+  "Open Profile": "Abrir el perfil",
+  "Free. Aurral Connect is a paid add-on to it.":
+    "Gratuita. Aurral Connect es un complemento de pago.",
+  "That aurral.org account is already linked to another user on this server.":
+    "Esa cuenta de aurral.org ya está vinculada a otro usuario de este servidor.",
+  "Couldn't cancel.": "No se pudo cancelar.",
+  "Waiting for approval on {host}. Expires at {time}.":
+    "Esperando la aprobación en {host}. Caduca a las {time}.",
+  "Sign in to Aurral": "Iniciar sesión en Aurral",
+  "{host} no longer accepts this link.": "{host} ya no acepta este vínculo.",
+  "Linked {date}": "Vinculada el {date}",
+  Relink: "Volver a vincular",
+  "Manage account": "Gestionar la cuenta",
+  Unlink: "Desvincular",
+  "Set a password before unlinking. It's how you'll sign in here after.":
+    "Crea una contraseña antes de desvincular. Así iniciarás sesión aquí después.",
+  "Sign in to this server": "Iniciar sesión en este servidor",
+  "Off from an earlier link. Allow @{handle} to sign in to this server without a password.":
+    "Desactivado por un vínculo anterior. Permite que @{handle} inicie sesión en este servidor sin contraseña.",
+  "Allow sign-in": "Permitir el inicio de sesión",
+  "Add friends and answer requests.": "Añade amigos y responde a las solicitudes.",
+  "Share with friends": "Compartir con amigos",
+  "What you're playing and your top 100 tracks from the last 30 days, for your profile and Blends.":
+    "Lo que estás reproduciendo y tus 100 pistas más escuchadas de los últimos 30 días, para tu perfil y tus Blends.",
+  "Couldn't update sign-in setting.": "No se pudo actualizar el ajuste de inicio de sesión.",
+  "Unlinked @{handle}.": "Se desvinculó a @{handle}.",
+  "Couldn't unlink.": "No se pudo desvincular.",
+  "Not linked": "Sin vincular",
+  "Free and optional. Separate from your local server login — lets you sign in with Aurral, add friends, and turn on Aurral Connect.":
+    "Gratuita y opcional. Independiente del inicio de sesión local del servidor; te permite iniciar sesión con Aurral, añadir amigos y activar Aurral Connect.",
+  "Unlink @{handle}?": "¿Desvincular a @{handle}?",
+  "Unlink?": "¿Desvincular?",
+  "Unlinking…": "Desvinculando…",
+  "This server can no longer publish as you on aurral.org.":
+    "Este servidor ya no podrá publicar como tú en aurral.org.",
+  "Your public playlist stops being public.": "Tu lista pública dejará de ser pública.",
+  "Your {count} public playlists stop being public.":
+    "Tus {count} listas públicas dejarán de ser públicas.",
+  "You can link again anytime.": "Puedes volver a vincular la cuenta cuando quieras.",
+  "Start your 14-day trial or subscribe to Aurral Connect first.":
+    "Empieza tu prueba de 14 días o suscríbete antes a Aurral Connect.",
+  "Your Aurral Connect plan has reached its server limit.":
+    "Tu plan de Aurral Connect ha alcanzado su límite de servidores.",
+  "This server is already connected to another aurral.org account.":
+    "Este servidor ya está conectado a otra cuenta de aurral.org.",
+  "That address is taken. Pick another.": "Esa dirección ya está en uso. Elige otra.",
+  "That address isn't available. Pick another.": "Esa dirección no está disponible. Elige otra.",
+  "Link your aurral.org account first.": "Vincula primero tu cuenta de aurral.org.",
+  "Link an aurral.org account first.": "Vincula primero una cuenta de aurral.org.",
+  "Aurral Connect is off.": "Aurral Connect está desactivado.",
+  "aurral.org accounts are turned off.": "Las cuentas de aurral.org están desactivadas.",
+  "Unexpected response from aurral.org.": "Respuesta inesperada de aurral.org.",
+  "Turn off Aurral Connect before removing this server.":
+    "Desactiva Aurral Connect antes de quitar este servidor.",
+  "Couldn't turn off Aurral Connect on aurral.org. Check your connection and try again.":
+    "No se pudo desactivar Aurral Connect en aurral.org. Comprueba tu conexión e inténtalo de nuevo.",
+  "An active Aurral Connect subscription is required.":
+    "Hace falta una suscripción activa a Aurral Connect.",
+  "Lost the connection to aurral.org.": "Se perdió la conexión con aurral.org.",
+  "Couldn't update Aurral Connect.": "No se pudo actualizar Aurral Connect.",
+  "Set a local password in Profile before unlinking your Aurral account.":
+    "Crea una contraseña local en el perfil antes de desvincular tu cuenta de Aurral.",
+  "Set a local password in Profile before turning off Aurral sign-in.":
+    "Crea una contraseña local en el perfil antes de desactivar el inicio de sesión con Aurral.",
+  "Another copy of this server is using its Aurral Connect address, probably one restored from a backup.":
+    "Otra copia de este servidor está usando su dirección de Aurral Connect, probablemente una restaurada desde una copia de seguridad.",
 };
