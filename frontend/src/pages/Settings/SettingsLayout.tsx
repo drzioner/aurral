@@ -231,7 +231,7 @@ export function SettingsAdvancedGroup({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <SettingsGroup
-      title="Advanced"
+      title={t("Advanced")}
       actions={
         <button
           type="button"
