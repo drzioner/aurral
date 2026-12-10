@@ -331,6 +331,8 @@ async function main(): Promise<number> {
 // Non-literal arguments (t(variable), t(`a ${b}`)) are out of scope here.
 const KEY_CALL_PATTERN =
   /(?<![A-Za-z0-9_$.])(?:t|tNode|tf|interpolate|translateText)\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\$]|\\.|\$(?!\{))*`)/g;
+const CONTEXT_KEY_CALL_PATTERN =
+  /(?<![A-Za-z0-9_$.])tc\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*,\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*\)/g;
 
 const SIMPLE_ESCAPES: Record<string, string> = { n: "\n", t: "\t", r: "\r" };
 
@@ -349,6 +351,21 @@ function staticKeyCalls(source: string): Candidate[] {
   while (match) {
     found.push({ text: literalValue(match[1] ?? ""), line: lineOf(source, match.index) });
     match = KEY_CALL_PATTERN.exec(source);
+  }
+  found.push(...staticContextKeyCalls(source));
+  return found;
+}
+
+// Every static context and text pair passed to tc() in a source file.
+function staticContextKeyCalls(source: string): Candidate[] {
+  const found: Candidate[] = [];
+  CONTEXT_KEY_CALL_PATTERN.lastIndex = 0;
+  let match = CONTEXT_KEY_CALL_PATTERN.exec(source);
+  while (match) {
+    const context = literalValue(match[1] ?? "");
+    const text = literalValue(match[2] ?? "");
+    found.push({ text: `${context}|${text}`, line: lineOf(source, match.index) });
+    match = CONTEXT_KEY_CALL_PATTERN.exec(source);
   }
   return found;
 }
@@ -387,7 +404,11 @@ function runMissingKeys(args: string[], covered: Set<string>): number {
 // finds nothing here would silently pass every build. Exit 1 is the success
 // signal, as for --check-detector.
 function checkMissingKeysDetector(covered: Set<string>): number {
-  const fixture = 'toast.error(t("Missing fixture key"));';
+  const existingKey = covered.values().next().value ?? "";
+  let context = "Missing fixture context";
+  let text = "Missing fixture key";
+  while (covered.has(`${context}|${text}`)) text += " fixture";
+  const fixture = `toast.error(t(${JSON.stringify(existingKey)})); toast.error(tc('${context}', "${text}"));`;
   const missing = staticKeyCalls(fixture).filter((call) => !covered.has(call.text));
   if (missing.length !== 1) {
     console.error("detector FAILED");
@@ -427,6 +448,9 @@ function findUsage(
   sources: { file: string; text: string }[],
 ): { file: string; line: number } | null {
   for (const source of sources) {
+    for (const call of staticContextKeyCalls(source.text)) {
+      if (call.text === key) return { file: source.file, line: call.line };
+    }
     USAGE_PATTERN.lastIndex = 0;
     let match = USAGE_PATTERN.exec(source.text);
     while (match) {
