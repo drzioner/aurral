@@ -9,6 +9,7 @@ import {
 } from "../../../../components/icons";
 import { DotLoader } from "../../../../components/DotLoader";
 import { refreshStorageHealth, useStorageHealth } from "../../../../hooks/useStorageHealth";
+import { t, tf } from "../../../../i18n/index.ts";
 import { formatDateTime } from "../../../../utils/dateTime.ts";
 import type { HealthResponse } from "../../../../utils/appHealth.ts";
 import { formatBytes } from "../../utils/formatBytes";
@@ -28,10 +29,10 @@ type StorageCheck = StorageResult["sections"][number];
 type DiskEntry = NonNullable<HealthResponse["system"]>["diskSpace"][number];
 
 const CHECK_STATUS = {
-  fail: { label: "Failed", tone: "danger", icon: XCircle, rank: 0 },
-  warn: { label: "Warning", tone: "warning", icon: AlertTriangle, rank: 1 },
-  pass: { label: "Passed", tone: "muted", icon: Check, rank: 2 },
-  skip: { label: "Skipped", tone: "subtle", icon: Circle, rank: 3 },
+  fail: { label: t("Failed"), tone: "danger", icon: XCircle, rank: 0 },
+  warn: { label: t("Warning"), tone: "warning", icon: AlertTriangle, rank: 1 },
+  pass: { label: t("Passed"), tone: "muted", icon: Check, rank: 2 },
+  skip: { label: t("Skipped"), tone: "subtle", icon: Circle, rank: 3 },
 } as const;
 
 const isCheckStatus = (status: string): status is keyof typeof CHECK_STATUS =>
@@ -40,7 +41,12 @@ const isCheckStatus = (status: string): status is keyof typeof CHECK_STATUS =>
 const checkStatus = (status: string) =>
   isCheckStatus(status) ? CHECK_STATUS[status] : CHECK_STATUS.skip;
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+// tf does not inflect, so callers pass an explicit singular and plural template.
+const plural = (count: number, one: string, many: string) =>
+  tf(count === 1 ? one : many, { count });
+
+const checksLabel = (total: number) => plural(total, "1 check", "{count} checks");
+const warningsLabel = (warnings: number) => plural(warnings, "1 warning", "{count} warnings");
 
 function formatCheckedAt(value: string | null) {
   if (!value) return null;
@@ -69,35 +75,40 @@ function summarizeChecks(result: StorageResult) {
 }
 
 export function storageServiceStatus(result: StorageResult | null): ServiceStatus {
-  if (!result?.sections.length) return { label: "Not checked", tone: "muted" };
+  if (!result?.sections.length) return { label: t("Not checked"), tone: "muted" };
   const { total, failed, warnings } = summarizeChecks(result);
-  if (failed) return { label: `${failed} of ${plural(total, "check")} failed`, tone: "error" };
-  if (warnings) return { label: plural(warnings, "warning") };
-  return { label: "All checks passed" };
+  if (failed) {
+    return {
+      label: tf("{failed} of {checks} failed", { failed, checks: checksLabel(total) }),
+      tone: "error",
+    };
+  }
+  if (warnings) return { label: warningsLabel(warnings) };
+  return { label: t("All checks passed") };
 }
 
 function StorageSummary({ result, loading }: { result: StorageResult | null; loading: boolean }) {
   if (!result?.sections.length) {
     return loading ? (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Checking storage…
+        <DotLoader size="sm" label={null} /> {t("Checking storage…")}
       </p>
     ) : (
       <p className="settings-group__note">
-        Run checks to test library, download, and playback paths.
+        {t("Run checks to test library, download, and playback paths.")}
       </p>
     );
   }
 
   const { total, failed, warnings } = summarizeChecks(result);
   const checkedAt = formatCheckedAt(result.checkedAt);
-  const checked = checkedAt ? ` · Checked ${checkedAt}` : "";
+  const checked = checkedAt ? ` · ${tf("Checked {time}", { time: checkedAt })}` : "";
 
   if (failed) {
     return (
       <SettingsNote tone="error">
-        {failed} of {plural(total, "check")} failed
-        {warnings ? `, ${plural(warnings, "warning")}` : ""}
+        {tf("{failed} of {checks} failed", { failed, checks: checksLabel(total) })}
+        {warnings ? `, ${warningsLabel(warnings)}` : ""}
         {checked}
       </SettingsNote>
     );
@@ -105,14 +116,18 @@ function StorageSummary({ result, loading }: { result: StorageResult | null; loa
   if (warnings) {
     return (
       <SettingsNote tone="warning">
-        {plural(warnings, "warning")} in {plural(total, "check")}
+        {tf("{warnings} in {checks}", {
+          warnings: warningsLabel(warnings),
+          checks: checksLabel(total),
+        })}
         {checked}
       </SettingsNote>
     );
   }
   return (
     <p className="settings-group__note">
-      All {plural(total, "check")} passed{checked}
+      {plural(total, "All 1 check passed", "All {count} checks passed")}
+      {checked}
     </p>
   );
 }
@@ -120,11 +135,11 @@ function StorageSummary({ result, loading }: { result: StorageResult | null; loa
 function StepDetail({ detail }: { detail: string }) {
   const text = detail.trim();
   if (text.length <= 180) return <code className="settings-code">{text}</code>;
-  let summary = "Show technical details";
+  let summary = t("Show technical details");
   if (/ENOENT|no such file/i.test(text)) {
-    summary = "Some configured paths could not be found.";
+    summary = t("Some configured paths could not be found.");
   } else if (/EACCES|permission denied/i.test(text)) {
-    summary = "A configured path could not be accessed.";
+    summary = t("A configured path could not be accessed.");
   }
   return (
     <details className="status-step__technical">
@@ -181,12 +196,17 @@ function DiskRow({ entry }: { entry: DiskEntry }) {
         <>
           {entry.role}
           {statTarget && statTarget !== entry.location ? (
-            <span>Stats from {statTarget}</span>
+            <span>{tf("Stats from {path}", { path: statTarget })}</span>
           ) : null}
         </>
       }
       meta={
-        usage ? `${formatBytes(usage.freeBytes)} free of ${formatBytes(usage.totalBytes)}` : null
+        usage
+          ? tf("{free} free of {total}", {
+              free: String(formatBytes(usage.freeBytes)),
+              total: String(formatBytes(usage.totalBytes)),
+            })
+          : null
       }
       metaSub={
         usage ? (
@@ -194,10 +214,10 @@ function DiskRow({ entry }: { entry: DiskEntry }) {
             <span className="status-meter__bar" aria-hidden="true">
               <span className="status-meter__fill" style={{ width: `${usage.usedPercent}%` }} />
             </span>
-            {usage.usedPercent}% used
+            {tf("{percent}% used", { percent: usage.usedPercent })}
           </span>
         ) : (
-          ("error" in entry && entry.error) || "Unavailable"
+          ("error" in entry && entry.error) || t("Unavailable")
         )
       }
     />
@@ -223,12 +243,14 @@ export function StoragePage() {
         refreshStorageHealth: () => refreshStorageHealth({ force: true }),
       });
       if (!outcome.saved) return;
-      if (!outcome.result.ok) showError("Storage checks found problems.");
-      else if (outcome.result.partial) showSuccess("Storage checks finished with warnings");
-      else showSuccess("Storage checks passed");
+      if (!outcome.result.ok) showError(t("Storage checks found problems."));
+      else if (outcome.result.partial) showSuccess(t("Storage checks finished with warnings"));
+      else showSuccess(t("Storage checks passed"));
     } catch (error) {
       const failure = readApiError(error);
-      showError(failure.message || failure.error || failure.text || "Storage health check failed");
+      showError(
+        failure.message || failure.error || failure.text || t("Storage health check failed"),
+      );
     } finally {
       setChecking(false);
     }
@@ -248,7 +270,7 @@ export function StoragePage() {
             disabled={checking}
           >
             {checking ? <DotLoader size="xs" label={null} /> : <RefreshCw aria-hidden="true" />}
-            {checking ? "Checking…" : "Run checks"}
+            {checking ? t("Checking…") : t("Run checks")}
           </button>
         }
       >
@@ -263,7 +285,7 @@ export function StoragePage() {
             <DiskRow key={`${entry.role}-${entry.location}`} entry={entry} />
           ))
         ) : (
-          <p className="settings-group__note">Disk space isn&apos;t available.</p>
+          <p className="settings-group__note">{t("Disk space isn't available.")}</p>
         )}
       </SettingsGroup>
     </SettingsPage>

@@ -18,6 +18,7 @@ import {
 } from "../../../../components/icons";
 import { DotLoader } from "../../../../components/DotLoader";
 import Tooltip from "../../../../components/Tooltip";
+import { t, tf } from "../../../../i18n/index.ts";
 import type { ApiError } from "../../../../utils/api/core.ts";
 import { settingsClient } from "../../../../utils/api/clients/settings.ts";
 import { formatRelativeTime } from "../../../../utils/dateTime.ts";
@@ -38,17 +39,24 @@ const POLL_INTERVAL_MS = 5000;
 type StatusMeta = { label: string; tone: string; icon: IconComponent; hint?: string };
 
 const STATUS_META: Partial<Record<string, StatusMeta>> = {
-  completed: { label: "Completed", tone: "muted", icon: Check },
-  failed: { label: "Failed", tone: "danger", icon: XCircle },
-  cancelled: { label: "Cancelled", tone: "muted", icon: XCircle },
-  running: { label: "Running", tone: "default", icon: Activity },
-  queued: { label: "Queued", tone: "subtle", icon: Clock },
-  scheduled: { label: "Scheduled", tone: "subtle", icon: Clock },
-  idle: { label: "Idle", tone: "subtle", icon: Check, hint: "Waiting for work." },
-  not_loaded: { label: "Standby", tone: "subtle", icon: Circle, hint: "Starts when work arrives." },
+  completed: { label: t("Completed"), tone: "muted", icon: Check },
+  failed: { label: t("Failed"), tone: "danger", icon: XCircle },
+  cancelled: { label: t("Cancelled"), tone: "muted", icon: XCircle },
+  running: { label: t("Running"), tone: "default", icon: Activity },
+  queued: { label: t("Queued"), tone: "subtle", icon: Clock },
+  scheduled: { label: t("Scheduled"), tone: "subtle", icon: Clock },
+  idle: { label: t("Idle"), tone: "subtle", icon: Check, hint: t("Waiting for work.") },
+  not_loaded: {
+    label: t("Standby"),
+    tone: "subtle",
+    icon: Circle,
+    hint: t("Starts when work arrives."),
+  },
 };
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+// tf does not inflect, so callers pass an explicit singular and plural template.
+const plural = (count: number, one: string, many: string) =>
+  tf(count === 1 ? one : many, { count });
 
 function parseDate(value: string | null | undefined) {
   if (!value) return null;
@@ -56,10 +64,12 @@ function parseDate(value: string | null | undefined) {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
-function formatRelative(value: string | null | undefined, empty: string | null = "Never") {
+function formatRelative(value: string | null | undefined, empty: string | null = t("Never")) {
   const date = parseDate(value);
   return date ? formatRelativeTime(date) : empty;
 }
+
+const relativeText = (value: string | null | undefined) => formatRelative(value) ?? "";
 
 function formatDuration(ms: number | null | undefined) {
   if (ms == null || !Number.isFinite(ms) || ms < 0) return null;
@@ -90,7 +100,7 @@ function TaskStatus({ status }: { status: string }) {
   const badge = (
     <span className={`status-badge status-tone--${meta?.tone ?? "subtle"}`}>
       <Icon aria-hidden="true" />
-      {meta?.label ?? (status || "Unknown")}
+      {meta?.label ?? (status || t("Unknown"))}
     </span>
   );
   return meta?.hint ? <Tooltip content={meta.hint}>{badge}</Tooltip> : badge;
@@ -100,8 +110,8 @@ function scheduledMeta(task: TaskScheduledRow) {
   const interval = task.interval || task.schedule;
   const next = formatRelative(task.nextExecutionAt, null);
   return joinParts([
-    /^\d/.test(interval) ? `Every ${interval}` : interval,
-    next ? `next ${next}` : "Not scheduled",
+    /^\d/.test(interval) ? tf("Every {interval}", { interval }) : interval,
+    next ? tf("next {time}", { time: next }) : t("Not scheduled"),
   ]);
 }
 
@@ -116,14 +126,14 @@ function ScheduledRow({ task }: { task: TaskScheduledRow }) {
         task.lastStatus ? (
           <>
             {joinParts([
-              `Ran ${formatRelative(task.lastExecutionAt)}`,
-              duration && `took ${duration}`,
+              tf("Ran {time}", { time: relativeText(task.lastExecutionAt) }),
+              duration && tf("took {duration}", { duration }),
             ])}
             {" · "}
             <TaskStatus status={task.lastStatus} />
           </>
         ) : (
-          <span className="status-tone--subtle">No runs yet</span>
+          <span className="status-tone--subtle">{t("No runs yet")}</span>
         )
       }
     />
@@ -132,9 +142,9 @@ function ScheduledRow({ task }: { task: TaskScheduledRow }) {
 
 function WorkerRow({ worker }: { worker: TaskWorkerRow }) {
   const work = joinParts([
-    count(worker.processing) > 0 && `${count(worker.processing)} active`,
-    count(worker.queued) > 0 && `${count(worker.queued)} queued`,
-    count(worker.scheduled) > 0 && `${count(worker.scheduled)} scheduled`,
+    count(worker.processing) > 0 && tf("{count} active", { count: count(worker.processing) }),
+    count(worker.queued) > 0 && tf("{count} queued", { count: count(worker.queued) }),
+    count(worker.scheduled) > 0 && tf("{count} scheduled", { count: count(worker.scheduled) }),
   ]);
   const failed = count(worker.failed);
   return (
@@ -143,15 +153,19 @@ function WorkerRow({ worker }: { worker: TaskWorkerRow }) {
       sub={worker.description}
       meta={
         <>
-          {work || (failed ? null : <span className="status-tone--subtle">No work</span>)}
+          {work || (failed ? null : <span className="status-tone--subtle">{t("No work")}</span>)}
           {work && failed ? " · " : null}
-          {failed ? <span className="status-tone--danger">{failed} failed</span> : null}
+          {failed ? (
+            <span className="status-tone--danger">{tf("{count} failed", { count: failed })}</span>
+          ) : null}
         </>
       }
       metaSub={
         <>
           <TaskStatus status={worker.status} />
-          {worker.lastRunAt ? ` · Last run ${formatRelative(worker.lastRunAt)}` : null}
+          {worker.lastRunAt
+            ? ` · ${tf("Last run {time}", { time: relativeText(worker.lastRunAt) })}`
+            : null}
         </>
       }
     />
@@ -160,19 +174,23 @@ function WorkerRow({ worker }: { worker: TaskWorkerRow }) {
 
 function queueTiming(task: TaskQueueRow) {
   const runAt = task.status === "scheduled" ? parseDate(task.runAt) : null;
-  if (runAt && runAt.getTime() > Date.now()) return `Runs ${formatRelativeTime(runAt)}`;
+  if (runAt && runAt.getTime() > Date.now())
+    return tf("Runs {time}", { time: formatRelativeTime(runAt) });
   if (task.status === "running") {
     const runningFor = formatDuration(task.runningForMs);
     return joinParts([
-      task.startedAt && `Started ${formatRelative(task.startedAt)}`,
-      runningFor && `running for ${runningFor}`,
+      task.startedAt && tf("Started {time}", { time: relativeText(task.startedAt) }),
+      runningFor && tf("running for {duration}", { duration: runningFor }),
     ]);
   }
   if (task.endedAt) {
     const duration = formatDuration(task.durationMs);
-    return joinParts([`Ended ${formatRelative(task.endedAt)}`, duration && `took ${duration}`]);
+    return joinParts([
+      tf("Ended {time}", { time: relativeText(task.endedAt) }),
+      duration && tf("took {duration}", { duration }),
+    ]);
   }
-  return task.queuedAt ? `Queued ${formatRelative(task.queuedAt)}` : null;
+  return task.queuedAt ? tf("Queued {time}", { time: relativeText(task.queuedAt) }) : null;
 }
 
 function QueueRow({ task }: { task: TaskQueueRow }) {
@@ -186,11 +204,16 @@ function QueueRow({ task }: { task: TaskQueueRow }) {
           {task.description || task.payloadSummary}
           {task.error ? <span className="status-tone--danger">{task.error}</span> : null}
           {task.isStale ? (
-            <span className="status-tone--warning">Running longer than expected</span>
+            <span className="status-tone--warning">{t("Running longer than expected")}</span>
           ) : null}
           {duplicates > 1 ? (
             <span>
-              {duplicates} {task.status === "scheduled" ? "delayed copies" : "recent runs"} grouped
+              {tf(
+                task.status === "scheduled"
+                  ? "{count} delayed copies grouped"
+                  : "{count} recent runs grouped",
+                { count: duplicates },
+              )}
             </span>
           ) : null}
         </>
@@ -199,7 +222,11 @@ function QueueRow({ task }: { task: TaskQueueRow }) {
         <>
           <TaskStatus status={task.status} />
           {attempt > 1
-            ? ` · Attempt ${attempt}${task.maxAttempts ? ` of ${count(task.maxAttempts)}` : ""}`
+            ? ` · ${
+                task.maxAttempts
+                  ? tf("Attempt {attempt} of {max}", { attempt, max: count(task.maxAttempts) })
+                  : tf("Attempt {attempt}", { attempt })
+              }`
             : null}
         </>
       }
@@ -213,12 +240,30 @@ function TasksSummary({ summary }: { summary: TaskStatusReport["summary"] }) {
   return (
     <SettingsNote tone="warning">
       {[
-        staleCount > 0 ? `${plural(staleCount, "job")} running longer than expected.` : null,
-        failedCount > 0 ? `${plural(failedCount, "failed job")} in the last hour.` : null,
-        workersFailedCount > 0
-          ? `${plural(workersFailedCount, "worker")} reported failures.`
+        staleCount > 0
+          ? plural(
+              staleCount,
+              "1 job running longer than expected.",
+              "{count} jobs running longer than expected.",
+            )
           : null,
-        activeCount > 0 ? `${plural(activeCount, "active job")} in progress.` : null,
+        failedCount > 0
+          ? plural(
+              failedCount,
+              "1 failed job in the last hour.",
+              "{count} failed jobs in the last hour.",
+            )
+          : null,
+        workersFailedCount > 0
+          ? plural(
+              workersFailedCount,
+              "1 worker reported failures.",
+              "{count} workers reported failures.",
+            )
+          : null,
+        activeCount > 0
+          ? plural(activeCount, "1 active job in progress.", "{count} active jobs in progress.")
+          : null,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -243,13 +288,22 @@ export function tasksServiceStatus(tasks: TaskStatusReport | undefined): Service
     return {
       label:
         completedCount > 0
-          ? `Healthy, ${plural(completedCount, "job")} in the last hour`
-          : "Healthy",
+          ? plural(
+              completedCount,
+              "Healthy, 1 job in the last hour",
+              "Healthy, {count} jobs in the last hour",
+            )
+          : t("Healthy"),
     };
   }
-  if (staleCount > 0) return { label: plural(staleCount, "stuck job"), tone: "error" };
-  if (failedCount > 0) return { label: plural(failedCount, "failed job"), tone: "error" };
-  return { label: `${plural(workersFailedCount, "worker")} failing`, tone: "error" };
+  if (staleCount > 0)
+    return { label: plural(staleCount, "1 stuck job", "{count} stuck jobs"), tone: "error" };
+  if (failedCount > 0)
+    return { label: plural(failedCount, "1 failed job", "{count} failed jobs"), tone: "error" };
+  return {
+    label: plural(workersFailedCount, "1 worker failing", "{count} workers failing"),
+    tone: "error",
+  };
 }
 
 type TasksData = NonNullable<ReturnType<typeof useTasksStatus>["data"]>;
@@ -273,7 +327,7 @@ function TasksContent({
     if (!isPending) return null;
     return (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Loading tasks…
+        <DotLoader size="sm" label={null} /> {t("Loading tasks…")}
       </p>
     );
   }
@@ -292,8 +346,8 @@ function TasksContent({
           <TasksSummary summary={tasks.summary} />
           {tasks.summary.staleCount > 0 ? (
             <SettingsRow
-              label={plural(tasks.summary.staleCount, "stuck job")}
-              help="Clearing resets the queue. Startup tasks queue again if needed."
+              label={plural(tasks.summary.staleCount, "1 stuck job", "{count} stuck jobs")}
+              help={t("Clearing resets the queue. Startup tasks queue again if needed.")}
             >
               <button
                 type="button"
@@ -302,7 +356,7 @@ function TasksContent({
                 disabled={clearingStale}
               >
                 {clearingStale ? <DotLoader size="xs" label={null} /> : null}
-                Clear
+                {t("Clear")}
               </button>
             </SettingsRow>
           ) : null}
@@ -314,7 +368,7 @@ function TasksContent({
             <ScheduledRow key={task.id || task.scheduleName || task.name} task={task} />
           ))
         ) : (
-          <p className="settings-group__note">No scheduled tasks.</p>
+          <p className="settings-group__note">{t("No scheduled tasks.")}</p>
         )}
       </SettingsGroup>
       <SettingsGroup
@@ -322,7 +376,9 @@ function TasksContent({
         actions={
           idleWorkers > 0 ? (
             <button type="button" className="btn btn-ghost btn-sm" onClick={onToggleShowAllWorkers}>
-              {showAllWorkers ? "Hide idle" : `Show all (${workers.length})`}
+              {showAllWorkers
+                ? t("Hide idle")
+                : tf("Show all ({count})", { count: workers.length })}
             </button>
           ) : null
         }
@@ -330,14 +386,14 @@ function TasksContent({
         {visibleWorkers.length ? (
           visibleWorkers.map((worker) => <WorkerRow key={worker.queue} worker={worker} />)
         ) : (
-          <p className="settings-group__note">No active workers.</p>
+          <p className="settings-group__note">{t("No active workers.")}</p>
         )}
       </SettingsGroup>
       <SettingsGroup title="Queue">
         {queue.length ? (
           queue.map((task) => <QueueRow key={task.id} task={task} />)
         ) : (
-          <p className="settings-group__note">Queue is empty.</p>
+          <p className="settings-group__note">{t("Queue is empty.")}</p>
         )}
       </SettingsGroup>
     </>
@@ -353,11 +409,17 @@ export function TasksPage() {
     onSuccess: (result) => {
       queryClient.setQueryData(queryKeys.settingsTasks, result.tasks);
       const cleared = Number(result.cleared || 0);
-      showSuccess(cleared > 0 ? `Cleared ${plural(cleared, "stuck job")}.` : "No stuck jobs.");
+      showSuccess(
+        cleared > 0
+          ? plural(cleared, "Cleared 1 stuck job.", "Cleared {count} stuck jobs.")
+          : t("No stuck jobs."),
+      );
     },
     onError: (error) => {
       const failure = readApiError(error);
-      showError(failure.message || failure.error || failure.text || "Failed to clear stuck jobs");
+      showError(
+        failure.message || failure.error || failure.text || t("Failed to clear stuck jobs"),
+      );
     },
   });
   const failure = tasksQuery.error ? readApiError(tasksQuery.error) : null;

@@ -3,6 +3,7 @@ import { DotLoader } from "../../../components/DotLoader";
 import { Select } from "../../../components/Select";
 import { useDiscoveryStatus } from "../../../hooks/useDiscoveryStatus";
 import { useStorageHealth } from "../../../hooks/useStorageHealth";
+import { t, tf } from "../../../i18n/index.ts";
 import { queryKeys } from "../../../queryClient.ts";
 import { authClient } from "../../../utils/api/clients/auth.ts";
 import { formatDateTime, setDateTimeFormat } from "../../../utils/dateTime.ts";
@@ -29,14 +30,14 @@ function formatDiscoveryRefreshLabel(
   status: ReturnType<typeof useDiscoveryStatus>["status"],
 ): string {
   if (status?.isUpdating) {
-    const message = status.updateProgressMessage || "Refreshing";
+    const message = status.updateProgressMessage || t("Refreshing");
     const suffix = typeof status.updateProgress === "number" ? ` ${status.updateProgress}%` : "";
     return `${message}${suffix}`;
   }
   if (status?.lastUpdated) {
     return formatDateTime(new Date(status.lastUpdated));
   }
-  return "Never";
+  return t("Never");
 }
 
 function CacheGroup() {
@@ -51,21 +52,26 @@ function CacheGroup() {
   const updating = Boolean(status?.isUpdating);
   const discovery = health?.discovery;
   const cacheSummary = discovery
-    ? `${formatBytes(discovery.nativeImageCacheSizeBytes)}, ${discovery.artworkLinkCount} links`
-    : "Unknown";
+    ? tf("{size}, {count} links", {
+        size: String(formatBytes(discovery.nativeImageCacheSizeBytes)),
+        count: discovery.artworkLinkCount,
+      })
+    : t("Unknown");
   const refreshing = updating || requestingDiscoveryRefresh;
   const errorMessage = !updating ? status?.error : null;
 
   return (
     <SettingsGroup title="Cache">
-      <SettingsRow label="Discovery refresh">
+      <SettingsRow label={t("Discovery refresh")}>
         <span className="settings-row__value">{formatDiscoveryRefreshLabel(status)}</span>
       </SettingsRow>
-      <SettingsRow label="Cached data" help="Artwork, metadata, and API responses.">
+      <SettingsRow label={t("Cached data")} help={t("Artwork, metadata, and API responses.")}>
         <span className="settings-row__value">{cacheSummary}</span>
       </SettingsRow>
       {errorMessage ? (
-        <SettingsNote tone="error">Last refresh failed: {errorMessage}</SettingsNote>
+        <SettingsNote tone="error">
+          {t("Last refresh failed:")} {errorMessage}
+        </SettingsNote>
       ) : null}
       <SettingsActions>
         <button
@@ -75,7 +81,7 @@ function CacheGroup() {
           disabled={refreshing}
         >
           {refreshing ? <DotLoader size="xs" label={null} /> : null}
-          Refresh discovery
+          {t("Refresh discovery")}
         </button>
         <button
           type="button"
@@ -84,7 +90,7 @@ function CacheGroup() {
           disabled={clearingCache}
         >
           {clearingCache ? <DotLoader size="xs" label={null} /> : null}
-          Clear cache
+          {t("Clear cache")}
         </button>
       </SettingsActions>
     </SettingsGroup>
@@ -102,25 +108,25 @@ function SystemOverview() {
       <SettingsGroup>
         <SettingsServiceRow
           to="system/storage"
-          name="Storage"
+          name={t("Storage")}
           status={storageServiceStatus(storage.result)}
         />
         <SettingsServiceRow
           to="system/tasks"
-          name="Tasks"
+          name={t("Tasks")}
           status={tasksServiceStatus(tasks.data)}
         />
         <SettingsServiceRow
           to="system/logs"
-          name="Logs"
+          name={t("Logs")}
           status={logsServiceStatus(problems.data)}
         />
       </SettingsGroup>
       <SettingsGroup title="General">
         <SettingsRow
-          label="Date and time format"
+          label={t("Date and time format")}
           htmlFor="date-time-format"
-          help="Applies to all users."
+          help={t("Applies to all users.")}
         >
           <Select
             id="date-time-format"
@@ -130,7 +136,7 @@ function SystemOverview() {
               updateSettings({ ...settings, dateTimeFormat });
             }}
             options={[
-              { value: "browser", label: "Browser default" },
+              { value: "browser", label: t("Browser default") },
               { value: "day-first", label: "14:30 09/08/2026" },
               { value: "year-first", label: "2026/08/09 14:30" },
             ]}
@@ -142,8 +148,8 @@ function SystemOverview() {
           rotate={() => parseResponse(authClient["api-key"].rotate.$post())}
           help={
             <>
-              Gives admin access. Send it as an <code>X-Api-Key</code> header or{" "}
-              <code>api_key</code> query parameter.
+              {t("Gives admin access. Send it as an")} <code>X-Api-Key</code> {t("header or")}{" "}
+              <code>api_key</code> {t("query parameter.")}
             </>
           }
         />

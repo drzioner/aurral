@@ -1,4 +1,5 @@
 import { DotLoader } from "../../../../components/DotLoader";
+import { t } from "../../../../i18n/index.ts";
 import { useServerSettings } from "../../SettingsProviders";
 import { SettingsGroup } from "../../SettingsLayout";
 
@@ -20,7 +21,7 @@ export function AboutGroup() {
     return (
       <SettingsGroup title="About">
         <p className="settings-loading">
-          <DotLoader size="sm" label={null} /> Loading…
+          <DotLoader size="sm" label={null} /> {t("Loading…")}
         </p>
       </SettingsGroup>
     );
@@ -28,22 +29,28 @@ export function AboutGroup() {
 
   const facts = [
     {
-      label: "Version",
+      label: t("Version"),
       value: <code className="settings-code">{system.version || health.appVersion}</code>,
     },
-    { label: "Uptime", value: formatUptime(system.uptimeSeconds) },
-    { label: "Environment", value: `${system.mode} · ${system.hostname}` },
-    { label: "Platform", value: `Node ${system.nodeVersion} · ${system.platform} ${system.arch}` },
-    { label: "Container", value: system.docker ? "Docker" : "Host process" },
-    { label: "Database", value: system.database.label },
-    { label: "App data", value: <code className="settings-code">{system.dataDir}</code> },
-    { label: "Database path", value: <code className="settings-code">{system.databasePath}</code> },
+    { label: t("Uptime"), value: formatUptime(system.uptimeSeconds) },
+    { label: t("Environment"), value: `${system.mode} · ${system.hostname}` },
     {
-      label: "Startup directory",
+      label: t("Platform"),
+      value: `Node ${system.nodeVersion} · ${system.platform} ${system.arch}`,
+    },
+    { label: t("Container"), value: system.docker ? "Docker" : t("Host process") },
+    { label: t("Database"), value: system.database.label },
+    { label: t("App data"), value: <code className="settings-code">{system.dataDir}</code> },
+    {
+      label: t("Database path"),
+      value: <code className="settings-code">{system.databasePath}</code>,
+    },
+    {
+      label: t("Startup directory"),
       value: <code className="settings-code">{system.startupDirectory}</code>,
     },
     {
-      label: "Links",
+      label: t("Links"),
       value: (
         <span className="status-facts__links">
           {system.links.map((link) => (

@@ -6,6 +6,7 @@ import { parseReleaseVersion } from "../../../../../../lib/release-version.ts";
 import { DotLoader } from "../../../../components/DotLoader";
 import { AlertCircle, RefreshCw, TriangleAlert } from "../../../../components/icons";
 import PillToggle from "../../../../components/PillToggle";
+import { t, tf } from "../../../../i18n/index.ts";
 import RelativeTime from "../../../../components/RelativeTime";
 import { Select, type SelectOption } from "../../../../components/Select";
 import TooltipButton from "../../../../components/TooltipButton";
@@ -35,14 +36,14 @@ const PAGE_SIZE = 200;
 const release = parseReleaseVersion(import.meta.env.VITE_APP_VERSION);
 const PLAYBOOK_URL = `https://raw.githubusercontent.com/lklynet/aurral/${release ? `v${release.label}` : "main"}/.github/triage/PLAYBOOK.md`;
 const TABS: { id: Tab; label: string }[] = [
-  { id: "problems", label: "Problems" },
-  { id: "all", label: "All" },
+  { id: "problems", label: t("Problems") },
+  { id: "all", label: t("All") },
 ];
 const LEVELS: SelectOption<LogLevel>[] = [
-  { value: "error", label: "Errors" },
-  { value: "warn", label: "Warnings and errors" },
-  { value: "info", label: "Info and above" },
-  { value: "debug", label: "Everything" },
+  { value: "error", label: t("Errors") },
+  { value: "warn", label: t("Warnings and errors") },
+  { value: "info", label: t("Info and above") },
+  { value: "debug", label: t("Everything") },
 ];
 
 function entryReason(entry: Entry) {
@@ -71,9 +72,9 @@ function freshTime(ts: string) {
 
 function entryDetails(entry: Entry) {
   const where = [
-    `process ${entry.proc}`,
-    entry.req ? `request ${entry.req}` : null,
-    entry.job ? `job ${entry.job}` : null,
+    tf("process {id}", { id: entry.proc }),
+    entry.req ? tf("request {id}", { id: entry.req }) : null,
+    entry.job ? tf("job {id}", { id: entry.job }) : null,
   ].filter(Boolean);
   return [
     `${entry.ts}  ${where.join("  ")}`,
@@ -115,8 +116,16 @@ export function useLogProblems() {
 export function logsServiceStatus(data: Problems | undefined): ServiceStatus | null {
   if (!data) return null;
   const { problems, freshSince } = data;
-  if (!problems.length) return { label: "No problems" };
-  const label = `${problems.length} problem${problems.length === 1 ? "" : "s"} ${freshSince ? `since ${freshTime(freshSince)}` : "in the last day"}`;
+  if (!problems.length) return { label: t("No problems") };
+  const single = problems.length === 1;
+  const label = freshSince
+    ? tf(single ? "1 problem since {time}" : "{count} problems since {time}", {
+        count: problems.length,
+        time: freshTime(freshSince),
+      })
+    : tf(single ? "1 problem in the last day" : "{count} problems in the last day", {
+        count: problems.length,
+      });
   return problems.some((problem) => problem.level === "error")
     ? { label, tone: "error" }
     : { label };
@@ -136,7 +145,7 @@ function ProblemRow({ problem, onOpen }: { problem: Problem; onOpen: () => void 
           </span>
         }
         sub={[problem.cat, reason !== problem.msg ? reason : null].filter(Boolean).join(" · ")}
-        meta={problem.count === 1 ? "Once" : `${problem.count} times`}
+        meta={problem.count === 1 ? t("Once") : tf("{count} times", { count: problem.count })}
         metaSub={<RelativeTime value={problem.lastAt} />}
       />
     </button>
@@ -150,12 +159,12 @@ function ProblemsView({ onOpen }: { onOpen: (fp: string) => void }) {
     mutationFn: (start: boolean) =>
       parseResponse(start ? logsClient.fresh.$post() : logsClient.fresh.$delete()),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.logsRoot }),
-    onError: (error) => showError(getApiErrorMessage(error, "Couldn't change the log view.")),
+    onError: (error) => showError(getApiErrorMessage(error, t("Couldn't change the log view."))),
   });
   if (problems.isPending) {
     return (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Loading problems…
+        <DotLoader size="sm" label={null} /> {t("Loading problems…")}
       </p>
     );
   }
@@ -163,7 +172,7 @@ function ProblemsView({ onOpen }: { onOpen: (fp: string) => void }) {
     return (
       <SettingsGroup>
         <SettingsNote tone="error">
-          {getApiErrorMessage(problems.error, "Couldn't read the log.")}
+          {getApiErrorMessage(problems.error, t("Couldn't read the log."))}
         </SettingsNote>
       </SettingsGroup>
     );
@@ -178,16 +187,16 @@ function ProblemsView({ onOpen }: { onOpen: (fp: string) => void }) {
       ) : (
         <p className="settings-group__note">
           {freshSince
-            ? `No new problems since ${freshTime(freshSince)}.`
-            : "No warnings or errors in the last 24 hours."}
+            ? tf("No new problems since {time}.", { time: freshTime(freshSince) })
+            : t("No warnings or errors in the last 24 hours.")}
         </p>
       )}
       {list.length || freshSince ? (
         <SettingsRow
           help={
             freshSince
-              ? `Started fresh at ${freshTime(freshSince)}.`
-              : "Fixed these? Hide them so only new problems show."
+              ? tf("Started fresh at {time}.", { time: freshTime(freshSince) })
+              : t("Fixed these? Hide them so only new problems show.")
           }
         >
           {freshSince ? (
@@ -197,7 +206,7 @@ function ProblemsView({ onOpen }: { onOpen: (fp: string) => void }) {
               onClick={() => fresh.mutate(false)}
               disabled={fresh.isPending}
             >
-              Show earlier
+              {t("Show earlier")}
             </button>
           ) : null}
           {list.length ? (
@@ -207,7 +216,7 @@ function ProblemsView({ onOpen }: { onOpen: (fp: string) => void }) {
               onClick={() => fresh.mutate(true)}
               disabled={fresh.isPending}
             >
-              Start fresh
+              {t("Start fresh")}
             </button>
           ) : null}
         </SettingsRow>
@@ -247,7 +256,7 @@ function LogsContent({
     return (
       <SettingsGroup>
         <SettingsNote tone="error">
-          {getApiErrorMessage(logs.error, "Couldn't read the log.")}
+          {getApiErrorMessage(logs.error, t("Couldn't read the log."))}
         </SettingsNote>
       </SettingsGroup>
     );
@@ -255,7 +264,7 @@ function LogsContent({
   if (logs.isPending) {
     return (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Loading the log…
+        <DotLoader size="sm" label={null} /> {t("Loading the log…")}
       </p>
     );
   }
@@ -268,7 +277,7 @@ function LogsContent({
           ))}
         </ol>
       ) : (
-        <p className="settings-group__note">No matching lines.</p>
+        <p className="settings-group__note">{t("No matching lines.")}</p>
       )}
     </SettingsGroup>
   );
@@ -312,7 +321,7 @@ function StreamView({ fp, onClearFp }: { fp: string | null; onClearFp: () => voi
       <div className="logs-filters">
         {fp ? (
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClearFp}>
-            Show all lines
+            {t("Show all lines")}
           </button>
         ) : (
           <Select
@@ -320,7 +329,7 @@ function StreamView({ fp, onClearFp }: { fp: string | null; onClearFp: () => voi
             options={LEVELS}
             onChange={setLevel}
             className="input logs-filters__level"
-            aria-label="Level"
+            aria-label={t("Level")}
           />
         )}
         <input
@@ -329,8 +338,8 @@ function StreamView({ fp, onClearFp }: { fp: string | null; onClearFp: () => voi
           autoCorrect="off"
           spellCheck={false}
           className="input logs-filters__search"
-          placeholder="Search"
-          aria-label="Search the log"
+          placeholder={t("Search")}
+          aria-label={t("Search the log")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -344,7 +353,7 @@ function StreamView({ fp, onClearFp }: { fp: string | null; onClearFp: () => voi
           disabled={logs.isFetchingNextPage}
         >
           {logs.isFetchingNextPage ? <DotLoader size="xs" label={null} /> : null}
-          Load older
+          {t("Load older")}
         </button>
       ) : null}
     </>
@@ -362,22 +371,23 @@ export function LogsPage() {
   const toggleDebug = useMutation({
     mutationFn: (enabled: boolean) => parseResponse(logsClient.debug.$put({ json: { enabled } })),
     onSuccess: refresh,
-    onError: (error) => showError(getApiErrorMessage(error, "Couldn't change debug logging.")),
+    onError: (error) => showError(getApiErrorMessage(error, t("Couldn't change debug logging."))),
   });
   const copy = useMutation({
     mutationFn: async () => {
-      if (!(await copyText(await exportText("warn")))) throw new Error("Couldn't copy the log.");
+      if (!(await copyText(await exportText("warn")))) throw new Error(t("Couldn't copy the log."));
     },
-    onSuccess: () => showSuccess("Copied the last day of warnings and errors."),
-    onError: (error) => showError(getApiErrorMessage(error, "Couldn't copy the log.")),
+    onSuccess: () => showSuccess(t("Copied the last day of warnings and errors.")),
+    onError: (error) => showError(getApiErrorMessage(error, t("Couldn't copy the log."))),
   });
   const apiKey = useQuery({
     queryKey: queryKeys.apiKey,
     queryFn: ({ signal }) => parseResponse(authClient["api-key"].$get({}, { init: { signal } })),
   });
   const copyTriage = async (key: string) => {
-    if (await copyText(triagePrompt(key))) showSuccess("Copied a prompt with your admin API key.");
-    else showError("Couldn't copy the prompt.");
+    if (await copyText(triagePrompt(key)))
+      showSuccess(t("Copied a prompt with your admin API key."));
+    else showError(t("Couldn't copy the prompt."));
   };
   const download = useMutation({
     mutationFn: async () => {
@@ -388,14 +398,14 @@ export function LogsPage() {
       }).click();
       URL.revokeObjectURL(url);
     },
-    onError: (error) => showError(getApiErrorMessage(error, "Couldn't download the log.")),
+    onError: (error) => showError(getApiErrorMessage(error, t("Couldn't download the log."))),
   });
 
   return (
     <SettingsPage title="Logs" back="System">
       <div className="logs-view">
         <div className="logs-toolbar">
-          <div className="artist-segmented" role="tablist" aria-label="Log views">
+          <div className="artist-segmented" role="tablist" aria-label={t("Log views")}>
             {TABS.map((entry) => (
               <button
                 key={entry.id}
@@ -413,7 +423,11 @@ export function LogsPage() {
             ))}
           </div>
           <div className="logs-toolbar__actions">
-            <TooltipButton label="Refresh" className="btn btn-ghost btn-icon" onClick={refresh}>
+            <TooltipButton
+              label={t("Refresh")}
+              className="btn btn-ghost btn-icon"
+              onClick={refresh}
+            >
               <RefreshCw aria-hidden="true" />
             </TooltipButton>
             <button
@@ -423,7 +437,7 @@ export function LogsPage() {
               disabled={copy.isPending}
             >
               {copy.isPending ? <DotLoader size="xs" label={null} /> : null}
-              Copy problems
+              {t("Copy problems")}
             </button>
             <button
               type="button"
@@ -432,7 +446,7 @@ export function LogsPage() {
               disabled={download.isPending}
             >
               {download.isPending ? <DotLoader size="xs" label={null} /> : null}
-              Download
+              {t("Download")}
             </button>
           </div>
         </div>
@@ -449,19 +463,21 @@ export function LogsPage() {
       </div>
       <SettingsGroup>
         <SettingsRow
-          label="Debug logging"
-          help="Saves detailed lines while you reproduce a problem. Turn it off when you're done."
+          label={t("Debug logging")}
+          help={t(
+            "Saves detailed lines while you reproduce a problem. Turn it off when you're done.",
+          )}
         >
           <PillToggle
             checked={debug}
             disabled={!problems.data || toggleDebug.isPending}
             onChange={({ target }) => toggleDebug.mutate(target.checked)}
-            aria-label="Debug logging"
+            aria-label={t("Debug logging")}
           />
         </SettingsRow>
         <SettingsRow
-          label="Agent triage"
-          help="Copies a prompt with live links to these logs. It carries your admin API key."
+          label={t("Agent triage")}
+          help={t("Copies a prompt with live links to these logs. It carries your admin API key.")}
         >
           <button
             type="button"
@@ -469,7 +485,7 @@ export function LogsPage() {
             onClick={() => apiKey.data && void copyTriage(apiKey.data.apiKey)}
             disabled={!apiKey.data}
           >
-            Copy prompt
+            {t("Copy prompt")}
           </button>
         </SettingsRow>
       </SettingsGroup>
