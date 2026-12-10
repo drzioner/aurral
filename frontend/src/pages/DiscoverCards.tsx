@@ -17,6 +17,7 @@ import { formatDate, formatRelativeTime, parseCalendarDate } from "../utils/date
 import { artworkHoverTint } from "../utils/artworkHoverTint.ts";
 import Tooltip from "../components/Tooltip";
 import RouteLink from "../components/RouteLink";
+import { t, tf } from "../i18n/index.ts";
 import type { DiscoverArtist } from "../utils/discoverUtils";
 import type { useDiscoverData } from "./useDiscoverData.ts";
 import type { RecentRelease, useReleaseAlbumAction } from "./useReleaseAlbumAction.ts";
@@ -42,9 +43,12 @@ const formatReleaseStatus = (releaseDate: string | null | undefined) => {
   const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const formattedDate = formatDate(date);
   if (date > todayStart) {
-    return { text: `Releasing ${formattedDate}`, detail: formattedDate };
+    return { text: tf("Releasing {date}", { date: formattedDate }), detail: formattedDate };
   }
-  return { text: `Released ${formatRelativeTime(date, { unit: "day" })}`, detail: formattedDate };
+  return {
+    text: tf("Released {time}", { time: formatRelativeTime(date, { unit: "day" }) }),
+    detail: formattedDate,
+  };
 };
 
 function CardText({
@@ -172,7 +176,7 @@ export const ArtistCard = memo((rawProps: ArtistCardProps) => {
       </div>
 
       <div className="artist-discover-card__content">
-        <CardText link={link} label={`Open ${artist.name}`}>
+        <CardText link={link} label={tf("Open {name}", { name: artist.name ?? "" })}>
           <div className="artist-card-title-row--discover">
             <Tooltip content={artist.name}>
               <span className={`artist-card-title--discover${disabledClass}`}>{artist.name}</span>
@@ -272,10 +276,10 @@ function AlbumCardActionOverlay({
   if (isComplete) {
     return (
       <div className="artist-discover-card__action">
-        <Tooltip content="In library">
+        <Tooltip content={t("In library")}>
           <span className="artist-release-card__status">
             <SearchLibraryCheck size="overlay" />
-            <span className="sr-only">In library</span>
+            <span className="sr-only">{t("In library")}</span>
           </span>
         </Tooltip>
       </div>
@@ -295,7 +299,7 @@ function AlbumCardActionOverlay({
         {...getAlbumAddAction(album)}
         onAdd={() => onAlbumAction(album)}
         isLoading={downloading}
-        loadingLabel="Downloading"
+        loadingLabel={t("Downloading")}
         disabled={downloading}
       />
     </div>
@@ -326,7 +330,7 @@ export const AlbumCard = memo(
         if (image) setFetchedCover(image);
       });
     }, [album, fetchedCover]);
-    const albumArtistText = album.artistName || "Unknown Artist";
+    const albumArtistText = album.artistName || t("Unknown Artist");
     const albumRelease = formatReleaseStatus(album.releaseDate);
     const isComplete = (album.statistics.percentOfTracks || 0) > 0;
     const awaitingRelease = isRequested(album) && isUnreleased(album.releaseDate);
@@ -365,7 +369,7 @@ export const AlbumCard = memo(
         </div>
 
         <div className="artist-discover-card__content">
-          <CardText link={link} label={`Open ${album.albumName}`}>
+          <CardText link={link} label={tf("Open {name}", { name: album.albumName })}>
             <div className="artist-card-title-row--discover">
               <Tooltip content={album.albumName}>
                 <span className={`artist-card-title--discover${disabledClass}`}>
@@ -407,7 +411,7 @@ export const ViewAllCard = memo(({ to, label = "Show all" }: { to: string; label
   return (
     <RouteLink to={to} className="artist-view-all-card--discover">
       <div className="artist-media-cell">
-        <span className="artist-card-title">{label}</span>
+        <span className="artist-card-title">{t(label)}</span>
       </div>
     </RouteLink>
   );

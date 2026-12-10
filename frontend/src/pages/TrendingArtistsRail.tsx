@@ -6,6 +6,7 @@ import { resolveArtistPath, resolveLibraryArtistPath } from "../navigation/resol
 import type { discoveryClient } from "../utils/api/clients/discovery.ts";
 import { libraryLookupBatchQuery } from "../utils/api/endpoints/library.ts";
 import { formatCompactNumber } from "../utils/numberFormat.ts";
+import { tf } from "../i18n/index.ts";
 import { ArtistCard, ViewAllCard } from "./DiscoverCards";
 
 type TrendingArtist = NonNullable<
@@ -50,8 +51,11 @@ export function TrendingArtistsRail({
                 libraryPath: resolveTrendingArtistPath(artist, isInLibrary),
                 metaText: "",
                 subtitle: artist.fans
-                  ? `No. ${artist.position} · ${formatCompactNumber(artist.fans)} fans`
-                  : `No. ${artist.position}`,
+                  ? tf("No. {position} · {fans} fans", {
+                      position: artist.position,
+                      fans: formatCompactNumber(artist.fans),
+                    })
+                  : tf("No. {position}", { position: artist.position }),
               }}
               isInLibrary={isInLibrary}
             />

@@ -15,6 +15,7 @@ import ArtworkImage from "./ArtworkImage";
 import { Ban, Music, Newspaper } from "./icons";
 import RelativeTime from "./RelativeTime";
 import TooltipButton from "./TooltipButton";
+import { t, tf } from "../i18n/index.ts";
 
 export interface NewsArticle {
   title: string;
@@ -148,7 +149,7 @@ export function ShowFeedTile({
   feedStyle: DiscoverFeedStyle;
 }) {
   const artistNames = (show.artistNames || []).filter(Boolean);
-  const eventLabel = show.eventName || artistNames.join(", ") || "Upcoming show";
+  const eventLabel = show.eventName || artistNames.join(", ") || t("Upcoming show");
   const day = getShowDay(show);
   const distance = formatDistance(show.distance);
   const place = formatShowPlace(show);
@@ -183,7 +184,7 @@ export function ShowFeedTile({
     <FeedTile
       feedStyle={feedStyle}
       href={getEventUrl(show.url)}
-      label={`Open tickets for ${eventLabel}`}
+      label={tf("Open tickets for {name}", { name: eventLabel })}
       image={show.image || ""}
       fallbackIcon={Music}
       round={feedStyle === "list"}
@@ -204,7 +205,7 @@ function NewsByline({ article }: { article: NewsArticle }) {
       {Number.isFinite(new Date(article.publishedAt).getTime()) ? (
         <RelativeTime value={article.publishedAt} />
       ) : (
-        "Recent"
+        t("Recent")
       )}
     </>
   );
@@ -223,7 +224,7 @@ function DisableFeedButton({
   if (!publisher || !article.sourceUrl || !onDisableFeed) return null;
   return (
     <TooltipButton
-      label={`Disable ${publisher} RSS feed`}
+      label={tf("Disable {publisher} RSS feed", { publisher })}
       className={`btn btn-surface btn-icon ${className}`}
       onClick={() => void Promise.resolve(onDisableFeed(article.sourceUrl)).catch(() => {})}
     >
@@ -340,7 +341,7 @@ function FeedLead({
 
 export function ShowLead({ show }: { show: NearbyShow }) {
   const artistNames = (show.artistNames || []).filter(Boolean);
-  const title = show.eventName || artistNames.join(", ") || "Upcoming show";
+  const title = show.eventName || artistNames.join(", ") || t("Upcoming show");
   const href = getEventUrl(show.url);
   const place = [show.city, show.region].filter(Boolean).join(", ");
   return (
@@ -359,7 +360,7 @@ export function ShowLead({ show }: { show: NearbyShow }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Get tickets
+          {t("Get tickets")}
         </a>
       ) : null}
     </FeedLead>

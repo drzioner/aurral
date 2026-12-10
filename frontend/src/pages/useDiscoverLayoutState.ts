@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DiscoverSection, DiscoverUserId } from "../utils/discoverUtils";
 import { getApiErrorText } from "../utils/api/errors.ts";
+import { t } from "../i18n/index.ts";
 
 interface DiscoverLayoutResponse {
   layout?: unknown;
@@ -106,12 +107,12 @@ export function useDiscoverLayoutState({
           const savedLayout = normalizeLayout(response?.layout) || nextLayout;
           setDiscoverSections(savedLayout);
           writeStoredLayout(savedLayout, userId);
-          showSuccess("Discover layout saved");
+          showSuccess(t("Discover layout saved"));
           setShowDiscoverModal(false);
           return savedLayout;
         })
         .catch((err: unknown) => {
-          showError(getApiErrorText(err, "message") || "Failed to save discover layout");
+          showError(getApiErrorText(err, "message") || t("Failed to save discover layout"));
           throw err;
         })
         .finally(() => {

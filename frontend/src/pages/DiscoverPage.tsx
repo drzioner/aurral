@@ -58,8 +58,9 @@ import { formatDate, formatRelativeTime } from "../utils/dateTime.ts";
 import RouteLink from "../components/RouteLink";
 import { SettingsLink } from "../navigation/settingsRoute";
 import { lastRecommendedPath, recommendedListPath } from "../navigation/recommendedPath";
-import { recommendationReason, seedNameSet } from "./recommendedRails";
+import { firstGenre, pickReason, seedNameSet } from "./recommendedRails";
 import { asApiError, resolveAuthenticatedApiAssetUrl } from "../utils/api/core.ts";
+import { t, tf } from "../i18n/index.ts";
 
 const NearbyLocationControl = lazy(() => import("../components/NearbyLocationControl"));
 const DiscoverHistoryPrompt = lazy(() =>
@@ -108,6 +109,17 @@ type GenreSectionItem = {
   genre: string;
   artists: NonNullable<DiscoverDataResult["data"]>["recommendations"];
 };
+
+// The reason a recommendation is shown: the connector is interface copy, the
+// artist names are data.
+function recommendationMetaText(artist: DiscoverCardArtist, seeds: ReadonlySet<string>): string {
+  const { kind, names } = pickReason(artist, seeds);
+  if (names.length === 0) return firstGenre(artist);
+  const namesText = names.slice(0, 2).join(", ");
+  return kind === "via"
+    ? tf("via {names}", { names: namesText })
+    : tf("like {names}", { names: namesText });
+}
 
 function computeDiscoverGenreSections(data: DiscoverDataResult["data"]): GenreSectionItem[] {
   if (!data) return [];
@@ -211,7 +223,7 @@ function DiscoverNewsSection({
   refreshWarning: string | null | undefined;
   onDisableFeed: NewsResult["disableFeed"] | undefined;
 }) {
-  const status = loading ? null : error || refreshWarning || "No recent artist news";
+  const status = loading ? null : error || refreshWarning || t("No recent artist news");
   const renderBody = () => {
     if (articles.length > 0) {
       return articles
@@ -227,7 +239,7 @@ function DiscoverNewsSection({
     }
     if (status) return <p className="discover-feed-rail__status">{status}</p>;
     return (
-      <SkeletonStatus label="Loading artist news" className="discover-feed-rail__skeleton">
+      <SkeletonStatus label={t("Loading artist news")} className="discover-feed-rail__skeleton">
         {feedSkeletons(feedStyle)}
       </SkeletonStatus>
     );
@@ -269,7 +281,7 @@ function DiscoverRecommendedSection({
           {recommendations.slice(0, DISCOVER_PREVIEW_ITEM_LIMIT).map((artist) => (
             <div key={artist.id} className="artist-discover-shelf-card">
               <ArtistCard
-                artist={{ ...artist, metaText: recommendationReason(artist, seeds) }}
+                artist={{ ...artist, metaText: recommendationMetaText(artist, seeds) }}
                 isInLibrary={!!libraryLookup[String(getArtistId(artist))]}
                 getLibraryLink={getArtistLibraryLink}
                 onFeedback={handleDiscoveryFeedback}
@@ -292,7 +304,7 @@ function DiscoverRecommendedSection({
         afterTitle={
           <p className="discover-recommended-status" role="status">
             <DotLoader size="xs" label={null} />
-            {updateProgressMessage || "Building your recommendations"}
+            {updateProgressMessage || t("Building your recommendations")}
           </p>
         }
       >
@@ -308,14 +320,14 @@ function DiscoverRecommendedSection({
     <DiscoverRail title="Recommended" className="discover-rail--placeholder">
       <div className="discover-recommended-empty">
         <p className="discover-recommended-empty__message">
-          Add artists you like to get recommendations.
+          {t("Add artists you like to get recommendations.")}
         </p>
         <div className="discover-recommended-empty__actions">
           <RouteLink to="/search" className="btn btn-primary btn-sm">
-            Search artists
+            {t("Search artists")}
           </RouteLink>
           <RouteLink to="/library" className="btn btn-secondary btn-sm">
-            Browse Library
+            {t("Browse Library")}
           </RouteLink>
         </div>
       </div>
@@ -327,11 +339,11 @@ function TicketmasterUnconfiguredNotice({ canManageServer }: { canManageServer: 
   return (
     <section className="artist-discover-section">
       <div className="artist-nearby-status">
-        <h3 className="artist-nearby-status__title">Ticketmaster not configured</h3>
+        <h3 className="artist-nearby-status__title">{t("Ticketmaster not configured")}</h3>
         <p className="artist-nearby-status__text">
           {canManageServer
-            ? "Add a Ticketmaster key in Settings → Discovery to find nearby shows."
-            : "An admin needs to add a Ticketmaster key to find nearby shows."}
+            ? t("Add a Ticketmaster key in Settings → Discovery to find nearby shows.")
+            : t("An admin needs to add a Ticketmaster key to find nearby shows.")}
         </p>
         {canManageServer ? (
           <SettingsLink
@@ -339,7 +351,7 @@ function TicketmasterUnconfiguredNotice({ canManageServer }: { canManageServer: 
             className="btn btn-primary"
             style={{ marginTop: "1rem" }}
           >
-            Open Settings
+            {t("Open Settings")}
           </SettingsLink>
         ) : null}
       </div>
@@ -382,7 +394,10 @@ function DiscoverShowsSection({
   if (nearbyShowsLoading && !nearbyShowsData) {
     return (
       <DiscoverRail title="Shows near you" viewAllTo="/shows" className={feedRailClass(feedStyle)}>
-        <SkeletonStatus label="Loading shows near you" className="discover-feed-rail__skeleton">
+        <SkeletonStatus
+          label={t("Loading shows near you")}
+          className="discover-feed-rail__skeleton"
+        >
           {feedSkeletons(feedStyle, feedStyle === "list")}
         </SkeletonStatus>
       </DiscoverRail>
@@ -392,7 +407,7 @@ function DiscoverShowsSection({
     return (
       <section className="artist-discover-section">
         <div className="artist-nearby-status">
-          <h3 className="artist-nearby-status__title">Could not load nearby shows.</h3>
+          <h3 className="artist-nearby-status__title">{t("Could not load nearby shows.")}</h3>
           {nearbyShowsError !== "This operation was aborted" ? (
             <p className="artist-nearby-status__text">{nearbyShowsError}</p>
           ) : null}
@@ -417,9 +432,9 @@ function DiscoverShowsSection({
     return (
       <DiscoverRail title="Shows near you" viewAllTo="/shows" headerActions={nearbyHeaderActions}>
         <div className="artist-nearby-status">
-          <h3 className="artist-nearby-status__title">Location not set</h3>
+          <h3 className="artist-nearby-status__title">{t("Location not set")}</h3>
           <p className="artist-nearby-status__text">
-            Enter a ZIP or postal code, or use your location.
+            {t("Enter a ZIP or postal code, or use your location.")}
           </p>
         </div>
       </DiscoverRail>
@@ -443,7 +458,7 @@ function DiscoverShowsSection({
     <section className="artist-discover-section">
       <div className="artist-nearby-status">
         <h3 className="artist-nearby-status__title">
-          No matching shows near {nearbyLocationLabel}.
+          {tf("No matching shows near {location}.", { location: nearbyLocationLabel })}
         </h3>
       </div>
     </section>
@@ -531,8 +546,8 @@ function DiscoverLoadingView({
   ticketmasterConfigured: boolean;
 }) {
   const loadingMessage = isActuallyUpdating
-    ? updateProgressMessage || "Building your recommendations"
-    : "Loading recommendations";
+    ? updateProgressMessage || t("Building your recommendations")
+    : t("Loading recommendations");
   const sectionMayRender = (id: string) =>
     (id !== "news" || newsConfigured) && (id !== "recommendedShows" || ticketmasterConfigured);
   return (
@@ -542,7 +557,7 @@ function DiscoverLoadingView({
           <div className="artist-discover-hero__header">
             <div className="artist-discover-hero__title-wrap">
               <div className="artist-discover-hero__title-row">
-                <h1 className="page-title">Discover</h1>
+                <h1 className="page-title">{t("Discover")}</h1>
                 <DiscoveryStatusPill isUpdating updateProgressMessage={loadingMessage} />
               </div>
             </div>
@@ -582,7 +597,9 @@ function DiscoverRecentlyAddedSection({
                   image: resolveAuthenticatedApiAssetUrl(artist.coverUrl) || null,
                   type: "Artist",
                   metaText: "",
-                  subtitle: `Added ${formatRelativeTime(addedAt, { unit: "day" })}`,
+                  subtitle: tf("Added {time}", {
+                    time: formatRelativeTime(addedAt, { unit: "day" }),
+                  }),
                   subtitleDetail: formatDate(addedAt),
                 }}
               />
@@ -616,7 +633,7 @@ function DiscoverGenreSections({
         return (
           <DiscoverRail
             key={genreSection.genre}
-            title={`Because you like ${genreSection.genre}`}
+            title={tf("Because you like {genre}", { genre: genreSection.genre })}
             mobileTitle={genreSection.genre}
             viewAllTo={viewAllPath}
           >
@@ -627,7 +644,7 @@ function DiscoverGenreSections({
                   className="artist-discover-shelf-card"
                 >
                   <ArtistCard
-                    artist={{ ...artist, metaText: recommendationReason(artist, seeds) }}
+                    artist={{ ...artist, metaText: recommendationMetaText(artist, seeds) }}
                     isInLibrary={!!libraryLookup[String(getArtistId(artist))]}
                     getLibraryLink={getArtistLibraryLink}
                     onFeedback={handleDiscoveryFeedback}
@@ -781,7 +798,7 @@ function DiscoverSectionRenderer(props: DiscoverSectionRendererProps) {
   const { id } = props.section;
   if (props.sectionPending.get(id)) {
     return (
-      <SkeletonStatus label="Loading section">
+      <SkeletonStatus label={t("Loading section")}>
         <SkeletonRail kind={SECTION_CARD_KINDS.get(id)} />
       </SkeletonStatus>
     );
@@ -870,7 +887,9 @@ function resolveDiscoverLeadArtwork(
 }
 
 function resolveNearbyLocationLabel(nearbyShowsData: DiscoverDataResult["nearbyShowsData"]) {
-  return nearbyShowsData?.location?.label || nearbyShowsData?.location?.postalCode || "your area";
+  return (
+    nearbyShowsData?.location?.label || nearbyShowsData?.location?.postalCode || t("your area")
+  );
 }
 
 function useDiscoverDerivedState({
@@ -996,7 +1015,7 @@ function DiscoverHeroHeader({
         <div className="artist-discover-hero__header">
           <div className="artist-discover-hero__title-wrap">
             <div className="artist-discover-hero__title-row">
-              <h1 className="page-title">Discover</h1>
+              <h1 className="page-title">{t("Discover")}</h1>
               <DiscoveryStatusPill
                 isUpdating={isUpdating}
                 updateProgressMessage={updateProgressMessage}
@@ -1024,7 +1043,7 @@ function DiscoverHeroHeader({
 }
 
 function DiscoverPage() {
-  useDocumentTitle("Discover");
+  useDocumentTitle(t("Discover"));
   const [tint, setTint] = useState<string | null>(null);
   const {
     afterPaint,
@@ -1078,7 +1097,7 @@ function DiscoverPage() {
         <StatePanel
           role="alert"
           icon={<AlertCircle />}
-          title="Couldn’t load Discover"
+          title={t("Couldn’t load Discover")}
           message={error}
           onRetry={() => window.location.reload()}
         />
@@ -1162,7 +1181,7 @@ function DiscoverPage() {
           }}
           className="discover-page__customize-link"
         >
-          Customize Discover
+          {t("Customize Discover")}
         </button>
       </footer>
 
@@ -1177,7 +1196,7 @@ function DiscoverPage() {
             onClose={() => layout.setShowDiscoverModal(false)}
             onSave={() => {
               layout.saveDiscoverLayout(layout.draftSections).catch((err: unknown) => {
-                showError(asApiError(err)?.message || "Failed to save layout");
+                showError(asApiError(err)?.message || t("Failed to save layout"));
               });
             }}
             onReset={() =>

@@ -3,7 +3,7 @@ import { DiscoverRail } from "../components/DiscoverRail";
 import PlaylistCard from "../components/PlaylistCard";
 import { browsePlaylistPath } from "../navigation/playlistPaths.ts";
 import { resolveAuthenticatedApiAssetUrl } from "../utils/api/core.ts";
-import { formatTrackTotal } from "./playlists/playlistPageUtils";
+import { t, tf } from "../i18n/index.ts";
 import type { BrowseProvider } from "../../../lib/browsePlaylists.ts";
 import { usePlaylistClaims } from "./usePlaylistShelf";
 import { friendPath } from "../../../lib/profilePaths.ts";
@@ -25,13 +25,18 @@ export function CuratorLink({ curator }: { curator: string }) {
   );
 }
 
+// The shared formatTrackTotal helper lives in a read-only module and returns an
+// English count; the Discover shelves translate it here.
+const discoverTrackTotal = (count: number) =>
+  count === 1 ? t("1 track") : tf("{count} tracks", { count });
+
 export const browsePlaylistMeta = (playlist: BrowseShelfPlaylist) =>
   playlist.provider === "community" && playlist.curator ? (
     <>
-      <CuratorLink curator={playlist.curator} /> · {formatTrackTotal(playlist.trackCount)}
+      <CuratorLink curator={playlist.curator} /> · {discoverTrackTotal(playlist.trackCount)}
     </>
   ) : (
-    formatTrackTotal(playlist.trackCount)
+    discoverTrackTotal(playlist.trackCount)
   );
 
 export function DiscoverPlaylistSection({

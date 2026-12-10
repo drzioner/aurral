@@ -10,6 +10,7 @@ import {
 import { isRecord } from "../../../lib/isRecord.ts";
 import { shuffle } from "../../../lib/shuffle.ts";
 import { unknownList } from "../../../lib/unknownList.ts";
+import { t } from "../i18n/index.ts";
 import { serverScoped } from "./server.ts";
 
 export type DiscoverResponse = InferResponseType<typeof discoveryClient.$get, 200>;
@@ -50,15 +51,15 @@ const DISCOVER_RECENTLY_ADDED_KEY = "discoverRecentlyAdded";
 const DISCOVER_RECENT_RELEASES_KEY = "discoverRecentReleases";
 
 const DISCOVER_SECTION_LABELS: Record<DiscoverSectionId, string> = {
-  recentlyAdded: "Recently added",
-  madeForYou: "Made for you",
-  playlists: "Playlists",
-  recommendedShows: "Shows near you",
-  recentReleases: "Recent releases",
-  news: "Artist news",
-  recommended: "Recommended",
-  globalTop: "Trending artists",
-  genreSections: "Because you like",
+  recentlyAdded: t("Recently added"),
+  madeForYou: t("Made for you"),
+  playlists: t("Playlists"),
+  recommendedShows: t("Shows near you"),
+  recentReleases: t("Recent releases"),
+  news: t("Artist news"),
+  recommended: t("Recommended"),
+  globalTop: t("Trending artists"),
+  genreSections: t("Because you like"),
 };
 
 export const DEFAULT_DISCOVER_SECTIONS: DiscoverSection[] = DISCOVER_SECTION_IDS.map((id) => ({
