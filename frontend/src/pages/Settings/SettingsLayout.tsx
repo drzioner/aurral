@@ -14,7 +14,7 @@ import { useModalDialog } from "../../hooks/useModalDialog.ts";
 import { SettingsLink, useSettingsRoute } from "../../navigation/settingsRoute";
 import { normalizeSettingsPath } from "./settingsSections";
 import "./settings.css";
-import { t, tNode } from "../../i18n/index.ts";
+import { t, tNode, tf } from "../../i18n/index.ts";
 import { ModalBackdrop } from "../../components/ModalBackdrop";
 
 export const SettingsSavingContext = createContext(false);
@@ -58,7 +58,7 @@ export function SettingsShell({
           <div className="settings-dialog__phone-head">
             <span className="settings-dialog__phone-title">{t(label)}</span>
             <TooltipButton
-              label={`Close ${label.toLowerCase()}`}
+              label={t(`Close ${label.toLowerCase()}`)}
               className="btn btn-ghost btn-icon"
               onClick={onClose}
               disabled={closeDisabled}
@@ -163,15 +163,15 @@ export function SettingsPage({
     <SettingsPane
       crumbs={[{ label: "Settings" }, ...(back ? [{ label: back, onClick: route.back }] : [])]}
       title={title}
-      backLabel={`Back to ${back ?? "Settings"}`}
+      backLabel={back ? tf("Back to {section}", { section: t(back) }) : t("Back to Settings")}
       onBack={route.back}
-      closeLabel="Close settings"
+      closeLabel={t("Close settings")}
       onClose={route.close}
       actions={actions}
       status={
         saving ? (
           <>
-            <DotLoader size="xs" label={null} /> Saving…
+            <DotLoader size="xs" label={null} /> {t("Saving…")}
           </>
         ) : null
       }
@@ -239,7 +239,7 @@ export function SettingsAdvancedGroup({ children }: { children: ReactNode }) {
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
-          {open ? "Hide" : "Show"}
+          {open ? t("Hide") : t("Show")}
         </button>
       }
     >

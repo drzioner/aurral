@@ -6,6 +6,7 @@ import DownloadFolderPickerModal from "./DownloadFolderPickerModal";
 
 import { Folder } from "./icons";
 import Tooltip from "./Tooltip";
+import { t } from "../i18n/index.ts";
 
 interface DownloadFolderFieldProps {
   value?: string;
@@ -101,13 +102,13 @@ export default function DownloadFolderField({
               }
             }}
           />
-          <Tooltip content="Browse folders">
+          <Tooltip content={t("Browse folders")}>
             <button
               type="button"
               className="download-folder-field__folder-btn"
               onClick={browse}
               disabled={disabled}
-              aria-label="Browse folders"
+              aria-label={t("Browse folders")}
             >
               <Folder className="artist-icon-xs" />
             </button>

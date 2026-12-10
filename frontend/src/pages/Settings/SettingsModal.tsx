@@ -173,8 +173,8 @@ function SettingsModalContent({
               autoCorrect="off"
               spellCheck={false}
               value={query}
-              placeholder="Search settings"
-              aria-label="Search settings"
+              placeholder={t("Search settings")}
+              aria-label={t("Search settings")}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Escape" && query) {
@@ -191,7 +191,7 @@ function SettingsModalContent({
             <kbd aria-hidden="true">/</kbd>
           </label>
           {query ? (
-            <ul className="settings-dialog__results" aria-label="Search results">
+            <ul className="settings-dialog__results" aria-label={t("Search results")}>
               {results.length ? (
                 results.map((result) => (
                   <li key={result.key}>
@@ -210,11 +210,11 @@ function SettingsModalContent({
                   </li>
                 ))
               ) : (
-                <li className="settings-dialog__results-empty">No matching settings</li>
+                <li className="settings-dialog__results-empty">{t("No matching settings")}</li>
               )}
             </ul>
           ) : (
-            <nav aria-label="Settings sections">
+            <nav aria-label={t("Settings sections")}>
               {groups.map((group) => (
                 <div key={group.id} className="settings-dialog__group">
                   {groups.length > 1 ? (
@@ -236,17 +236,17 @@ function SettingsModalContent({
                           <span>{t(entry.label)}</span>
                           {entry.id === "connect" && connectNeedsAttention ? (
                             <span className="settings-dialog__alert">
-                              <span className="sr-only">Aurral Connect needs attention</span>
+                              <span className="sr-only">{t("Aurral Connect needs attention")}</span>
                             </span>
                           ) : null}
                           {entry.id === "plugins" && pluginsHaveUpdates ? (
                             <span className="settings-dialog__alert settings-dialog__alert--warning">
-                              <span className="sr-only">Plugin updates available</span>
+                              <span className="sr-only">{t("Plugin updates available")}</span>
                             </span>
                           ) : null}
                           {entry.id === "system" && hasStorageFailure ? (
                             <span className="settings-dialog__alert">
-                              <span className="sr-only">Storage issues</span>
+                              <span className="sr-only">{t("Storage issues")}</span>
                             </span>
                           ) : null}
                         </SettingsLink>

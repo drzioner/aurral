@@ -16,14 +16,12 @@ import { friendLibrariesClient } from "../../../utils/api/clients/friendLibrarie
 import { readApiError } from "../../../utils/api/errors.ts";
 import { useServerSettings } from "../SettingsProviders";
 import { SettingsGroup, SettingsNote, SettingsRow } from "../SettingsLayout";
+import { t, tf } from "../../../i18n/index.ts";
 
 const errorMessage = (error: unknown, fallback: string) => {
   const failure = readApiError(error);
   return failure.message || failure.text || fallback;
 };
-
-const countLabel = (count: number, word: string) =>
-  `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
 
 type FriendOverviewData = NonNullable<ReturnType<typeof useFriendLibrariesOverview>["data"]>;
 type RemovingShare = {
@@ -33,19 +31,25 @@ type RemovingShare = {
 };
 
 function formatConnectedFriendHelp(friend: FriendOverviewData["connected"][number]) {
-  if (friend.status === "syncing") return "Syncing catalog…";
-  if (friend.status === "offline") return "Offline · Hidden from Library";
-  return `${countLabel(friend.trackCount, "track")} · Online`;
+  if (friend.status === "syncing") return t("Syncing catalog…");
+  if (friend.status === "offline") return t("Offline · Hidden from Library");
+  const count = friend.trackCount.toLocaleString();
+  return friend.trackCount === 1
+    ? tf("{count} track · Online", { count })
+    : tf("{count} tracks · Online", { count });
 }
 
 function formatShareLibraryHelp(data: FriendOverviewData) {
   if (!data.canHostTunnel) {
-    return "Install cloudflared or enable Aurral Connect so friends can reach this server.";
+    return t("Install cloudflared or enable Aurral Connect so friends can reach this server.");
   }
   if (data.usingConnect) {
-    return `Using Aurral Connect (${data.outgoing.length} / ${data.connectShareLimit} friends). Friends must accept before connecting.`;
+    return tf(
+      "Using Aurral Connect ({outgoing} / {limit} friends). Friends must accept before connecting.",
+      { outgoing: data.outgoing.length, limit: data.connectShareLimit },
+    );
   }
-  return "Friends you share with can stream or copy tracks once they accept.";
+  return t("Friends you share with can stream or copy tracks once they accept.");
 }
 
 function ShareLibraryControl({
@@ -69,8 +73,8 @@ function ShareLibraryControl({
     return (
       <SettingsNote>
         {data.outgoing.length > 0
-          ? "You're already sharing with all of your mutual friends."
-          : "Add mutual friends on your Profile page to share your library."}
+          ? t("You're already sharing with all of your mutual friends.")
+          : t("Add mutual friends on your Profile page to share your library.")}
       </SettingsNote>
     );
   }
@@ -79,7 +83,7 @@ function ShareLibraryControl({
     <div className="friend-settings-add">
       <Select
         className="input friend-settings-select"
-        aria-label="Choose friend to share with"
+        aria-label={t("Choose friend to share with")}
         value={activeSelection}
         options={eligible.map((friend) => ({
           value: friend.handle,
@@ -95,7 +99,7 @@ function ShareLibraryControl({
         onClick={onOfferShare}
       >
         {busyId === `offer:${activeSelection}` ? <DotLoader size="xs" label={null} /> : null}
-        Share library
+        {t("Share library")}
       </button>
     </div>
   );
@@ -127,16 +131,16 @@ function FriendLibrariesBody({
   if (query.isPending) {
     return (
       <SettingsNote>
-        <DotLoader size="xs" label="Loading friend libraries" />
+        <DotLoader size="xs" label={t("Loading friend libraries")} />
       </SettingsNote>
     );
   }
   if (query.isError) {
     return (
       <SettingsNote tone="warning">
-        Couldn&apos;t load friend libraries.{" "}
+        {t("Couldn't load friend libraries.")}{" "}
         <button type="button" className="settings-link" onClick={() => query.refetch()}>
-          Try again
+          {t("Try again")}
         </button>
       </SettingsNote>
     );
@@ -145,14 +149,14 @@ function FriendLibrariesBody({
   if (!data.hubAvailable) {
     return (
       <SettingsNote>
-        Turn on aurral.org accounts in Settings &gt; Users to connect friend libraries.
+        {t("Turn on aurral.org accounts in Settings > Users to connect friend libraries.")}
       </SettingsNote>
     );
   }
   if (!data.linked) {
     return (
       <SettingsNote>
-        Link your aurral.org account in Profile to share and connect libraries with friends.
+        {t("Link your aurral.org account in Profile to share and connect libraries with friends.")}
       </SettingsNote>
     );
   }
@@ -163,7 +167,7 @@ function FriendLibrariesBody({
         <SettingsRow
           key={offer.id}
           label={`@${offer.handle}`}
-          help="Shared their library with you. Accept to mount it as a read-only folder."
+          help={t("Shared their library with you. Accept to mount it as a read-only folder.")}
         >
           <div className="friend-settings-actions">
             <button
@@ -173,7 +177,7 @@ function FriendLibrariesBody({
               onClick={() => onAcceptOffer(offer.id)}
             >
               {busyId === `accept:${offer.id}` ? <DotLoader size="xs" label={null} /> : null}
-              Accept
+              {t("Accept")}
             </button>
             <button
               type="button"
@@ -181,7 +185,7 @@ function FriendLibrariesBody({
               disabled={busyId !== null}
               onClick={() => onDeclineOffer(offer.id)}
             >
-              Decline
+              {t("Decline")}
             </button>
           </div>
         </SettingsRow>
@@ -203,7 +207,7 @@ function FriendLibrariesBody({
             <div className="friend-settings-actions">
               <TooltipButton
                 className="btn btn-ghost btn-icon"
-                label={`Sync @${friend.handle}`}
+                label={tf("Sync @{handle}", { handle: friend.handle })}
                 disabled={busyId !== null}
                 onClick={() => onSyncFriend(friend.id)}
               >
@@ -215,7 +219,7 @@ function FriendLibrariesBody({
               </TooltipButton>
               <TooltipButton
                 className="btn btn-ghost btn-icon"
-                label={`Remove @${friend.handle}`}
+                label={tf("Remove @{handle}", { handle: friend.handle })}
                 disabled={busyId !== null}
                 onClick={() =>
                   onRequestRemove({ id: friend.id, handle: friend.handle, kind: "connected" })
@@ -229,10 +233,10 @@ function FriendLibrariesBody({
       })}
 
       {data.connected.length === 0 && data.pendingIncoming.length === 0 ? (
-        <SettingsNote>No friend libraries connected yet.</SettingsNote>
+        <SettingsNote>{t("No friend libraries connected yet.")}</SettingsNote>
       ) : null}
 
-      <SettingsRow label="Share your library" help={formatShareLibraryHelp(data)} stack>
+      <SettingsRow label={t("Share your library")} help={formatShareLibraryHelp(data)} stack>
         <ShareLibraryControl
           data={data}
           eligible={data.eligibleFriends}
@@ -247,8 +251,8 @@ function FriendLibrariesBody({
       {data.outgoing.map((share) => (
         <SettingsRow
           key={share.id}
-          label={`Shared with @${share.handle}`}
-          help={share.accepted ? "Connected" : "Pending acceptance"}
+          label={tf("Shared with @{handle}", { handle: share.handle })}
+          help={share.accepted ? t("Connected") : t("Pending acceptance")}
         >
           <button
             type="button"
@@ -258,7 +262,7 @@ function FriendLibrariesBody({
               onRequestRemove({ id: share.id, handle: share.handle, kind: "outgoing" })
             }
           >
-            Stop sharing
+            {t("Stop sharing")}
           </button>
         </SettingsRow>
       ))}
@@ -282,15 +286,25 @@ function FriendLibraryRemoveModal({
   return (
     <ConfirmModal
       open={Boolean(removing)}
-      title={isConnected ? `Remove @${handle}'s library?` : `Stop sharing with @${handle}?`}
+      title={
+        isConnected
+          ? tf("Remove @{handle}'s library?", { handle })
+          : tf("Stop sharing with @{handle}?", { handle })
+      }
       body={
         isConnected
-          ? `Tracks from @${handle} will leave your Library. Anything you already copied stays.`
-          : `@${handle} will lose access to stream or copy from your Library immediately.`
+          ? tf(
+              "Tracks from @{handle} will leave your Library. Anything you already copied stays.",
+              { handle },
+            )
+          : tf("@{handle} will lose access to stream or copy from your Library immediately.", {
+              handle,
+            })
       }
-      confirmLabel={isConnected ? "Remove" : "Stop sharing"}
+      confirmLabel={isConnected ? t("Remove") : t("Stop sharing")}
+      cancelLabel={t("Cancel")}
       tone="danger"
-      busyLabel={isConnected ? "Removing…" : "Stopping…"}
+      busyLabel={isConnected ? t("Removing…") : t("Stopping…")}
       busy={removing ? busyId === `remove:${removing.id}` : false}
       onConfirm={() => {
         if (removing) onConfirm(removing.id);
@@ -354,7 +368,7 @@ export function FriendLibrariesGroup() {
         );
         setSelectedFriend("");
       },
-      "Could not share your library with this friend.",
+      t("Could not share your library with this friend."),
     );
   };
 
@@ -364,7 +378,7 @@ export function FriendLibrariesGroup() {
       async () => {
         await parseResponse(friendLibrariesClient[":grantId"].accept.$post({ param: { grantId } }));
       },
-      "Could not accept this friend's library.",
+      t("Could not accept this friend's library."),
     );
   };
 
@@ -374,7 +388,7 @@ export function FriendLibrariesGroup() {
       async () => {
         await parseResponse(friendLibrariesClient[":grantId"].sync.$post({ param: { grantId } }));
       },
-      "Could not refresh this friend's library.",
+      t("Could not refresh this friend's library."),
     );
   };
 
@@ -384,7 +398,7 @@ export function FriendLibrariesGroup() {
       async () => {
         await parseResponse(friendLibrariesClient[":grantId"].$delete({ param: { grantId } }));
       },
-      "Could not remove this friend library.",
+      t("Could not remove this friend library."),
     );
     setRemoving(null);
   };
@@ -395,7 +409,9 @@ export function FriendLibrariesGroup() {
     <>
       <SettingsGroup
         title="Friend libraries"
-        note="Connect friends' libraries as read-only folders to stream or copy tracks. Offline servers hide automatically."
+        note={t(
+          "Connect friends' libraries as read-only folders to stream or copy tracks. Offline servers hide automatically.",
+        )}
       >
         <FriendLibrariesBody
           query={query}

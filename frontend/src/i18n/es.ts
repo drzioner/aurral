@@ -783,4 +783,216 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Add to queue": "Añadir a la cola",
   "Start radio": "Iniciar radio",
   "Play next": "Reproducir a continuación",
+  // Settings shell, search and notices (unit 3.1).
+  "Search settings": "Buscar en los ajustes",
+  "Search results": "Resultados de la búsqueda",
+  "No matching settings": "Ningún ajuste coincide",
+  "Settings sections": "Secciones de los ajustes",
+  "Aurral Connect needs attention": "Aurral Connect necesita atención",
+  "Plugin updates available": "Hay actualizaciones de complementos disponibles",
+  "Storage issues": "Problemas de almacenamiento",
+  "Close settings": "Cerrar ajustes",
+  "Back to Settings": "Volver a Ajustes",
+  "Back to {section}": "Volver a {section}",
+  "Saving…": "Guardando…",
+  Advanced: "Avanzado",
+  Hide: "Ocultar",
+  Show: "Mostrar",
+  // Profile section (unit 3.1).
+  "Current password": "Contraseña actual",
+  "New password": "Nueva contraseña",
+  "Confirm password": "Confirmar contraseña",
+  "Subsonic apps use this password too.": "Las aplicaciones Subsonic también usan esta contraseña.",
+  "Passwords don't match.": "Las contraseñas no coinciden.",
+  "You don't have a local password yet. Set one for an offline fallback when aurral.org is down, for Subsonic apps, and before you unlink.":
+    "Todavía no tienes una contraseña local. Crea una para tener acceso sin conexión cuando aurral.org no esté disponible, para las aplicaciones Subsonic y antes de desvincular la cuenta.",
+  "Change password": "Cambiar contraseña",
+  "Set password": "Crear contraseña",
+  "Couldn't save your password": "No se pudo guardar tu contraseña",
+  "Password changed. Sign in with SSO to continue.":
+    "Contraseña cambiada. Inicia sesión con SSO para continuar.",
+  "Password set. Sign in with SSO to continue.":
+    "Contraseña creada. Inicia sesión con SSO para continuar.",
+  "Password changed": "Contraseña cambiada",
+  "Password set": "Contraseña creada",
+  "This signs you out on your other devices.": "Esto cierra la sesión en tus otros dispositivos.",
+  "People on this server see what you play and get Blends with you.":
+    "Las personas de este servidor ven lo que reproduces y crean Blends contigo.",
+  "The Blend with {name} fills in once you both have played a few more tracks.":
+    "El Blend con {name} se completará cuando ambos hayáis reproducido algunas pistas más.",
+  "Your Blends with {names} fill in once you each have played a few more tracks.":
+    "Tus Blends con {names} se completarán cuando cada uno haya reproducido algunas pistas más.",
+  Set: "Configurada",
+  "Not set": "Sin configurar",
+  "Not set up": "Sin configurar",
+  "{count} connected": "{count} conectados",
+  "1 device": "1 dispositivo",
+  "{count} devices": "{count} dispositivos",
+  "{count} active": "{count} activos",
+  None: "Ninguno",
+  "Security & access": "Seguridad y acceso",
+  Password: "Contraseña",
+  "Sign-in methods": "Métodos de inicio de sesión",
+  Devices: "Dispositivos",
+  "Shared links": "Enlaces compartidos",
+  Username: "Nombre de usuario",
+  "View profile": "Ver perfil",
+  "Aurral account": "Cuenta de Aurral",
+  "Loading Aurral account…": "Cargando la cuenta de Aurral…",
+  "Connected your {provider} account.": "Has conectado tu cuenta de {provider}.",
+  "single sign-on": "inicio de sesión único",
+  "Sign in to manage account": "Inicia sesión para gestionar la cuenta",
+  "Sign in to manage your Aurral account, Connect add-on, and linked servers.":
+    "Inicia sesión para gestionar tu cuenta de Aurral, el complemento Connect y los servidores vinculados.",
+  "Couldn't save your Blend setting": "No se pudo guardar tu ajuste de Blend",
+  "Acts as you. Send it as an": "Actúa como tú. Envíalo como cabecera",
+  "header or": "o como parámetro",
+  "query parameter.": "de consulta.",
+  // API key row and folder picker (unit 3.1).
+  "Could not copy the API key. Reveal it and copy manually.":
+    "No se pudo copiar la clave de API. Muéstrala y cópiala manualmente.",
+  "API key rotated": "Clave de API rotada",
+  "Failed to rotate API key": "No se pudo rotar la clave de API",
+  "Hide API key": "Ocultar la clave de API",
+  "Show API key": "Mostrar la clave de API",
+  Copied: "Copiado",
+  "Copy API key": "Copiar la clave de API",
+  "Rotate API key": "Rotar la clave de API",
+  "Rotate API key?": "¿Rotar la clave de API?",
+  "Apps using the current key stop working.":
+    "Las aplicaciones que usen la clave actual dejarán de funcionar.",
+  Rotate: "Rotar",
+  "Rotating…": "Rotando…",
+  "Couldn't load the API key.": "No se pudo cargar la clave de API.",
+  "API key": "Clave de API",
+  "Keep it private.": "Mantenla en privado.",
+  "Set by the": "Definido por la variable",
+  "environment variable.": "de entorno.",
+  "Browse folders": "Explorar carpetas",
+  // Library section (unit 3.1).
+  "Moves files to the Library folder and removes empty source folders.":
+    "Mueve los archivos a la carpeta de la Biblioteca y elimina las carpetas de origen vacías.",
+  "Source files stay. Aurral hardlinks them when it can, which uses no extra space, and copies them otherwise.":
+    "Los archivos de origen se quedan. Aurral los enlaza cuando puede, lo que no usa espacio extra, y los copia en caso contrario.",
+  "No automatic upgrades. Enable monitoring later in Library.":
+    "Sin mejoras automáticas. Activa la vigilancia más adelante en Biblioteca.",
+  "Upgrades imported tracks to the quality cutoff when Automatic upgrades is enabled.":
+    "Mejora las pistas importadas hasta el corte de calidad cuando las mejoras automáticas están activadas.",
+  "Upgrades imported tracks and downloads missing album tracks.":
+    "Mejora las pistas importadas y descarga las pistas que falten del álbum.",
+  "Choose a folder outside the Library folder.":
+    "Elige una carpeta fuera de la carpeta de la Biblioteca.",
+  "Aurral could not add this folder. Nothing was changed.":
+    "Aurral no pudo añadir esta carpeta. No cambió nada.",
+  "Aurral could not remove this folder. Nothing was changed.":
+    "Aurral no pudo quitar esta carpeta. No cambió nada.",
+  "Aurral could not check this folder.": "Aurral no pudo comprobar esta carpeta.",
+  "The ingest could not start. Nothing was changed.":
+    "No se pudo iniciar la importación. No cambió nada.",
+  "Clean up could not start. Nothing was changed.":
+    "No se pudo iniciar la limpieza. No cambió nada.",
+  "{count} music file found.": "{count} archivo de música encontrado.",
+  "{count} music files found.": "{count} archivos de música encontrados.",
+  "{tracks}, inside the Library folder": "{tracks}, dentro de la carpeta de la Biblioteca",
+  "Library folder": "Carpeta de la biblioteca",
+  Path: "Ruta",
+  "Stores downloaded music, including flow tracks.":
+    "Guarda la música descargada, incluidas las pistas de los flujos.",
+  "Playlist files": "Archivos de lista",
+  "M3U files for every flow and playlist. Media servers that scan this folder pick them up.":
+    "Archivos M3U para cada flujo y lista. Los servidores multimedia que analizan esta carpeta los detectan.",
+  Folder: "Carpeta",
+  "Couldn't load playlist files.": "No se pudieron cargar los archivos de lista.",
+  "Loading folders…": "Cargando carpetas…",
+  "Couldn't load read-only folders.": "No se pudieron cargar las carpetas de solo lectura.",
+  Actions: "Acciones",
+  "Remove read-only folder {path}": "Quitar la carpeta de solo lectura {path}",
+  "Aurral cannot read this folder.": "Aurral no puede leer esta carpeta.",
+  "Scanning…": "Analizando…",
+  "Let Aurral manage this folder?": "¿Dejar que Aurral gestione esta carpeta?",
+  "Remove this read-only folder?": "¿Quitar esta carpeta de solo lectura?",
+  "The music in {path} becomes part of the Library folder. Aurral can replace and delete these files like any Library file. Nothing leaves the Library or downloads again.":
+    "La música de {path} pasa a formar parte de la carpeta de la Biblioteca. Aurral puede reemplazar y borrar estos archivos como cualquier otro archivo de la Biblioteca. Nada sale de la Biblioteca ni vuelve a descargarse.",
+  "The music in {path} leaves the Library. The files stay on disk. Playlist and flow tracks that use them download again.":
+    "La música de {path} sale de la Biblioteca. Los archivos se quedan en el disco. Las pistas de listas y flujos que los usan se vuelven a descargar.",
+  "Manage folder": "Gestionar carpeta",
+  "Remove folder": "Quitar carpeta",
+  "Removing…": "Quitando…",
+  "Read-only folders": "Carpetas de solo lectura",
+  "Aurral adds the music in these folders to the Library and never changes, moves, or deletes it.":
+    "Aurral añade la música de estas carpetas a la Biblioteca y nunca la cambia, la mueve ni la borra.",
+  "Add a folder": "Añadir una carpeta",
+  "Imports music into the Library folder with Aurral naming. Existing files are never overwritten. To leave a folder unchanged, add it as a read-only folder instead.":
+    "Importa música a la carpeta de la Biblioteca con el nombre de Aurral. Los archivos existentes nunca se sobrescriben. Para dejar una carpeta sin cambios, añádela como carpeta de solo lectura.",
+  Mode: "Modo",
+  "Keep originals": "Conservar los originales",
+  Move: "Mover",
+  "Fill in missing tags": "Rellenar las etiquetas que falten",
+  "Fills missing MusicBrainz tags. Existing tags stay.":
+    "Rellena las etiquetas de MusicBrainz que falten. Las existentes se mantienen.",
+  Monitor: "Vigilar",
+  "Checking the folder…": "Comprobando la carpeta…",
+  "{path} is a read-only folder. Moving files takes them out of it. Keep originals leaves its files.":
+    "{path} es una carpeta de solo lectura. Mover los archivos los saca de ella. Conservar los originales deja sus archivos donde están.",
+  "Import folder": "Importar carpeta",
+  "Clean up Library": "Limpiar la biblioteca",
+  "Renames Library files to Aurral's naming and fills missing tags. Read-only folders stay untouched. Duplicates are removed only when you ask.":
+    "Renombra los archivos de la Biblioteca con el nombre de Aurral y rellena las etiquetas que falten. Las carpetas de solo lectura no se tocan. Los duplicados se eliminan solo cuando lo pides.",
+  Running: "En curso",
+  "Import a folder": "Importar una carpeta",
+  "Bring existing music into the Library folder.":
+    "Trae la música que ya tienes a la carpeta de la Biblioteca.",
+  "Rename files and fill missing tags.":
+    "Renombra los archivos y rellena las etiquetas que falten.",
+  Tools: "Herramientas",
+  "Couldn't load Library file operations.":
+    "No se pudieron cargar las operaciones de archivos de la Biblioteca.",
+  // Friend libraries group (unit 3.1).
+  "Syncing catalog…": "Sincronizando el catálogo…",
+  "Offline · Hidden from Library": "Sin conexión · Oculta de la Biblioteca",
+  "{count} track · Online": "{count} pista · En línea",
+  "{count} tracks · Online": "{count} pistas · En línea",
+  "Install cloudflared or enable Aurral Connect so friends can reach this server.":
+    "Instala cloudflared o activa Aurral Connect para que tus amigos puedan llegar a este servidor.",
+  "Using Aurral Connect ({outgoing} / {limit} friends). Friends must accept before connecting.":
+    "Usando Aurral Connect ({outgoing} / {limit} amigos). Tus amigos deben aceptar antes de conectar.",
+  "Friends you share with can stream or copy tracks once they accept.":
+    "Los amigos con los que compartes pueden reproducir o copiar pistas cuando aceptan.",
+  "You're already sharing with all of your mutual friends.":
+    "Ya compartes con todos tus amigos mutuos.",
+  "Add mutual friends on your Profile page to share your library.":
+    "Añade amigos mutuos en tu página de Perfil para compartir tu biblioteca.",
+  "Choose friend to share with": "Elige con qué amigo compartir",
+  "Share library": "Compartir biblioteca",
+  "Loading friend libraries": "Cargando las bibliotecas de tus amigos",
+  "Couldn't load friend libraries.": "No se pudieron cargar las bibliotecas de tus amigos.",
+  "Turn on aurral.org accounts in Settings > Users to connect friend libraries.":
+    "Activa las cuentas de aurral.org en Ajustes > Usuarios para conectar las bibliotecas de tus amigos.",
+  "Link your aurral.org account in Profile to share and connect libraries with friends.":
+    "Vincula tu cuenta de aurral.org en Perfil para compartir y conectar bibliotecas con tus amigos.",
+  "Shared their library with you. Accept to mount it as a read-only folder.":
+    "Han compartido su biblioteca contigo. Acepta para montarla como carpeta de solo lectura.",
+  "Sync @{handle}": "Sincronizar @{handle}",
+  "Remove @{handle}": "Quitar @{handle}",
+  "No friend libraries connected yet.": "Aún no hay bibliotecas de amigos conectadas.",
+  "Share your library": "Comparte tu biblioteca",
+  Connected: "Conectada",
+  "Pending acceptance": "Pendiente de aceptación",
+  "Shared with @{handle}": "Compartido con @{handle}",
+  "Stop sharing": "Dejar de compartir",
+  "Remove @{handle}'s library?": "¿Quitar la biblioteca de @{handle}?",
+  "Stop sharing with @{handle}?": "¿Dejar de compartir con @{handle}?",
+  "Tracks from @{handle} will leave your Library. Anything you already copied stays.":
+    "Las pistas de @{handle} saldrán de tu Biblioteca. Todo lo que ya hayas copiado se queda.",
+  "@{handle} will lose access to stream or copy from your Library immediately.":
+    "@{handle} perderá el acceso para reproducir o copiar desde tu Biblioteca de inmediato.",
+  "Stopping…": "Dejando de compartir…",
+  "Friend libraries": "Bibliotecas de amigos",
+  "Connect friends' libraries as read-only folders to stream or copy tracks. Offline servers hide automatically.":
+    "Conecta las bibliotecas de tus amigos como carpetas de solo lectura para reproducir o copiar pistas. Los servidores sin conexión se ocultan automáticamente.",
+  "Could not share your library with this friend.":
+    "No se pudo compartir tu biblioteca con este amigo.",
+  "Could not accept this friend's library.": "No se pudo aceptar la biblioteca de este amigo.",
+  "Could not refresh this friend's library.": "No se pudo actualizar la biblioteca de este amigo.",
+  "Could not remove this friend library.": "No se pudo quitar esta biblioteca de amigos.",
 };

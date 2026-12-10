@@ -37,10 +37,10 @@ import {
 } from "../SettingsLayout";
 import { SharedLinksSection } from "./SharedLinksSection";
 import { readApiError } from "../../../utils/api/errors.ts";
+import { t, tf } from "../../../i18n/index.ts";
 
 const CONNECTED_LABELS: Partial<Record<string, string>> = {
   google: "Google",
-  oidc: "single sign-on",
 };
 
 function useConnectedNotice() {
@@ -52,7 +52,9 @@ function useConnectedNotice() {
     const params = new URLSearchParams(location.search);
     const provider = params.get("connected");
     if (!provider) return;
-    showSuccess(`Connected your ${CONNECTED_LABELS[provider] || provider} account.`);
+    const providerLabel =
+      provider === "oidc" ? t("single sign-on") : CONNECTED_LABELS[provider] || provider;
+    showSuccess(tf("Connected your {provider} account.", { provider: providerLabel }));
     params.delete("connected");
     const state: unknown = location.state;
     navigate(
@@ -111,7 +113,7 @@ function PasswordFormFields({
     <>
       <input type="text" name="username" autoComplete="username" value={username} readOnly hidden />
       {hasLocalPassword ? (
-        <SettingsRow label="Current password" htmlFor={`${formId}-current`}>
+        <SettingsRow label={t("Current password")} htmlFor={`${formId}-current`}>
           <SettingsInput
             id={`${formId}-current`}
             type="password"
@@ -122,9 +124,9 @@ function PasswordFormFields({
         </SettingsRow>
       ) : null}
       <SettingsRow
-        label="New password"
+        label={t("New password")}
         htmlFor={`${formId}-new`}
-        help="Subsonic apps use this password too."
+        help={t("Subsonic apps use this password too.")}
       >
         <SettingsInput
           id={`${formId}-new`}
@@ -135,9 +137,9 @@ function PasswordFormFields({
         />
       </SettingsRow>
       <SettingsRow
-        label="Confirm password"
+        label={t("Confirm password")}
         htmlFor={`${formId}-confirm`}
-        help={mismatch ? "Passwords don't match." : undefined}
+        help={mismatch ? t("Passwords don't match.") : undefined}
         tone="error"
       >
         <SettingsInput
@@ -156,8 +158,10 @@ function passwordCopy(hasLocalPassword: boolean) {
   return {
     note: hasLocalPassword
       ? undefined
-      : "You don't have a local password yet. Set one for an offline fallback when aurral.org is down, for Subsonic apps, and before you unlink.",
-    submitLabel: hasLocalPassword ? "Change password" : "Set password",
+      : t(
+          "You don't have a local password yet. Set one for an offline fallback when aurral.org is down, for Subsonic apps, and before you unlink.",
+        ),
+    submitLabel: hasLocalPassword ? t("Change password") : t("Set password"),
   };
 }
 
@@ -206,13 +210,13 @@ function PasswordGroup() {
       invalidateBootstrapCache();
       showSuccess(
         hasLocalPassword
-          ? "Password changed. Sign in with SSO to continue."
-          : "Password set. Sign in with SSO to continue.",
+          ? t("Password changed. Sign in with SSO to continue.")
+          : t("Password set. Sign in with SSO to continue."),
       );
       await refreshAuth();
       return;
     }
-    showSuccess(hasLocalPassword ? "Password changed" : "Password set");
+    showSuccess(hasLocalPassword ? t("Password changed") : t("Password set"));
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.myIdentities(user?.id) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.mySessions(user?.id) }),
@@ -229,7 +233,9 @@ function PasswordGroup() {
       if (outcome) await finishPasswordSave(outcome);
     } catch (err) {
       const failure = readApiError(err);
-      showError(failure.error || failure.message || failure.text || "Couldn't save your password");
+      showError(
+        failure.error || failure.message || failure.text || t("Couldn't save your password"),
+      );
     } finally {
       setSaving(false);
     }
@@ -255,7 +261,9 @@ function PasswordGroup() {
             {saving ? <DotLoader size="xs" label={null} /> : null}
             {submitLabel}
           </button>
-          <span className="settings-group__note">This signs you out on your other devices.</span>
+          <span className="settings-group__note">
+            {t("This signs you out on your other devices.")}
+          </span>
         </SettingsActions>
       </form>
     </SettingsGroup>
@@ -280,28 +288,33 @@ function BlendRow({ userId }: { userId: number }) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.madeForYou(userId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.people(userId) });
     },
-    onError: (error) => showError(readApiError(error).error || "Couldn't save your Blend setting"),
+    onError: (error) =>
+      showError(readApiError(error).error || t("Couldn't save your Blend setting")),
   });
   const waiting = blend.data?.waiting ?? [];
   return (
     <>
       <SettingsRow
-        label="Share listening on this server"
-        help="People on this server see what you play and get Blends with you."
+        label={t("Share listening on this server")}
+        help={t("People on this server see what you play and get Blends with you.")}
       >
         <PillToggle
           id="profile-blend"
           checked={toggle.isPending ? toggle.variables : (blend.data?.enabled ?? false)}
           disabled={!blend.data || toggle.isPending}
-          aria-label="Share listening on this server"
+          aria-label={t("Share listening on this server")}
           onChange={(event) => toggle.mutate(event.target.checked)}
         />
       </SettingsRow>
       {waiting.length ? (
         <SettingsNote>
           {waiting.length === 1
-            ? `The Blend with ${waiting[0]} fills in once you both have played a few more tracks.`
-            : `Your Blends with ${nameList.format(waiting)} fill in once you each have played a few more tracks.`}
+            ? tf("The Blend with {name} fills in once you both have played a few more tracks.", {
+                name: waiting[0] ?? "",
+              })
+            : tf("Your Blends with {names} fill in once you each have played a few more tracks.", {
+                names: nameList.format(waiting),
+              })}
         </SettingsNote>
       ) : null}
     </>
@@ -310,27 +323,27 @@ function BlendRow({ userId }: { userId: number }) {
 
 function passwordRowStatus(hasLocalPassword: boolean | undefined) {
   if (hasLocalPassword === undefined) return null;
-  return hasLocalPassword ? { label: "Set" } : { label: "Not set", tone: "muted" as const };
+  return hasLocalPassword ? { label: t("Set") } : { label: t("Not set"), tone: "muted" as const };
 }
 
 function signInMethodsRowStatus(isPending: boolean, connectedCount: number) {
   if (isPending) return null;
-  if (connectedCount > 0) return { label: `${connectedCount} connected` };
-  return { label: "Not set up", tone: "muted" as const };
+  if (connectedCount > 0) return { label: tf("{count} connected", { count: connectedCount }) };
+  return { label: t("Not set up"), tone: "muted" as const };
 }
 
 function devicesRowStatus(deviceCount: number | undefined) {
   if (deviceCount === undefined) return null;
   return {
-    label: deviceCount === 1 ? "1 device" : `${deviceCount} devices`,
+    label: deviceCount === 1 ? t("1 device") : tf("{count} devices", { count: deviceCount }),
     tone: deviceCount ? ("default" as const) : ("muted" as const),
   };
 }
 
 function shareLinksRowStatus(shareLinkCount: number | undefined) {
   if (shareLinkCount === undefined) return null;
-  if (shareLinkCount > 0) return { label: `${shareLinkCount} active` };
-  return { label: "None", tone: "muted" as const };
+  if (shareLinkCount > 0) return { label: tf("{count} active", { count: shareLinkCount }) };
+  return { label: t("None"), tone: "muted" as const };
 }
 
 function SecurityGroup({ userId }: { userId: number }) {
@@ -352,19 +365,19 @@ function SecurityGroup({ userId }: { userId: number }) {
     <SettingsGroup title="Security & access">
       <SettingsServiceRow
         to="profile/password"
-        name="Password"
+        name={t("Password")}
         status={passwordRowStatus(hasLocalPassword)}
       />
       {showSignInMethods ? (
         <SettingsServiceRow
           to="profile/sign-in"
-          name="Sign-in methods"
+          name={t("Sign-in methods")}
           status={signInMethodsRowStatus(identities.isPending, connectedCount)}
         />
       ) : null}
       <SettingsServiceRow
         to="profile/devices"
-        name="Devices"
+        name={t("Devices")}
         status={devicesRowStatus(deviceCount)}
       />
       <ApiKeyRow
@@ -373,8 +386,8 @@ function SecurityGroup({ userId }: { userId: number }) {
         rotate={() => parseResponse(usersClient.me["api-key"].rotate.$post())}
         help={
           <>
-            Acts as you. Send it as an <code>X-Api-Key</code> header or <code>api_key</code> query
-            parameter.
+            {t("Acts as you. Send it as an")} <code>{"X-Api-Key"}</code> {t("header or")}{" "}
+            <code>{"api_key"}</code> {t("query parameter.")}
           </>
         }
       />
@@ -432,8 +445,8 @@ function AurralAccountSubpage() {
     void signIn({
       hubOrigin,
       forceFresh,
-      title: "Sign in to manage account",
-      subtitle: "Sign in to manage your Aurral account, Connect add-on, and linked servers.",
+      title: t("Sign in to manage account"),
+      subtitle: t("Sign in to manage your Aurral account, Connect add-on, and linked servers."),
     });
   };
 
@@ -446,7 +459,7 @@ function AurralAccountSubpage() {
       {waitingForSetup ? (
         <SettingsGroup>
           <p className="settings-loading">
-            <DotLoader size="sm" label={null} /> Loading Aurral account…
+            <DotLoader size="sm" label={null} /> {t("Loading Aurral account…")}
           </p>
         </SettingsGroup>
       ) : (
@@ -516,11 +529,11 @@ function ProfileOverview({
     <SettingsPage title="Profile">
       {username ? (
         <SettingsGroup>
-          <SettingsRow label="Username">
+          <SettingsRow label={t("Username")}>
             <>
               <span className="settings-row__value">{username}</span>
               <Link className="btn btn-secondary btn-sm" to={profilePath}>
-                View profile
+                {t("View profile")}
               </Link>
             </>
           </SettingsRow>
@@ -529,7 +542,7 @@ function ProfileOverview({
               <BlendRow userId={userId} />
               <SettingsServiceRow
                 to="profile/shared-links"
-                name="Shared links"
+                name={t("Shared links")}
                 status={shareLinksRowStatus(shareLinkCount)}
               />
             </>

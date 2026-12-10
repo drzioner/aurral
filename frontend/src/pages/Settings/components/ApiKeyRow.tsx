@@ -7,10 +7,11 @@ import TooltipButton from "../../../components/TooltipButton";
 import { useToast } from "../../../contexts/ToastContext";
 import { copyText } from "../../../utils/shareLink.ts";
 import { SettingsNote, SettingsRow } from "../SettingsLayout";
+import { t } from "../../../i18n/index.ts";
 
 type ApiKeyState = { apiKey: string; managedByEnv?: boolean };
 
-const COPY_FAILED = "Could not copy the API key. Reveal it and copy manually.";
+const API_KEY_ENV_VAR = "AURRAL_API_KEY";
 
 export function ApiKeyRow({
   queryKey,
@@ -34,9 +35,9 @@ export function ApiKeyRow({
     onSuccess: ({ apiKey }) => {
       queryClient.setQueryData<ApiKeyState>(queryKey, (prev) => ({ ...prev, apiKey }));
       setConfirming(false);
-      showSuccess("API key rotated");
+      showSuccess(t("API key rotated"));
     },
-    onError: () => showError("Failed to rotate API key"),
+    onError: () => showError(t("Failed to rotate API key")),
   });
   const apiKey = query.data?.apiKey;
   const managedByEnv = query.data?.managedByEnv === true;
@@ -44,7 +45,7 @@ export function ApiKeyRow({
   const copy = async () => {
     if (!apiKey) return;
     if (!(await copyText(apiKey))) {
-      showError(COPY_FAILED);
+      showError(t("Could not copy the API key. Reveal it and copy manually."));
       return;
     }
     setCopied(true);
@@ -55,7 +56,7 @@ export function ApiKeyRow({
   if (query.isPending) {
     control = (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Loading…
+        <DotLoader size="sm" label={null} /> {t("Loading…")}
       </p>
     );
   } else if (apiKey) {
@@ -63,14 +64,14 @@ export function ApiKeyRow({
       <>
         <code className="settings-code">{revealed ? apiKey : "•".repeat(apiKey.length)}</code>
         <TooltipButton
-          label={revealed ? "Hide API key" : "Show API key"}
+          label={revealed ? t("Hide API key") : t("Show API key")}
           className="btn btn-ghost btn-icon btn-sm"
           onClick={() => setRevealed((value) => !value)}
         >
           {revealed ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </TooltipButton>
         <TooltipButton
-          label={copied ? "Copied" : "Copy API key"}
+          label={copied ? t("Copied") : t("Copy API key")}
           className="btn btn-ghost btn-icon btn-sm"
           onClick={copy}
         >
@@ -78,7 +79,7 @@ export function ApiKeyRow({
         </TooltipButton>
         {managedByEnv ? null : (
           <TooltipButton
-            label="Rotate API key"
+            label={t("Rotate API key")}
             className="btn btn-ghost btn-icon btn-sm"
             onClick={() => setConfirming(true)}
           >
@@ -87,10 +88,11 @@ export function ApiKeyRow({
         )}
         <ConfirmModal
           open={confirming}
-          title="Rotate API key?"
-          body="Apps using the current key stop working."
-          confirmLabel="Rotate"
-          busyLabel="Rotating…"
+          title={t("Rotate API key?")}
+          body={t("Apps using the current key stop working.")}
+          confirmLabel={t("Rotate")}
+          cancelLabel={t("Cancel")}
+          busyLabel={t("Rotating…")}
           busy={rotation.isPending}
           onCancel={() => setConfirming(false)}
           onConfirm={() => rotation.mutate()}
@@ -98,21 +100,21 @@ export function ApiKeyRow({
       </>
     );
   } else {
-    control = <SettingsNote tone="error">Couldn&apos;t load the API key.</SettingsNote>;
+    control = <SettingsNote tone="error">{t("Couldn't load the API key.")}</SettingsNote>;
   }
 
   return (
     <SettingsRow
-      label="API key"
+      label={t("API key")}
       help={
         <>
           {help}{" "}
           {managedByEnv ? (
             <>
-              Set by the <code>AURRAL_API_KEY</code> environment variable.
+              {t("Set by the")} <code>{API_KEY_ENV_VAR}</code> {t("environment variable.")}
             </>
           ) : (
-            "Keep it private."
+            t("Keep it private.")
           )}
         </>
       }

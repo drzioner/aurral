@@ -32,6 +32,7 @@ import {
 } from "../SettingsLayout";
 import "./library.css";
 import { readApiError } from "../../../utils/api/errors.ts";
+import { t, tf } from "../../../i18n/index.ts";
 
 type FileOperation = ComponentProps<typeof LibraryFileOperation>["operation"];
 type ReadOnlyFolder = InferResponseType<
@@ -40,41 +41,48 @@ type ReadOnlyFolder = InferResponseType<
 >["folders"][number];
 
 const MODE_HELP = {
-  move: "Moves files to the Library folder and removes empty source folders.",
-  keep: "Source files stay. Aurral hardlinks them when it can, which uses no extra space, and copies them otherwise.",
+  move: t("Moves files to the Library folder and removes empty source folders."),
+  keep: t(
+    "Source files stay. Aurral hardlinks them when it can, which uses no extra space, and copies them otherwise.",
+  ),
 };
 
 const MONITOR_HELP = {
-  none: "No automatic upgrades. Enable monitoring later in Library.",
-  tracks: "Upgrades imported tracks to the quality cutoff when Automatic upgrades is enabled.",
-  albums: "Upgrades imported tracks and downloads missing album tracks.",
+  none: t("No automatic upgrades. Enable monitoring later in Library."),
+  tracks: t("Upgrades imported tracks to the quality cutoff when Automatic upgrades is enabled."),
+  albums: t("Upgrades imported tracks and downloads missing album tracks."),
 };
 
-const OUTSIDE_LIBRARY_FOLDER = "Choose a folder outside the Library folder.";
+const OUTSIDE_LIBRARY_FOLDER = t("Choose a folder outside the Library folder.");
 
 const errorMessage = (error: unknown, fallback: string) => {
   const failure = readApiError(error);
   return failure.message || failure.text || fallback;
 };
 
-const countLabel = (count: number, word: string) =>
-  `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
+// Counts a noun with its English singular and plural keys, so the number keeps
+// the locale formatting it had before the translation was added.
+const countLabel = (count: number, singular: string, plural: string) =>
+  tf(count === 1 ? singular : plural, { count: count.toLocaleString() });
 
 function folderStatus(folder: ReadOnlyFolder, scanning: boolean) {
-  if (!folder.readable) return { text: "Aurral cannot read this folder.", warning: true };
-  if (scanning && folder.tracks === 0) return { text: "Scanning…" };
-  const tracks = countLabel(folder.tracks, "track");
-  return { text: folder.insideLibraryFolder ? `${tracks}, inside the Library folder` : tracks };
+  if (!folder.readable) return { text: t("Aurral cannot read this folder."), warning: true };
+  if (scanning && folder.tracks === 0) return { text: t("Scanning…") };
+  const tracks = countLabel(folder.tracks, "{count} track", "{count} tracks");
+  return {
+    text: folder.insideLibraryFolder
+      ? tf("{tracks}, inside the Library folder", { tracks })
+      : tracks,
+  };
 }
-
 function LibraryFolderGroup() {
   const { settings, updateSettings } = useServerSettings();
   return (
     <SettingsGroup title="Library folder">
       <SettingsRow
-        label="Path"
+        label={t("Path")}
         htmlFor="library-download-folder"
-        help="Stores downloaded music, including flow tracks."
+        help={t("Stores downloaded music, including flow tracks.")}
       >
         <DownloadFolderField
           id="library-download-folder"
@@ -98,7 +106,7 @@ function PlaylistFilesGroup() {
   if (query.isError) {
     return (
       <SettingsGroup title="Playlist files">
-        <SettingsNote tone="warning">Couldn&apos;t load playlist files.</SettingsNote>
+        <SettingsNote tone="warning">{t("Couldn't load playlist files.")}</SettingsNote>
       </SettingsGroup>
     );
   }
@@ -106,9 +114,11 @@ function PlaylistFilesGroup() {
   return (
     <SettingsGroup
       title="Playlist files"
-      note="M3U files for every flow and playlist. Media servers that scan this folder pick them up."
+      note={t(
+        "M3U files for every flow and playlist. Media servers that scan this folder pick them up.",
+      )}
     >
-      <SettingsRow label="Folder">
+      <SettingsRow label={t("Folder")}>
         <span className="settings-row__value">{query.data.folder}</span>
       </SettingsRow>
     </SettingsGroup>
@@ -127,16 +137,16 @@ function ReadOnlyFoldersList({
   if (query.isPending) {
     return (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Loading folders…
+        <DotLoader size="sm" label={null} /> {t("Loading folders…")}
       </p>
     );
   }
   if (query.isError) {
     return (
       <SettingsNote tone="warning">
-        Couldn&apos;t load read-only folders.{" "}
+        {t("Couldn't load read-only folders.")}{" "}
         <button type="button" className="settings-link" onClick={() => query.refetch()}>
-          Try again
+          {t("Try again")}
         </button>
       </SettingsNote>
     );
@@ -148,10 +158,10 @@ function ReadOnlyFoldersList({
       <table className="settings-table">
         <thead>
           <tr>
-            <th scope="col">Folder</th>
-            <th scope="col">Library</th>
+            <th scope="col">{t("Folder")}</th>
+            <th scope="col">{t("Library")}</th>
             <th scope="col" className="settings-table__actions">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </th>
           </tr>
         </thead>
@@ -171,8 +181,8 @@ function ReadOnlyFoldersList({
                 </td>
                 <td className="settings-table__actions">
                   <TooltipButton
-                    label="Remove"
-                    aria-label={`Remove read-only folder ${folder.path}`}
+                    label={t("Remove")}
+                    aria-label={tf("Remove read-only folder {path}", { path: folder.path })}
                     className="btn btn-ghost btn-icon btn-sm"
                     onClick={() => onRequestRemove(folder.path)}
                   >
@@ -204,15 +214,22 @@ function RemoveReadOnlyFolderModal({
   return (
     <ConfirmModal
       open={Boolean(removing)}
-      title={handover ? "Let Aurral manage this folder?" : "Remove this read-only folder?"}
+      title={handover ? t("Let Aurral manage this folder?") : t("Remove this read-only folder?")}
       body={
         handover
-          ? `The music in ${removing} becomes part of the Library folder. Aurral can replace and delete these files like any Library file. Nothing leaves the Library or downloads again.`
-          : `The music in ${removing} leaves the Library. The files stay on disk. Playlist and flow tracks that use them download again.`
+          ? tf(
+              "The music in {path} becomes part of the Library folder. Aurral can replace and delete these files like any Library file. Nothing leaves the Library or downloads again.",
+              { path: removing ?? "" },
+            )
+          : tf(
+              "The music in {path} leaves the Library. The files stay on disk. Playlist and flow tracks that use them download again.",
+              { path: removing ?? "" },
+            )
       }
-      confirmLabel={handover ? "Manage folder" : "Remove folder"}
+      confirmLabel={handover ? t("Manage folder") : t("Remove folder")}
+      cancelLabel={t("Cancel")}
       tone={handover ? "primary" : "danger"}
-      busyLabel={handover ? "Saving…" : "Removing…"}
+      busyLabel={handover ? t("Saving…") : t("Removing…")}
       busy={busy}
       onCancel={onCancel}
       onConfirm={onConfirm}
@@ -244,7 +261,7 @@ function ReadOnlyFoldersGroup({ onChanged }: { onChanged: () => Promise<void> })
       setFieldKey((key) => key + 1);
       await onChanged();
     } catch (error) {
-      setAddError(errorMessage(error, "Aurral could not add this folder. Nothing was changed."));
+      setAddError(errorMessage(error, t("Aurral could not add this folder. Nothing was changed.")));
     } finally {
       setAdding(false);
     }
@@ -259,7 +276,9 @@ function ReadOnlyFoldersGroup({ onChanged }: { onChanged: () => Promise<void> })
       setRemoving(null);
       await onChanged();
     } catch (error) {
-      showError(errorMessage(error, "Aurral could not remove this folder. Nothing was changed."));
+      showError(
+        errorMessage(error, t("Aurral could not remove this folder. Nothing was changed.")),
+      );
     } finally {
       setRemoveBusy(false);
     }
@@ -269,11 +288,13 @@ function ReadOnlyFoldersGroup({ onChanged }: { onChanged: () => Promise<void> })
     <>
       <SettingsGroup
         title="Read-only folders"
-        note="Aurral adds the music in these folders to the Library and never changes, moves, or deletes it."
+        note={t(
+          "Aurral adds the music in these folders to the Library and never changes, moves, or deletes it.",
+        )}
       >
         <ReadOnlyFoldersList query={query} scanning={scanning} onRequestRemove={setRemoving} />
         <SettingsRow
-          label="Add a folder"
+          label={t("Add a folder")}
           htmlFor="library-read-only-folder"
           help={addError || OUTSIDE_LIBRARY_FOLDER}
           tone={addError ? "warning" : "default"}
@@ -296,7 +317,7 @@ function ReadOnlyFoldersGroup({ onChanged }: { onChanged: () => Promise<void> })
             onClick={add}
           >
             {adding ? <DotLoader size="xs" label={null} /> : null}
-            Add
+            {t("Add")}
           </button>
         </SettingsRow>
       </SettingsGroup>
@@ -309,6 +330,13 @@ function ReadOnlyFoldersGroup({ onChanged }: { onChanged: () => Promise<void> })
       />
     </>
   );
+}
+
+function foundFilesLabel(audioFiles: number) {
+  const count = audioFiles.toLocaleString();
+  return audioFiles === 1
+    ? tf("{count} music file found.", { count })
+    : tf("{count} music files found.", { count });
 }
 
 function ImportGroup({
@@ -352,16 +380,15 @@ function ImportGroup({
         setCheck({
           loading: false,
           result: null,
-          error: errorMessage(error, "Aurral could not check this folder."),
+          error: errorMessage(error, t("Aurral could not check this folder.")),
         });
       });
   }, [sourcePath]);
 
   const result = check.result;
   const folderHelp = check.loading
-    ? "Checking the folder…"
-    : check.error ||
-      (result ? `${countLabel(result.audioFiles, "music file")} found.` : OUTSIDE_LIBRARY_FOLDER);
+    ? t("Checking the folder…")
+    : check.error || (result ? foundFilesLabel(result.audioFiles) : OUTSIDE_LIBRARY_FOLDER);
 
   const start = async () => {
     if (!result) return;
@@ -385,16 +412,20 @@ function ImportGroup({
       );
       await onChanged();
     } catch (error) {
-      showError(errorMessage(error, "The ingest could not start. Nothing was changed."));
+      showError(errorMessage(error, t("The ingest could not start. Nothing was changed.")));
     } finally {
       setStarting(false);
     }
   };
 
   return (
-    <SettingsGroup note="Imports music into the Library folder with Aurral naming. Existing files are never overwritten. To leave a folder unchanged, add it as a read-only folder instead.">
+    <SettingsGroup
+      note={t(
+        "Imports music into the Library folder with Aurral naming. Existing files are never overwritten. To leave a folder unchanged, add it as a read-only folder instead.",
+      )}
+    >
       <SettingsRow
-        label="Folder"
+        label={t("Folder")}
         htmlFor="library-ingest-source"
         help={folderHelp}
         tone={check.error ? "warning" : "default"}
@@ -407,45 +438,51 @@ function ImportGroup({
           onChange={setSourcePath}
         />
       </SettingsRow>
-      <SettingsRow label="Mode" htmlFor="library-ingest-mode" help={MODE_HELP[mode]}>
+      <SettingsRow label={t("Mode")} htmlFor="library-ingest-mode" help={MODE_HELP[mode]}>
         <Select
           id="library-ingest-mode"
           value={mode}
           onChange={setMode}
           options={[
-            { value: "keep", label: "Keep originals" },
-            { value: "move", label: "Move" },
+            { value: "keep", label: t("Keep originals") },
+            { value: "move", label: t("Move") },
           ]}
         />
       </SettingsRow>
       <SettingsRow
-        label="Fill in missing tags"
+        label={t("Fill in missing tags")}
         htmlFor="library-ingest-fill-tags"
-        help="Fills missing MusicBrainz tags. Existing tags stay."
+        help={t("Fills missing MusicBrainz tags. Existing tags stay.")}
       >
         <PillToggle
           id="library-ingest-fill-tags"
           checked={fillTags}
-          aria-label="Fill in missing tags"
+          aria-label={t("Fill in missing tags")}
           onChange={(event) => setFillTags(event.target.checked)}
         />
       </SettingsRow>
-      <SettingsRow label="Monitor" htmlFor="library-ingest-monitor" help={MONITOR_HELP[monitor]}>
+      <SettingsRow
+        label={t("Monitor")}
+        htmlFor="library-ingest-monitor"
+        help={MONITOR_HELP[monitor]}
+      >
         <Select
           id="library-ingest-monitor"
           value={monitor}
           onChange={setMonitor}
           options={[
-            { value: "none", label: "None" },
-            { value: "tracks", label: "Tracks" },
-            { value: "albums", label: "Albums" },
+            { value: "none", label: t("None") },
+            { value: "tracks", label: t("Tracks") },
+            { value: "albums", label: t("Albums") },
           ]}
         />
       </SettingsRow>
       {result?.readOnlyFolder ? (
         <SettingsNote tone="warning">
-          {result.readOnlyFolder} is a read-only folder. Moving files takes them out of it. Keep
-          originals leaves its files.
+          {tf(
+            "{path} is a read-only folder. Moving files takes them out of it. Keep originals leaves its files.",
+            { path: result.readOnlyFolder },
+          )}
         </SettingsNote>
       ) : null}
       <LibraryFileOperation
@@ -460,7 +497,7 @@ function ImportGroup({
             onClick={start}
           >
             {starting ? <DotLoader size="xs" label={null} /> : null}
-            Import folder
+            {t("Import folder")}
           </button>
         }
       />
@@ -486,14 +523,18 @@ function CleanUpGroup({
       await parseResponse(libraryFilesClient.files.cleanup.$post());
       await onChanged();
     } catch (error) {
-      showError(errorMessage(error, "Clean up could not start. Nothing was changed."));
+      showError(errorMessage(error, t("Clean up could not start. Nothing was changed.")));
     } finally {
       setStarting(false);
     }
   };
 
   return (
-    <SettingsGroup note="Renames Library files to Aurral's naming and fills missing tags. Read-only folders stay untouched. Duplicates are removed only when you ask.">
+    <SettingsGroup
+      note={t(
+        "Renames Library files to Aurral's naming and fills missing tags. Read-only folders stay untouched. Duplicates are removed only when you ask.",
+      )}
+    >
       <LibraryFileOperation
         operation={operation}
         onChanged={onChanged}
@@ -506,7 +547,7 @@ function CleanUpGroup({
             onClick={cleanUp}
           >
             {starting ? <DotLoader size="xs" label={null} /> : null}
-            Clean up Library
+            {t("Clean up Library")}
           </button>
         }
       />
@@ -516,8 +557,8 @@ function CleanUpGroup({
 
 function operationRowStatus(operation: FileOperation | null) {
   if (!operation) return null;
-  if (ACTIVE_LIBRARY_FILE_STATUSES.has(operation.status)) return { label: "Running" } as const;
-  if (operation.status === "failed") return { label: "Failed", tone: "error" } as const;
+  if (ACTIVE_LIBRARY_FILE_STATUSES.has(operation.status)) return { label: t("Running") } as const;
+  if (operation.status === "failed") return { label: t("Failed"), tone: "error" } as const;
   return null;
 }
 
@@ -590,23 +631,23 @@ export function LibrarySection() {
       <SettingsGroup title="Tools">
         <SettingsServiceRow
           to="library/import"
-          name="Import a folder"
-          detail="Bring existing music into the Library folder."
+          name={t("Import a folder")}
+          detail={t("Bring existing music into the Library folder.")}
           status={operationRowStatus(operationForKind(operation, "ingest"))}
         />
         <SettingsServiceRow
           to="library/cleanup"
-          name="Clean up Library"
-          detail="Rename files and fill missing tags."
+          name={t("Clean up Library")}
+          detail={t("Rename files and fill missing tags.")}
           status={operationRowStatus(operationForKind(operation, "cleanup"))}
         />
       </SettingsGroup>
       {files.isError ? (
         <SettingsGroup>
           <SettingsNote tone="warning">
-            Couldn&apos;t load Library file operations.{" "}
+            {t("Couldn't load Library file operations.")}{" "}
             <button type="button" className="settings-link" onClick={() => files.refetch()}>
-              Try again
+              {t("Try again")}
             </button>
           </SettingsNote>
         </SettingsGroup>
