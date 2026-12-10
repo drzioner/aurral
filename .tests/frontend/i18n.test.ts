@@ -33,7 +33,7 @@ test("tf interpolates translated templates", () => {
     "X añadido a tu biblioteca",
   );
   assert.equal(interpolate("Added {name}", {}, "en"), "Added {name}");
-  assert.equal(interpolate("Added {name}", {}, "es"), "Added {name}");
+  assert.equal(interpolate("Queued {name}", {}, "es"), "Queued {name}");
   assert.equal(interpolate("Cost {amount}", { amount: "$&5" }, "en"), "Cost $&5");
   assert.equal(tf("Added {name}", { name: "X" }), "Added X");
 });
