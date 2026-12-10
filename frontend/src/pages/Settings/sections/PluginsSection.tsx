@@ -25,6 +25,8 @@ import {
 } from "../SettingsLayout";
 import { readApiError } from "../../../utils/api/errors.ts";
 import { COMMUNITY_PLUGINS_URL } from "../../../../../lib/officialPlugins.ts";
+import { t, tf } from "../../../i18n/index.ts";
+import { translateServerMessage } from "../../../i18n/serverMessages.ts";
 
 type PluginList = InferResponseType<typeof pluginsClient.$get, 200>;
 type Plugin = PluginList["plugins"][number];
@@ -40,7 +42,7 @@ type CatalogEntry = InferResponseType<typeof pluginsClient.catalog.$get, 200>["p
 
 const errorText = (error: unknown, fallback: string) => {
   const failure = readApiError(error);
-  return failure.error || failure.text || fallback;
+  return translateServerMessage(failure.error || failure.text || fallback);
 };
 
 import { usePlugins } from "../settingsIndicators";
@@ -62,18 +64,18 @@ function useSavePlugin(id: string) {
   return useMutation({
     mutationFn: (json: Patch) => parseResponse(pluginsClient[":id"].$put({ param: { id }, json })),
     onSettled: refresh,
-    onError: (error) => showError(errorText(error, "Couldn't save the plugin")),
+    onError: (error) => showError(errorText(error, t("Couldn't save the plugin"))),
   });
 }
 
 export function pluginStatus(plugin: Plugin): ServiceStatus {
-  if (plugin.error) return { label: "Can't load", tone: "error" };
+  if (plugin.error) return { label: t("Can't load"), tone: "error" };
   if (!plugin.enabled)
     return plugin.lastError
-      ? { label: "Turned off", tone: "error" }
-      : { label: "Off", tone: "muted" };
-  if (!plugin.ready) return { label: "Needs setup", tone: "error" };
-  return { label: "On" };
+      ? { label: t("Turned off"), tone: "error" }
+      : { label: t("Off"), tone: "muted" };
+  if (!plugin.ready) return { label: t("Needs setup"), tone: "error" };
+  return { label: t("On") };
 }
 
 function CapabilityList({ plugin }: { plugin: Inspected["plugins"][number] }) {
@@ -86,7 +88,11 @@ function CapabilityList({ plugin }: { plugin: Inspected["plugins"][number] }) {
     </span>
   ));
   if (plugin.manifest.uses.length)
-    parts.push(<span key="uses">Uses {plugin.manifest.uses.join(", ")}</span>);
+    parts.push(
+      <span key="uses">
+        {t("Uses")} {plugin.manifest.uses.join(", ")}
+      </span>,
+    );
   return parts.flatMap((part, index) => (index ? [", ", part] : [part]));
 }
 
@@ -137,9 +143,9 @@ function PluginTest({ plugin }: { plugin: Plugin }) {
   });
   let status: { tone: "success" | "error"; message: string } | null = null;
   if (test.isSuccess) {
-    status = { tone: "success", message: test.data.message };
+    status = { tone: "success", message: translateServerMessage(test.data.message) };
   } else if (test.isError) {
-    status = { tone: "error", message: errorText(test.error, "The test failed") };
+    status = { tone: "error", message: errorText(test.error, t("The test failed")) };
   }
   return (
     <SettingsActions status={status}>
@@ -150,7 +156,7 @@ function PluginTest({ plugin }: { plugin: Plugin }) {
         disabled={test.isPending}
       >
         {test.isPending ? <DotLoader size="xs" label={null} /> : null}
-        Test
+        {t("Test")}
       </button>
     </SettingsActions>
   );
@@ -159,12 +165,12 @@ function PluginTest({ plugin }: { plugin: Plugin }) {
 function UpdateLine({ update }: { update: NonNullable<Plugin["update"]> }) {
   return (
     <>
-      Update to {update.version}
+      {t("Update to")} {update.version}
       {update.adds.length ? (
         <>
           {" · "}
           <span className="settings-row__warning">
-            adds{" "}
+            {t("adds")}{" "}
             {update.adds.map((capability) => `${capability.kind}: ${capability.label}`).join(", ")}
           </span>
         </>
@@ -182,8 +188,10 @@ function PluginManage({ plugin }: { plugin: Plugin }) {
     mutationFn: () =>
       parseResponse(pluginsClient[":id"].update.$post({ param: { id: plugin.id } })),
     onSuccess: ({ installed: [updated] }) =>
-      showSuccess(updated ? `Updated to ${updated.version}` : "Updated"),
-    onError: (error) => showError(errorText(error, "Couldn't update the plugin")),
+      showSuccess(
+        updated ? tf("Updated to {version}", { version: updated.version }) : t("Updated"),
+      ),
+    onError: (error) => showError(errorText(error, t("Couldn't update the plugin"))),
     onSettled: refresh,
   });
   const remove = useMutation({
@@ -193,14 +201,14 @@ function PluginManage({ plugin }: { plugin: Plugin }) {
       route.back();
       await refresh();
     },
-    onError: (error) => showError(errorText(error, "Couldn't remove the plugin")),
+    onError: (error) => showError(errorText(error, t("Couldn't remove the plugin"))),
   });
   const name = plugin.manifest?.name ?? plugin.id;
   return (
     <SettingsGroup>
       {plugin.sourceUrl ? (
         <SettingsRow
-          label="Update"
+          label={t("Update")}
           help={plugin.update ? <UpdateLine update={plugin.update} /> : plugin.sourceUrl}
         >
           <button
@@ -210,21 +218,21 @@ function PluginManage({ plugin }: { plugin: Plugin }) {
             disabled={update.isPending}
           >
             {update.isPending ? <DotLoader size="xs" label={null} /> : null}
-            Update
+            {t("Update")}
           </button>
         </SettingsRow>
       ) : null}
-      <SettingsRow label="Remove" help="Deletes the plugin, its settings, and its files.">
+      <SettingsRow label={t("Remove")} help={t("Deletes the plugin, its settings, and its files.")}>
         <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoving(true)}>
-          Remove
+          {t("Remove")}
         </button>
       </SettingsRow>
       <ConfirmModal
         open={removing}
-        title={`Remove ${name}?`}
-        body="Its folder, settings, and files are deleted. Playlists it imported stay."
-        confirmLabel="Remove"
-        busyLabel="Removing…"
+        title={tf("Remove {name}?", { name })}
+        body={t("Its folder, settings, and files are deleted. Playlists it imported stay.")}
+        confirmLabel={t("Remove")}
+        busyLabel={t("Removing…")}
         tone="danger"
         busy={remove.isPending}
         onCancel={() => setRemoving(false)}
@@ -240,7 +248,9 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
   if (!manifest)
     return (
       <SettingsPage title={plugin.id} back="Plugins">
-        <SettingsNote tone="error">{plugin.error}</SettingsNote>
+        <SettingsNote tone="error">
+          {plugin.error ? translateServerMessage(plugin.error) : null}
+        </SettingsNote>
         <PluginManage plugin={plugin} />
       </SettingsPage>
     );
@@ -248,7 +258,7 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
     <SettingsPage title={manifest.name} back="Plugins">
       {plugin.lastError ? (
         <SettingsNote tone="error">
-          {plugin.lastError}
+          {translateServerMessage(plugin.lastError)}
           {manifest.repository ? (
             <>
               {" "}
@@ -258,27 +268,27 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Report it to the plugin
+                {t("Report it to the plugin")}
               </a>
             </>
           ) : null}
         </SettingsNote>
       ) : null}
       <SettingsGroup note={manifest.description}>
-        <SettingsRow label="On" htmlFor={`plugin-${plugin.id}-enabled`}>
+        <SettingsRow label={t("On")} htmlFor={`plugin-${plugin.id}-enabled`}>
           <PillToggle
             id={`plugin-${plugin.id}-enabled`}
-            aria-label="On"
+            aria-label={t("On")}
             checked={plugin.enabled}
             onChange={(event) => save.mutate({ enabled: event.target.checked })}
           />
         </SettingsRow>
         {manifest.uses.length ? (
-          <SettingsRow label="Uses">
+          <SettingsRow label={t("Uses")}>
             <span className="settings-row__value">{manifest.uses.join(", ")}</span>
           </SettingsRow>
         ) : null}
-        <SettingsRow label="Version">
+        <SettingsRow label={t("Version")}>
           <code className="settings-code">{manifest.version}</code>
         </SettingsRow>
         {manifest.repository ? (
@@ -334,9 +344,9 @@ function PluginDetail({ plugin }: { plugin: Plugin }) {
       {manifest.downloadSource ? (
         <SettingsAdvancedGroup>
           <SettingsRow
-            label="Priority"
+            label={t("Priority")}
             htmlFor={`plugin-${plugin.id}-priority`}
-            help="Sources with a lower number are searched first."
+            help={t("Sources with a lower number are searched first.")}
           >
             <SettingsCommitInput
               id={`plugin-${plugin.id}-priority`}
@@ -389,7 +399,12 @@ function InstallGroup({ list }: { list: PluginList }) {
     onSuccess: async ({ installed: [done] }) => {
       if (!done) return;
       setInstalled((ids) => [...ids, done.id]);
-      showSuccess(`Installed ${done.id} ${done.version}. Turn it on to use it.`);
+      showSuccess(
+        tf("Installed {id} {version}. Turn it on to use it.", {
+          id: done.id,
+          version: done.version,
+        }),
+      );
       await refresh();
     },
   });
@@ -416,7 +431,7 @@ function InstallGroup({ list }: { list: PluginList }) {
               help={<CapabilityList plugin={found} />}
             >
               {upToDate ? (
-                <span className="settings-row__value">Installed</span>
+                <span className="settings-row__value">{t("Installed")}</span>
               ) : (
                 <button
                   type="button"
@@ -425,7 +440,9 @@ function InstallGroup({ list }: { list: PluginList }) {
                   disabled={install.isPending}
                 >
                   {busy ? <DotLoader size="xs" label={null} /> : null}
-                  {found.installedVersion ? `Update from ${found.installedVersion}` : "Install"}
+                  {found.installedVersion
+                    ? tf("Update from {version}", { version: found.installedVersion })
+                    : t("Install")}
                 </button>
               )}
             </SettingsRow>
@@ -435,14 +452,18 @@ function InstallGroup({ list }: { list: PluginList }) {
           <SettingsRow
             key={problem.folder}
             label={problem.folder}
-            help={`Can't load: ${problem.error}`}
+            help={
+              <>
+                {t("Can't load:")} {translateServerMessage(problem.error)}
+              </>
+            }
             tone="error"
           />
         ))}
         <SettingsActions
           status={
             install.error
-              ? { tone: "error", message: errorText(install.error, "Couldn't install it") }
+              ? { tone: "error", message: errorText(install.error, t("Couldn't install it")) }
               : null
           }
         >
@@ -452,7 +473,7 @@ function InstallGroup({ list }: { list: PluginList }) {
             onClick={close}
             disabled={install.isPending}
           >
-            Done
+            {t("Done")}
           </button>
         </SettingsActions>
       </SettingsGroup>
@@ -464,16 +485,17 @@ function InstallGroup({ list }: { list: PluginList }) {
       title="Install from a link"
       note={
         <>
-          Third-party plugins run on your server. Install only from authors you trust, or{" "}
+          {t("Third-party plugins run on your server. Install only from authors you trust, or")}{" "}
           <a
             className="settings-link"
             href={COMMUNITY_PLUGINS_URL}
             target="_blank"
             rel="noreferrer"
           >
-            browse community plugins
+            {t("browse community plugins")}
           </a>
-          . You can also put a folder in <code className="settings-code">{list.folder}</code>.
+          {t(". You can also put a folder in")} <code className="settings-code">{list.folder}</code>
+          .
         </>
       }
     >
@@ -484,9 +506,9 @@ function InstallGroup({ list }: { list: PluginList }) {
         }}
       >
         <SettingsRow
-          label="Link"
+          label={t("Link")}
           htmlFor="plugin-install-url"
-          help={failure ? errorText(failure, "Couldn't read the plugin") : undefined}
+          help={failure ? errorText(failure, t("Couldn't read the plugin")) : undefined}
           tone={failure ? "error" : "default"}
         >
           <SettingsInput
@@ -504,7 +526,7 @@ function InstallGroup({ list }: { list: PluginList }) {
             disabled={inspect.isPending || !url.trim()}
           >
             {inspect.isPending ? <DotLoader size="xs" label={null} /> : null}
-            Check
+            {t("Check")}
           </button>
         </SettingsRow>
       </form>
@@ -514,10 +536,11 @@ function InstallGroup({ list }: { list: PluginList }) {
 
 const mcpUrl = () => new URL(`${API_BASE_URL}/mcp`, window.location.href).href;
 
-const agentPrompt = (key: string) => `Build an Aurral plugin that ___.
-Connect to the MCP server at ${mcpUrl()}
-with the header Authorization: Bearer ${key}
-Read plugin_docs first. Test with test_plugin until it passes.`;
+const agentPrompt = (key: string) =>
+  tf(
+    "Build an Aurral plugin that ___.\nConnect to the MCP server at {url}\nwith the header Authorization: Bearer {key}\nRead plugin_docs first. Test with test_plugin until it passes.",
+    { url: mcpUrl(), key },
+  );
 
 function AgentGroup() {
   const queryClient = useQueryClient();
@@ -538,9 +561,9 @@ function AgentGroup() {
       return copied;
     },
     onSuccess: (copied) => {
-      if (copied) showSuccess("Prompt copied. Paste it into your agent.");
+      if (copied) showSuccess(t("Prompt copied. Paste it into your agent."));
     },
-    onError: (error) => showError(errorText(error, "Couldn't create a developer key")),
+    onError: (error) => showError(errorText(error, t("Couldn't create a developer key"))),
     onSettled: refreshKeys,
   });
   const revoke = useMutation({
@@ -553,9 +576,11 @@ function AgentGroup() {
   return (
     <SettingsGroup
       title="Build with an agent"
-      note="Tell your agent what you want. It builds and tests the plugin in this Aurral, and you turn it on when it's ready."
+      note={t(
+        "Tell your agent what you want. It builds and tests the plugin in this Aurral, and you turn it on when it's ready.",
+      )}
     >
-      <SettingsRow label="Developer key" help="Expires in 24 hours.">
+      <SettingsRow label={t("Developer key")} help={t("Expires in 24 hours.")}>
         <button
           type="button"
           className="btn btn-primary btn-sm"
@@ -563,20 +588,20 @@ function AgentGroup() {
           disabled={copy.isPending}
         >
           {copy.isPending ? <DotLoader size="xs" label={null} /> : null}
-          Copy prompt
+          {t("Copy prompt")}
         </button>
       </SettingsRow>
       {prompt ? (
         <SettingsRow
-          label="Prompt"
-          help="Your browser didn't allow copying. Copy this into your agent."
+          label={t("Prompt")}
+          help={t("Your browser didn't allow copying. Copy this into your agent.")}
           stack
         >
           <SettingsTextarea
             readOnly
             rows={4}
             value={prompt}
-            aria-label="Agent prompt"
+            aria-label={t("Agent prompt")}
             onFocus={(event) => event.currentTarget.select()}
           />
         </SettingsRow>
@@ -587,8 +612,8 @@ function AgentGroup() {
           label={<code className="settings-code">aurral_dev_…{key.hint}</code>}
           help={
             key.lastUsedAt
-              ? `Used ${formatRelativeTime(new Date(key.lastUsedAt))}`
-              : `Expires ${formatRelativeTime(new Date(key.expiresAt))}`
+              ? tf("Used {time}", { time: formatRelativeTime(new Date(key.lastUsedAt)) })
+              : tf("Expires {time}", { time: formatRelativeTime(new Date(key.expiresAt)) })
           }
         >
           <button
@@ -597,7 +622,7 @@ function AgentGroup() {
             onClick={() => revoke.mutate(key.id)}
             disabled={revoke.isPending}
           >
-            Revoke
+            {t("Revoke")}
           </button>
         </SettingsRow>
       ))}
@@ -612,7 +637,7 @@ function SafeModeGroup({ list }: { list: PluginList }) {
     mutationFn: (enabled: boolean) =>
       parseResponse(pluginsClient["safe-mode"].$put({ json: { enabled } })),
     onSettled: refresh,
-    onError: () => showError("Couldn't change safe mode"),
+    onError: () => showError(t("Couldn't change safe mode")),
   });
   return (
     <SettingsGroup title="Safe mode">
@@ -621,13 +646,13 @@ function SafeModeGroup({ list }: { list: PluginList }) {
         htmlFor="plugins-safe-mode"
         help={
           list.safeModeForced
-            ? "AURRAL_SAFE_MODE is set, so no plugin runs."
-            : "Runs Aurral with every plugin off. Try it before reporting a bug."
+            ? t("AURRAL_SAFE_MODE is set, so no plugin runs.")
+            : t("Runs Aurral with every plugin off. Try it before reporting a bug.")
         }
       >
         <PillToggle
           id="plugins-safe-mode"
-          aria-label="Safe mode"
+          aria-label={t("Safe mode")}
           checked={list.safeMode}
           disabled={list.safeModeForced}
           onChange={(event) => toggle.mutate(event.target.checked)}
@@ -668,13 +693,13 @@ function PluginTileFooter({
           disabled={updatingAny}
         >
           {busy ? <DotLoader size="xs" label={null} /> : null}
-          Update
+          {t("Update")}
         </button>
       ) : (
         <span className={statusClass}>{statusLabel}</span>
       )}
       <SettingsLink to={`plugins/${plugin.id}`} className="btn btn-secondary btn-sm">
-        Settings
+        {t("Settings")}
       </SettingsLink>
     </div>
   );
@@ -708,7 +733,9 @@ function InstalledPluginTile({
     Boolean(plugin.error),
   );
   const manifest = plugin.manifest;
-  const description = manifest?.description ?? plugin.error ?? "No description.";
+  const description =
+    manifest?.description ??
+    (plugin.error ? translateServerMessage(plugin.error) : t("No description."));
 
   return (
     <article className="plugin-tile">
@@ -747,21 +774,27 @@ function InstalledGrid({ list }: { list: PluginList }) {
     mutationFn: () => parseResponse(pluginsClient.updates.$post()),
     onSuccess: ({ installed }) =>
       showSuccess(
-        installed.length === 1 ? "Updated 1 plugin" : `Updated ${installed.length} plugins`,
+        installed.length === 1
+          ? t("Updated 1 plugin")
+          : tf("Updated {count} plugins", { count: installed.length }),
       ),
-    onError: (error) => showError(errorText(error, "Couldn't update the plugins")),
+    onError: (error) => showError(errorText(error, t("Couldn't update the plugins"))),
     onSettled: refresh,
   });
   const updateOne = useMutation({
     mutationFn: (id: string) => parseResponse(pluginsClient[":id"].update.$post({ param: { id } })),
     onSuccess: ({ installed: [updated] }) =>
-      showSuccess(updated ? `Updated ${updated.id} to ${updated.version}` : "Updated"),
-    onError: (error) => showError(errorText(error, "Couldn't update the plugin")),
+      showSuccess(
+        updated
+          ? tf("Updated {id} to {version}", { id: updated.id, version: updated.version })
+          : t("Updated"),
+      ),
+    onError: (error) => showError(errorText(error, t("Couldn't update the plugin"))),
     onSettled: refresh,
   });
   const checkedNote =
     list.updatesCheckedAt && list.plugins.some((plugin) => plugin.sourceUrl)
-      ? `Checked ${formatRelativeTime(new Date(list.updatesCheckedAt))}`
+      ? tf("Checked {time}", { time: formatRelativeTime(new Date(list.updatesCheckedAt)) })
       : null;
 
   return (
@@ -779,7 +812,7 @@ function InstalledGrid({ list }: { list: PluginList }) {
               disabled={updateAll.isPending || updateOne.isPending}
             >
               {updateAll.isPending ? <DotLoader size="xs" label={null} /> : null}
-              Update {pending}
+              {tf("Update {count}", { count: pending })}
             </button>
           ) : null}
         </>
@@ -812,10 +845,16 @@ function AvailableGrid({ installedIds }: { installedIds: Set<string> }) {
     mutationFn: (id: string) =>
       parseResponse(pluginsClient.catalog.install.$post({ json: { id } })),
     onSuccess: async ({ installed: [done] }) => {
-      if (done) showSuccess(`Installed ${done.id} ${done.version}. Turn it on to use it.`);
+      if (done)
+        showSuccess(
+          tf("Installed {id} {version}. Turn it on to use it.", {
+            id: done.id,
+            version: done.version,
+          }),
+        );
       await refresh();
     },
-    onError: (error) => showError(errorText(error, "Couldn't install the plugin")),
+    onError: (error) => showError(errorText(error, t("Couldn't install the plugin"))),
   });
 
   if (catalog.isPending) {
@@ -823,7 +862,7 @@ function AvailableGrid({ installedIds }: { installedIds: Set<string> }) {
       <SettingsGroup
         title="Available"
         bare
-        actions={<span className="plugins-group-meta">Official plugins</span>}
+        actions={<span className="plugins-group-meta">{t("Official plugins")}</span>}
       >
         <div className="plugins-grid plugins-grid--catalog" aria-busy="true">
           <div className="plugin-tile plugin-tile--placeholder" />
@@ -838,13 +877,13 @@ function AvailableGrid({ installedIds }: { installedIds: Set<string> }) {
       <SettingsGroup
         title="Available"
         bare
-        actions={<span className="plugins-group-meta">Official plugins</span>}
+        actions={<span className="plugins-group-meta">{t("Official plugins")}</span>}
       >
         <div className="plugins-catalog-notice" role="alert">
           <AlertCircle aria-hidden="true" />
-          <span>Couldn&apos;t load official plugins.</span>
+          <span>{t("Couldn't load official plugins.")}</span>
           <button type="button" className="settings-link" onClick={() => void catalog.refetch()}>
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </SettingsGroup>
@@ -858,7 +897,7 @@ function AvailableGrid({ installedIds }: { installedIds: Set<string> }) {
     <SettingsGroup
       title="Available"
       bare
-      actions={<span className="plugins-group-meta">Official plugins</span>}
+      actions={<span className="plugins-group-meta">{t("Official plugins")}</span>}
     >
       <div className="plugins-grid plugins-grid--catalog">
         {available.map((entry) => {
@@ -885,7 +924,7 @@ function AvailableGrid({ installedIds }: { installedIds: Set<string> }) {
                   disabled={install.isPending}
                 >
                   {busy ? <DotLoader size="xs" label={null} /> : null}
-                  Install
+                  {t("Install")}
                 </button>
               </div>
             </article>
@@ -918,7 +957,7 @@ export function PluginsSection() {
             aria-expanded={linkOpen}
             onClick={() => setLinkOpen((open) => !open)}
           >
-            Install from link
+            {t("Install from link")}
           </button>
           <a
             className="btn btn-ghost btn-sm plugins-bar-actions__community"
@@ -926,7 +965,7 @@ export function PluginsSection() {
             target="_blank"
             rel="noreferrer"
           >
-            Community
+            {t("Community")}
             <ExternalLink aria-hidden="true" />
           </a>
         </div>
@@ -934,13 +973,13 @@ export function PluginsSection() {
     >
       {plugins.isError ? (
         <SettingsNote tone="warning">
-          Couldn&apos;t load plugins. Refresh the page to retry.
+          {t("Couldn't load plugins. Refresh the page to retry.")}
         </SettingsNote>
       ) : null}
       {list ? (
         <>
           {list.safeMode ? (
-            <SettingsNote tone="warning">Safe mode is on. No plugin runs.</SettingsNote>
+            <SettingsNote tone="warning">{t("Safe mode is on. No plugin runs.")}</SettingsNote>
           ) : null}
           {linkOpen ? <InstallGroup list={list} /> : null}
           {list.plugins.length ? <InstalledGrid list={list} /> : null}
