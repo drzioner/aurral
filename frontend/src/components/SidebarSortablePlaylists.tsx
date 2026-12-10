@@ -52,7 +52,7 @@ function SidebarPlaylistRow({
       ) : (
         <span className="sidebar-player__copy">
           <span className="sidebar-player__title">{entry.name}</span>
-          <span className="sidebar-player__subtitle">{entry.kind}</span>
+          <span className="sidebar-player__subtitle">{t(entry.kind)}</span>
         </span>
       )}
     </RouteLink>
