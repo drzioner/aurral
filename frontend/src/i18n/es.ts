@@ -1,6 +1,93 @@
 // Spanish strings, keyed by the English text the interface already uses.
 // A missing key falls back to English, so new English copy never breaks the UI.
 export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
+  "Unavailable while more than one user exists.": "No disponible mientras haya más de un usuario.",
+  "Unavailable because the only user isn't an admin.":
+    "No disponible porque el único usuario no es administrador.",
+  "Unavailable because the local IPv4 network couldn't be determined.":
+    "No disponible porque no se pudo determinar la red IPv4 local.",
+  "Unavailable until onboarding is finished.":
+    "No disponible hasta que termine la configuración inicial.",
+  "Couldn't check auto-login status.":
+    "No se pudo comprobar el estado del inicio de sesión automático.",
+  "This device signs in automatically as the only admin.":
+    "Este dispositivo inicia sesión automáticamente como el único administrador.",
+  "The only admin signs in automatically on the trusted local network.":
+    "El único administrador inicia sesión automáticamente en la red local de confianza.",
+  "Signs in the only admin on the trusted local network. Adding another user turns it off.":
+    "Inicia sesión como el único administrador en la red local de confianza. Añadir otro usuario desactiva esta opción.",
+  "Unavailable.": "No disponible.",
+  "Users sign in after linking Google in their":
+    "Los usuarios pueden iniciar sesión tras vincular Google en su",
+  ". Google can't create accounts or change roles.":
+    ". Google no puede crear cuentas ni cambiar roles.",
+  Enabled: "Activado",
+  "Create one in": "Crea uno en",
+  "Google Cloud Console": "Google Cloud Console",
+  "and add the redirect URI below as an authorized redirect URI.":
+    "y añade la URI de redirección de abajo como URI de redirección autorizada.",
+  "OAuth client": "Cliente OAuth",
+  "Client ID": "ID de cliente",
+  "Client secret": "Secreto de cliente",
+  "Redirect URI": "URI de redirección",
+  Usually: "Normalmente",
+  "Default permissions": "Permisos predeterminados",
+  "New users": "Usuarios nuevos",
+  "New accounts start with these, including SSO and proxy sign-ins. Existing users keep theirs.":
+    "Las cuentas nuevas comienzan con estos permisos, incluidos los accesos por SSO y proxy. Los usuarios existentes conservan los suyos.",
+  "Add user": "Añadir usuario",
+  "Loading users…": "Cargando usuarios…",
+  "Couldn't load users.": "No se pudieron cargar los usuarios.",
+  "No users yet.": "Todavía no hay usuarios.",
+  "Aurral Connect goes offline, so {address} stops working.":
+    "Aurral Connect se desconecta, por lo que {address} deja de funcionar.",
+  "its address": "su dirección",
+  "Friends stop working, nobody can publish new playlists, and aurral.org sign-in turns off.":
+    "Las amistades dejan de funcionar, nadie puede publicar listas nuevas y se desactiva el inicio de sesión con aurral.org.",
+  "1 user has no local password and won't be able to sign in until you set one for them.":
+    "Un usuario no tiene contraseña local y no podrá iniciar sesión hasta que le asignes una.",
+  "{count} users have no local password and won't be able to sign in until you set one for them.":
+    "{count} usuarios no tienen contraseña local y no podrán iniciar sesión hasta que les asignes una.",
+  "People with local passwords can still sign in at home.":
+    "Las personas con contraseñas locales aún pueden iniciar sesión en casa.",
+  "Sign-in & access": "Inicio de sesión y acceso",
+  "Local network auto-login": "Inicio de sesión automático en la red local",
+  "Allow aurral.org accounts": "Permitir cuentas de aurral.org",
+  "Set a local password in Profile before turning this off.":
+    "Establece una contraseña local en Perfil antes de desactivar esta opción.",
+  "People here can link a free aurral.org account for sign-in, friends, public playlists, and Connect. Turning this off also takes Connect offline.":
+    "Los usuarios pueden vincular una cuenta gratuita de aurral.org para iniciar sesión, gestionar amistades, publicar listas y usar Connect. Desactivar esta opción también desconecta Connect.",
+  "Turn off aurral.org accounts?": "¿Desactivar las cuentas de aurral.org?",
+  Admin: "Administrador",
+  User: "Usuario",
+  Suspended: "Suspendido",
+  Disabled: "Desactivado",
+  "Access playlists": "Acceder a listas de reproducción",
+  "Add artist": "Añadir artista",
+  "Add album": "Añadir álbum",
+  "Change artist monitoring": "Cambiar el seguimiento de artistas",
+  "Delete artists": "Eliminar artistas",
+  "Delete albums": "Eliminar álbumes",
+  "Delete tracks": "Eliminar pistas",
+  "User created. Local-network auto-login was disabled.":
+    "Usuario creado. Se desactivó el inicio de sesión automático en la red local.",
+  "User created": "Usuario creado",
+  "Failed to create user": "No se pudo crear el usuario",
+  "Create user": "Crear usuario",
+  "User updated": "Usuario actualizado",
+  "Failed to update": "No se pudo actualizar",
+  "Permanently delete {username}?": "¿Eliminar permanentemente a {username}?",
+  "User deleted": "Usuario eliminado",
+  "Failed to delete": "No se pudo eliminar",
+  Role: "Rol",
+  "Set by your identity provider.": "Establecido por tu proveedor de identidad.",
+  "Suspended or disabled users can't sign in or run scheduled flows.":
+    "Los usuarios suspendidos o desactivados no pueden iniciar sesión ni ejecutar flujos programados.",
+  "Leave blank to keep the current password.":
+    "Deja este campo vacío para conservar la contraseña actual.",
+  "Listening history": "Historial de escucha",
+  "Deleting…": "Eliminando…",
+  "Delete user": "Eliminar usuario",
   Discover: "Descubrir",
   Library: "Biblioteca",
   Flows: "Flujos",

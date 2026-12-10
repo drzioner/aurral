@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { t, tf } from "../../../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { parseResponse } from "hono/client";
 import { ConfirmModal } from "../../../components/ConfirmModal";
@@ -31,31 +32,33 @@ type AutoLoginStatus = NonNullable<
 >["localNetworkBypass"];
 
 const AUTO_LOGIN_UNAVAILABLE: Partial<Record<string, string>> = {
-  not_single_user: "Unavailable while more than one user exists.",
-  sole_user_not_admin: "Unavailable because the only user isn't an admin.",
-  not_trusted_network: "Unavailable because the local IPv4 network couldn't be determined.",
-  not_onboarded: "Unavailable until onboarding is finished.",
+  not_single_user: t("Unavailable while more than one user exists."),
+  sole_user_not_admin: t("Unavailable because the only user isn't an admin."),
+  not_trusted_network: t("Unavailable because the local IPv4 network couldn't be determined."),
+  not_onboarded: t("Unavailable until onboarding is finished."),
 };
 
 function autoLoginState(status: AutoLoginStatus) {
-  if (!status) return { help: "Couldn't check auto-login status.", canToggle: false };
+  if (!status) return { help: t("Couldn't check auto-login status."), canToggle: false };
   if (status.active) {
-    return { help: "This device signs in automatically as the only admin.", canToggle: true };
+    return { help: t("This device signs in automatically as the only admin."), canToggle: true };
   }
   if (status.enabled) {
     return {
-      help: "The only admin signs in automatically on the trusted local network.",
+      help: t("The only admin signs in automatically on the trusted local network."),
       canToggle: true,
     };
   }
   if (status.reason === "disabled") {
     return {
-      help: "Signs in the only admin on the trusted local network. Adding another user turns it off.",
+      help: t(
+        "Signs in the only admin on the trusted local network. Adding another user turns it off.",
+      ),
       canToggle: true,
     };
   }
   return {
-    help: AUTO_LOGIN_UNAVAILABLE[status.reason ?? ""] ?? "Unavailable.",
+    help: AUTO_LOGIN_UNAVAILABLE[status.reason ?? ""] ?? t("Unavailable."),
     canToggle: false,
   };
 }
@@ -89,19 +92,19 @@ function GooglePage() {
       <SettingsGroup
         note={
           <>
-            Users sign in after linking Google in their{" "}
+            {t("Users sign in after linking Google in their")}{" "}
             <SettingsLink to="profile" className="settings-link">
-              Profile
+              {t("Profile")}
             </SettingsLink>
-            . Google can&apos;t create accounts or change roles.
+            {t(". Google can't create accounts or change roles.")}
           </>
         }
       >
-        <SettingsRow label="Enabled" htmlFor="users-google-enabled">
+        <SettingsRow label={t("Enabled")} htmlFor="users-google-enabled">
           <PillToggle
             id="users-google-enabled"
             checked={google.enabled === true}
-            aria-label="Enabled"
+            aria-label={t("Enabled")}
             onChange={(event) => update({ enabled: event.target.checked })}
           />
         </SettingsRow>
@@ -110,7 +113,7 @@ function GooglePage() {
         title="OAuth client"
         note={
           <>
-            Create one in{" "}
+            {t("Create one in")}{" "}
             <a
               href="https://console.cloud.google.com/apis/credentials"
               target="_blank"
@@ -119,21 +122,21 @@ function GooglePage() {
             >
               Google Cloud Console
             </a>{" "}
-            and add the redirect URI below as an authorized redirect URI.
+            {t("and add the redirect URI below as an authorized redirect URI.")}
           </>
         }
       >
-        <SettingsRow label="Client ID" htmlFor="users-google-client-id">
+        <SettingsRow label={t("Client ID")} htmlFor="users-google-client-id">
           <SettingsInput
             id="users-google-client-id"
             type="text"
-            placeholder="123456789-abcdefg.apps.googleusercontent.com"
+            placeholder={"123456789-abcdefg.apps.googleusercontent.com"}
             autoComplete="off"
             value={google.clientId || ""}
             onChange={(event) => update({ clientId: event.target.value })}
           />
         </SettingsRow>
-        <SettingsRow label="Client secret" htmlFor="users-google-client-secret">
+        <SettingsRow label={t("Client secret")} htmlFor="users-google-client-secret">
           <SettingsInput
             id="users-google-client-secret"
             type="password"
@@ -143,11 +146,11 @@ function GooglePage() {
           />
         </SettingsRow>
         <SettingsRow
-          label="Redirect URI"
+          label={t("Redirect URI")}
           htmlFor="users-google-redirect-uri"
           help={
             <>
-              Usually <span className="settings-code">{googleCallbackUrl()}</span>
+              {t("Usually")} <span className="settings-code">{googleCallbackUrl()}</span>
             </>
           }
         >
@@ -173,7 +176,9 @@ function DefaultPermissionsPage() {
     <SettingsPage title="Default permissions" back="Users">
       <PermissionsGroup
         title="New users"
-        note="New accounts start with these, including SSO and proxy sign-ins. Existing users keep theirs."
+        note={t(
+          "New accounts start with these, including SSO and proxy sign-ins. Existing users keep theirs.",
+        )}
         permissions={{ ...GRANULAR_PERMISSIONS, ...settings.security.defaultPermissions }}
         onChange={(defaultPermissions) => void saveSecurity({ defaultPermissions })}
       />
@@ -189,7 +194,7 @@ function UsersGroup({ users }: { users: ReturnType<typeof useSettingsUsers> }) {
       title="Users"
       actions={
         <SettingsLink to="users/new" className="btn btn-secondary btn-sm">
-          Add user
+          {t("Add user")}
         </SettingsLink>
       }
     >
@@ -212,22 +217,22 @@ function UsersListBody({
   if (users.isPending) {
     return (
       <p className="settings-loading">
-        <DotLoader size="sm" label={null} /> Loading users…
+        <DotLoader size="sm" label={null} /> {t("Loading users…")}
       </p>
     );
   }
   if (users.isError) {
     return (
       <SettingsNote tone="warning">
-        Couldn&apos;t load users.{" "}
+        {t("Couldn't load users.")}{" "}
         <button type="button" className="settings-link" onClick={() => users.refetch()}>
-          Try again
+          {t("Try again")}
         </button>
       </SettingsNote>
     );
   }
   if (users.data.length === 0) {
-    return <p className="settings-group__note">No users yet.</p>;
+    return <p className="settings-group__note">{t("No users yet.")}</p>;
   }
   return (
     <>
@@ -250,18 +255,26 @@ function buildDisableAccountsConfirmBody(
 ) {
   const parts: string[] = [];
   if (connectHost || !connectLoaded) {
-    parts.push(`Aurral Connect goes offline, so ${connectHost ?? "its address"} stops working.`);
+    parts.push(
+      tf("Aurral Connect goes offline, so {address} stops working.", {
+        address: connectHost ?? t("its address"),
+      }),
+    );
   }
   parts.push(
-    "Friends stop working, nobody can publish new playlists, and aurral.org sign-in turns off.",
+    t("Friends stop working, nobody can publish new playlists, and aurral.org sign-in turns off."),
   );
   if (otherHubOnlyCount > 0) {
-    const label = otherHubOnlyCount === 1 ? "1 user has" : `${otherHubOnlyCount} users have`;
     parts.push(
-      `${label} no local password and won't be able to sign in until you set one for them.`,
+      otherHubOnlyCount === 1
+        ? t("1 user has no local password and won't be able to sign in until you set one for them.")
+        : tf(
+            "{count} users have no local password and won't be able to sign in until you set one for them.",
+            { count: otherHubOnlyCount },
+          ),
     );
   } else {
-    parts.push("People with local passwords can still sign in at home.");
+    parts.push(t("People with local passwords can still sign in at home."));
   }
   return parts.join(" ");
 }
@@ -325,31 +338,37 @@ function SignInAndAccessGroup({ users }: { users: ReturnType<typeof useSettingsU
 
   return (
     <SettingsGroup title="Sign-in & access">
-      <SettingsRow label="Local network auto-login" htmlFor="users-auto-login" help={autoLoginHelp}>
+      <SettingsRow
+        label={t("Local network auto-login")}
+        htmlFor="users-auto-login"
+        help={autoLoginHelp}
+      >
         <PillToggle
           id="users-auto-login"
           checked={settings.security.localNetworkBypass.enabled === true}
           disabled={!canToggleAutoLogin}
-          aria-label="Local network auto-login"
+          aria-label={t("Local network auto-login")}
           onChange={(event) =>
             void saveSecurity({ localNetworkBypass: { enabled: event.target.checked } })
           }
         />
       </SettingsRow>
       <SettingsRow
-        label="Allow aurral.org accounts"
+        label={t("Allow aurral.org accounts")}
         htmlFor="users-aurral-accounts"
         help={
           lockAccountsOn
-            ? "Set a local password in Profile before turning this off."
-            : "People here can link a free aurral.org account for sign-in, friends, public playlists, and Connect. Turning this off also takes Connect offline."
+            ? t("Set a local password in Profile before turning this off.")
+            : t(
+                "People here can link a free aurral.org account for sign-in, friends, public playlists, and Connect. Turning this off also takes Connect offline.",
+              )
         }
       >
         <PillToggle
           id="users-aurral-accounts"
           checked={accountsOn}
           disabled={saving || lockAccountsOn}
-          aria-label="Allow aurral.org accounts"
+          aria-label={t("Allow aurral.org accounts")}
           onChange={(event) => {
             if (!event.target.checked && needsConfirmOff) {
               setConfirmOff(true);
@@ -368,10 +387,10 @@ function SignInAndAccessGroup({ users }: { users: ReturnType<typeof useSettingsU
       ) : null}
       <ConfirmModal
         open={confirmOff}
-        title="Turn off aurral.org accounts?"
+        title={t("Turn off aurral.org accounts?")}
         body={confirmBody}
-        confirmLabel="Turn off"
-        busyLabel="Turning off…"
+        confirmLabel={t("Turn off")}
+        busyLabel={t("Turning off…")}
         tone="danger"
         busy={saving}
         onCancel={() => setConfirmOff(false)}
@@ -399,7 +418,7 @@ export function UsersSection() {
       return (
         <SettingsPage title="User" back="Users">
           <p className="settings-loading">
-            <DotLoader size="sm" label={null} /> Loading…
+            <DotLoader size="sm" label={null} /> {t("Loading…")}
           </p>
         </SettingsPage>
       );

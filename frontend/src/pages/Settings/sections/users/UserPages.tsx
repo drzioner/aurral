@@ -16,6 +16,8 @@ import { useServerSettings } from "../../SettingsProviders";
 import { useSettingsRoute } from "../../../../navigation/settingsRoute";
 import { SettingsActions, SettingsGroup, SettingsPage, SettingsRow } from "../../SettingsLayout";
 import { readApiError } from "../../../../utils/api/errors.ts";
+import { t, tf } from "../../../../i18n";
+import { translateServerMessage } from "../../../../i18n/serverMessages.ts";
 
 type Permissions = typeof GRANULAR_PERMISSIONS;
 
@@ -31,9 +33,9 @@ const isUserStatus = (value: string): value is keyof typeof USER_STATUSES =>
 export function describeUser(user: SettingsUser) {
   let statusLabel: string | null = null;
   if (user.status !== "active") {
-    statusLabel = isUserStatus(user.status) ? USER_STATUSES[user.status] : user.status;
+    statusLabel = isUserStatus(user.status) ? t(USER_STATUSES[user.status]) : user.status;
   }
-  return [user.role === "admin" ? "Admin" : "User", statusLabel].filter(Boolean).join(" · ");
+  return [user.role === "admin" ? t("Admin") : t("User"), statusLabel].filter(Boolean).join(" · ");
 }
 
 function formatListenHistory({ listenHistory: { listenbrainz, koito } }: SettingsUser) {
@@ -61,11 +63,11 @@ export function PermissionsGroup({
   return (
     <SettingsGroup title={title} note={note}>
       {granularPerms.map(({ key, label }) => (
-        <SettingsRow key={key} label={label} htmlFor={`${id}-${key}`}>
+        <SettingsRow key={key} label={t(label)} htmlFor={`${id}-${key}`}>
           <PillToggle
             id={`${id}-${key}`}
             checked={permissions[key]}
-            aria-label={label}
+            aria-label={t(label)}
             onChange={(event) => onChange({ ...permissions, [key]: event.target.checked })}
           />
         </SettingsRow>
@@ -98,13 +100,17 @@ export function NewUserPage() {
     try {
       await createUser({ username: username.trim(), password, role: "user", permissions });
       showSuccess(
-        disablesAutoLogin ? "User created. Local-network auto-login was disabled." : "User created",
+        disablesAutoLogin
+          ? t("User created. Local-network auto-login was disabled.")
+          : t("User created"),
       );
       route.back();
       void fetchSettings();
     } catch (err) {
       const failure = readApiError(err);
-      showError(failure.error || failure.text || "Failed to create user");
+      showError(
+        translateServerMessage(failure.error || failure.text || t("Failed to create user")),
+      );
     } finally {
       setCreating(false);
     }
@@ -114,7 +120,7 @@ export function NewUserPage() {
     <SettingsPage title="Add user" back="Users">
       <form onSubmit={handleSubmit}>
         <SettingsGroup>
-          <SettingsRow label="Username" htmlFor={`${formId}-username`}>
+          <SettingsRow label={t("Username")} htmlFor={`${formId}-username`}>
             <SettingsInput
               id={`${formId}-username`}
               type="text"
@@ -123,7 +129,7 @@ export function NewUserPage() {
               onChange={(event) => setUsername(event.target.value)}
             />
           </SettingsRow>
-          <SettingsRow label="Password" htmlFor={`${formId}-password`}>
+          <SettingsRow label={t("Password")} htmlFor={`${formId}-password`}>
             <SettingsInput
               id={`${formId}-password`}
               type="password"
@@ -137,7 +143,7 @@ export function NewUserPage() {
           <SettingsActions>
             <button type="submit" className="btn btn-primary btn-sm" disabled={!ready || creating}>
               {creating ? <DotLoader size="xs" label={null} /> : null}
-              Create user
+              {t("Create user")}
             </button>
           </SettingsActions>
         </PermissionsGroup>
@@ -176,13 +182,13 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
         if (!isReauthRequiredError(err) || !(await promptReauth(err))) throw err;
         await apply();
       }
-      showSuccess("User updated");
+      showSuccess(t("User updated"));
       route.back();
       void fetchSettings();
     } catch (err) {
       if (!isReauthRequiredError(err)) {
         const failure = readApiError(err);
-        showError(failure.error || failure.text || "Failed to update");
+        showError(translateServerMessage(failure.error || failure.text || t("Failed to update")));
       }
     } finally {
       setSaving(false);
@@ -190,15 +196,15 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Permanently delete ${user.username}?`)) return;
+    if (!window.confirm(tf("Permanently delete {username}?", { username: user.username }))) return;
     setDeleting(true);
     try {
       await deleteUser(user.id);
-      showSuccess("User deleted");
+      showSuccess(t("User deleted"));
       route.back();
       void fetchSettings();
     } catch (err) {
-      showError(readApiError(err).error || "Failed to delete");
+      showError(translateServerMessage(readApiError(err).error || t("Failed to delete")));
     } finally {
       setDeleting(false);
     }
@@ -209,17 +215,19 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
       <form onSubmit={handleSubmit}>
         <SettingsGroup>
           <SettingsRow
-            label="Role"
-            help={user.roleSource === "oidc" ? "Set by your identity provider." : undefined}
+            label={t("Role")}
+            help={user.roleSource === "oidc" ? t("Set by your identity provider.") : undefined}
           >
-            <span className="settings-row__value">{user.role === "admin" ? "Admin" : "User"}</span>
+            <span className="settings-row__value">
+              {user.role === "admin" ? t("Admin") : t("User")}
+            </span>
           </SettingsRow>
           <SettingsRow
-            label="Status"
+            label={t("Status")}
             htmlFor={`${formId}-status`}
             help={
               status !== "active"
-                ? "Suspended or disabled users can't sign in or run scheduled flows."
+                ? t("Suspended or disabled users can't sign in or run scheduled flows.")
                 : undefined
             }
           >
@@ -227,13 +235,16 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
               id={`${formId}-status`}
               value={status}
               onChange={setStatus}
-              options={Object.entries(USER_STATUSES).map(([value, label]) => ({ value, label }))}
+              options={Object.entries(USER_STATUSES).map(([value, label]) => ({
+                value,
+                label: t(label),
+              }))}
             />
           </SettingsRow>
           <SettingsRow
-            label="New password"
+            label={t("New password")}
             htmlFor={`${formId}-password`}
-            help="Leave blank to keep the current password."
+            help={t("Leave blank to keep the current password.")}
           >
             <SettingsInput
               id={`${formId}-password`}
@@ -244,7 +255,7 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
             />
           </SettingsRow>
           {listenHistory ? (
-            <SettingsRow label="Listening history">
+            <SettingsRow label={t("Listening history")}>
               <span className="settings-row__value">{listenHistory}</span>
             </SettingsRow>
           ) : null}
@@ -253,7 +264,7 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
           <SettingsActions>
             <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
               {saving ? <DotLoader size="xs" label={null} /> : null}
-              Save
+              {t("Save")}
             </button>
           </SettingsActions>
         </PermissionsGroup>
@@ -266,7 +277,7 @@ export function EditUserPage({ user }: { user: SettingsUser }) {
                 onClick={handleDelete}
                 disabled={deleting}
               >
-                {deleting ? "Deleting…" : "Delete user"}
+                {deleting ? t("Deleting…") : t("Delete user")}
               </button>
             </SettingsActions>
           </SettingsGroup>
