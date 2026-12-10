@@ -216,6 +216,8 @@ export const SPANISH_STRINGS: Readonly<Record<string, string>> = {
   "Player panel": "Panel del reproductor",
   "Add friends": "Añadir amigos",
   "Close panel": "Cerrar el panel",
+  "Show player": "Mostrar reproductor",
+  "Controlling {name}": "Controlando {name}",
   "Nothing playing": "Nada en reproducción",
   "Now playing": "En reproducción",
   "Playing from": "Reproduciendo desde",

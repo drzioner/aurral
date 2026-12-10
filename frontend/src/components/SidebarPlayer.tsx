@@ -1,5 +1,6 @@
 import { useState, type SyntheticEvent } from "react";
 import { useAudioConnect, useAudioQueue } from "../contexts/audioQueueContext";
+import { t, tf } from "../i18n";
 import ArtworkImage from "./ArtworkImage";
 import PlayerDevicesButton from "./PlayerDevicesButton";
 import { PlayerMiniProgress } from "./PlayerProgress";
@@ -79,7 +80,7 @@ function SidebarPlayerLabel({
   title: string;
   artist?: string | null;
 }) {
-  if (iconsOnly) return <span className="sidebar-tooltip">Show player</span>;
+  if (iconsOnly) return <span className="sidebar-tooltip">{t("Show player")}</span>;
   return (
     <span className="sidebar-player__copy">
       <span className="sidebar-player__title">{title}</span>
@@ -92,11 +93,14 @@ function sidebarPlayerCopy(
   currentTrack: ReturnType<typeof useAudioQueue>["currentTrack"],
   controlledName: string | null,
 ) {
-  const title = currentTrack?.title || "Nothing playing";
-  const subtitle = controlledName ? `Controlling ${controlledName}` : currentTrack?.artist;
-  let openLabel = "Show player";
-  if (controlledName) openLabel = `Show player: Controlling ${controlledName}`;
-  else if (currentTrack) openLabel = `Show player: ${title}`;
+  const title = currentTrack?.title || t("Nothing playing");
+  const subtitle = controlledName
+    ? tf("Controlling {name}", { name: controlledName })
+    : currentTrack?.artist;
+  let openLabel = t("Show player");
+  if (controlledName)
+    openLabel = `${openLabel}: ${tf("Controlling {name}", { name: controlledName })}`;
+  else if (currentTrack) openLabel = `${openLabel}: ${title}`;
   return { title, subtitle, openLabel };
 }
 
