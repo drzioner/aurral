@@ -43,6 +43,7 @@ import { useAudioConnect, useAudioQueue, useAudioVolume } from "../contexts/audi
 import { useToast } from "../contexts/ToastContext.tsx";
 import { useAuth } from "../contexts/AuthContext.tsx";
 import { useLounge } from "../contexts/LoungeContext.tsx";
+import { t, tf } from "../i18n/index.ts";
 import { usePlayerFavorite } from "../hooks/usePlayerFavorite.ts";
 import Tooltip from "./Tooltip";
 import TooltipButton from "./TooltipButton";
@@ -94,7 +95,7 @@ function PreviewDownloadButton({
   const busy = sending || isTrackDownloading(payload);
   const label = busy
     ? trackDownloadActionLabel(sending ? "submitting" : "downloading")
-    : "Download full track";
+    : t("Download full track");
   return (
     <TooltipButton
       className={className}
@@ -143,8 +144,8 @@ function PlayerVolumeControl() {
     const nextVolume = Math.min(Math.max(Number(event.target.value) || 0, 0), 100);
     setVolume(nextVolume / 100);
   };
-  let muteLabel = "Volume controlled on device";
-  if (canSetVolume) muteLabel = volumePercent <= 0 ? "Unmute" : "Mute";
+  let muteLabel = t("Volume controlled on device");
+  if (canSetVolume) muteLabel = volumePercent <= 0 ? t("Unmute") : t("Mute");
   const muteTitle = canSetVolume ? `${muteLabel} (${PLAYER_SHORTCUTS.mute.label})` : muteLabel;
   return (
     <>
@@ -173,7 +174,7 @@ function PlayerVolumeControl() {
         onChange={handleVolumeChange}
         className="volume-slider global-player__volume"
         style={{ "--volume-percent": `${volumePercent}%` }}
-        aria-label={canSetVolume ? "Volume" : "Volume controlled on device"}
+        aria-label={canSetVolume ? t("Volume") : t("Volume controlled on device")}
       />
     </>
   );
@@ -244,7 +245,11 @@ function MinimizeArtButton({
   children: ReactNode;
 }) {
   return (
-    <TooltipButton label="Minimize player" onClick={onMinimize} className="global-player__minimize">
+    <TooltipButton
+      label={t("Minimize player")}
+      onClick={onMinimize}
+      className="global-player__minimize"
+    >
       {children}
       <span className="player-art-hover" aria-hidden="true">
         <ChevronLeft />
@@ -267,7 +272,7 @@ function EmptyLoungeActions({
     <>
       {showOpen && onOpenLounge ? (
         <button type="button" className="btn btn-secondary btn-xs" onClick={onOpenLounge}>
-          Open Lounge
+          {t("Open Lounge")}
         </button>
       ) : null}
       <button
@@ -276,7 +281,7 @@ function EmptyLoungeActions({
         disabled={busy}
         onClick={() => void (isHost ? endLounge() : leaveLounge())}
       >
-        {isHost ? "End" : "Leave"}
+        {isHost ? t("End") : t("Leave")}
       </button>
     </>
   );
@@ -286,10 +291,10 @@ function formatEmptyBarTitle(
   lounge: ReturnType<typeof useLounge>["lounge"],
   role: ReturnType<typeof useLounge>["role"],
 ) {
-  if (!lounge) return "Nothing playing";
-  const name = role === "host" ? "Lounge" : `${lounge.hostName}'s Lounge`;
+  if (!lounge) return t("Nothing playing");
+  const name = role === "host" ? t("Lounge") : tf("{name}'s Lounge", { name: lounge.hostName });
   const status =
-    lounge.playback.currentTrack && lounge.playback.isPlaying ? "listening" : "in room";
+    lounge.playback.currentTrack && lounge.playback.isPlaying ? t("listening") : t("in room");
   return `${name} · ${lounge.participants.length} ${status}`;
 }
 
@@ -306,13 +311,15 @@ function EmptyPlayerBar({
   const { otherDevices, controlledDevice } = useAudioConnect();
   const { lounge, role } = useLounge();
   const connectable = Boolean(otherDevices.length || controlledDevice || queueElsewhere || lounge);
-  const remoteLabel = controlledDevice ? `Controlling ${controlledDevice.name}` : null;
+  const remoteLabel = controlledDevice
+    ? tf("Controlling {name}", { name: controlledDevice.name })
+    : null;
   const barTitle = formatEmptyBarTitle(lounge, role);
   return (
     <div
       className={`global-player global-player--empty${connectable ? " global-player--connectable" : ""}${minimizedClass}`}
       role="region"
-      aria-label="Global audio player"
+      aria-label={t("Global audio player")}
     >
       {connectable ? (
         <div className="global-player__mini global-player__mini--empty">
@@ -321,7 +328,7 @@ function EmptyPlayerBar({
               type="button"
               className="global-player__mini-open"
               onClick={onOpenLounge}
-              aria-label="Open Lounge"
+              aria-label={t("Open Lounge")}
             >
               <span className="global-player__art global-player__art--mini" aria-hidden="true">
                 <Music />
@@ -368,7 +375,7 @@ function EmptyPlayerBar({
             <TooltipButton
               tooltipPlacement="top"
               disabled
-              label="Previous track"
+              label={t("Previous track")}
               className="btn btn-secondary btn-sm btn-icon global-player__control"
             >
               <SkipBack className="artist-icon-sm" />
@@ -376,7 +383,7 @@ function EmptyPlayerBar({
             <TooltipButton
               tooltipPlacement="top"
               disabled
-              label="Play"
+              label={t("Play")}
               className="btn btn-accent btn-sm btn-icon global-player__control global-player__control--primary"
             >
               <Play className="artist-icon-sm" />
@@ -384,7 +391,7 @@ function EmptyPlayerBar({
             <TooltipButton
               tooltipPlacement="top"
               disabled
-              label="Next track"
+              label={t("Next track")}
               className="btn btn-secondary btn-sm btn-icon global-player__control"
             >
               <SkipForward className="artist-icon-sm" />
@@ -488,11 +495,11 @@ function MiniPlayerBar({
   const { controlledDevice } = useAudioConnect();
   const playing = isPlaying || isStarting;
   const PlayPauseIcon = playing ? Pause : Play;
-  let subtitle = [currentTrack.isPreview ? "Preview" : "", artistLabel, albumLabel]
+  let subtitle = [currentTrack.isPreview ? t("Preview") : "", artistLabel, albumLabel]
     .filter(Boolean)
     .join(" · ");
   if (playbackError) subtitle = playbackError;
-  else if (controlledDevice) subtitle = `Controlling ${controlledDevice.name}`;
+  else if (controlledDevice) subtitle = tf("Controlling {name}", { name: controlledDevice.name });
   return (
     <div className="global-player__mini">
       <PlayerMiniProgress />
@@ -502,7 +509,7 @@ function MiniPlayerBar({
         onClick={onOpenSheet}
         aria-haspopup="dialog"
         aria-expanded={sheetOpen}
-        aria-label={`Open now playing: ${currentTrack.title}`}
+        aria-label={tf("Open now playing: {title}", { title: currentTrack.title ?? "" })}
       >
         {artworkNode}
         <span className="global-player__mini-copy">
@@ -520,7 +527,7 @@ function MiniPlayerBar({
         className="global-player__mini-control"
         onClick={onTogglePlayPause}
         aria-busy={isLoading || undefined}
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? t("Pause") : t("Play")}
       >
         <PlayPauseIcon aria-hidden="true" />
       </button>
@@ -528,7 +535,7 @@ function MiniPlayerBar({
         type="button"
         className="global-player__mini-control"
         onClick={onPlayNext}
-        aria-label="Next track"
+        aria-label={t("Next track")}
       >
         <SkipForward aria-hidden="true" />
       </button>
@@ -563,7 +570,7 @@ function NowPlayingSheetBodyStage({
     <button
       type="button"
       className="now-playing__art-button"
-      aria-label="Show lyrics"
+      aria-label={t("Show lyrics")}
       onClick={onShowLyrics}
     >
       {artworkNode}
@@ -574,7 +581,11 @@ function NowPlayingSheetBodyStage({
 function NowPlayingRemoteNotice() {
   const { controlledDevice } = useAudioConnect();
   if (!controlledDevice) return null;
-  return <p className="now-playing__remote">Controlling {controlledDevice.name}</p>;
+  return (
+    <p className="now-playing__remote">
+      {tf("Controlling {name}", { name: controlledDevice.name })}
+    </p>
+  );
 }
 
 function NowPlayingSheetMeta({
@@ -598,7 +609,7 @@ function NowPlayingSheetMeta({
   savePayload: SavePayload;
   onCloseSheet: () => void;
 }) {
-  const favoriteLabel = favorite?.active ? "Remove from favorites" : "Add to favorites";
+  const favoriteLabel = favorite?.active ? t("Remove from favorites") : t("Add to favorites");
   return (
     <div className="now-playing__meta">
       <div className="now-playing__title-row">
@@ -678,7 +689,7 @@ function NowPlayingSheetControls({
         className={`now-playing__control now-playing__control--toggle${isShuffleEnabled ? " is-active" : ""}`}
         onClick={onToggleShuffle}
         aria-pressed={isShuffleEnabled}
-        aria-label={isShuffleEnabled ? "Disable shuffle" : "Enable shuffle"}
+        aria-label={isShuffleEnabled ? t("Disable shuffle") : t("Enable shuffle")}
       >
         <Shuffle aria-hidden="true" />
       </button>
@@ -686,7 +697,7 @@ function NowPlayingSheetControls({
         type="button"
         className="now-playing__control"
         onClick={onPlayPrevious}
-        aria-label="Previous track"
+        aria-label={t("Previous track")}
       >
         <SkipBack aria-hidden="true" />
       </button>
@@ -695,7 +706,7 @@ function NowPlayingSheetControls({
         className="now-playing__control now-playing__control--primary"
         onClick={onTogglePlayPause}
         aria-busy={isLoading || undefined}
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? t("Pause") : t("Play")}
       >
         <PlayPauseIcon aria-hidden="true" />
       </button>
@@ -703,7 +714,7 @@ function NowPlayingSheetControls({
         type="button"
         className="now-playing__control"
         onClick={onPlayNext}
-        aria-label="Next track"
+        aria-label={t("Next track")}
       >
         <SkipForward aria-hidden="true" />
       </button>
@@ -712,7 +723,7 @@ function NowPlayingSheetControls({
         className={`now-playing__control now-playing__control--toggle${repeatMode !== "off" ? " is-active" : ""}`}
         onClick={onToggleRepeat}
         aria-pressed={repeatMode !== "off"}
-        aria-label={REPEAT_LABELS[repeatMode]}
+        aria-label={t(REPEAT_LABELS[repeatMode])}
       >
         {repeatMode === "one" ? <Repeat1 aria-hidden="true" /> : <Repeat aria-hidden="true" />}
       </button>
@@ -740,7 +751,7 @@ function NowPlayingSheetActions({
         className={`now-playing__icon-button now-playing__lyrics-toggle${sheetView === "lyrics" ? " is-active" : ""}`}
         onClick={() => onToggleSheetView("lyrics")}
         aria-pressed={sheetView === "lyrics"}
-        aria-label="Lyrics"
+        aria-label={t("Lyrics")}
       >
         <Mic aria-hidden="true" />
       </button>
@@ -749,7 +760,7 @@ function NowPlayingSheetActions({
         className={`now-playing__icon-button now-playing__friends-toggle${sheetView === "friends" ? " is-active" : ""}`}
         onClick={() => onToggleSheetView("friends")}
         aria-pressed={sheetView === "friends"}
-        aria-label="Friends"
+        aria-label={t("Friends")}
       >
         <Users aria-hidden="true" />
       </button>
@@ -758,13 +769,17 @@ function NowPlayingSheetActions({
           type="button"
           className="now-playing__icon-button"
           onClick={onStartRadio}
-          aria-label="Start radio"
+          aria-label={t("Start radio")}
         >
           <Radio aria-hidden="true" />
         </button>
       ) : null}
       <PlayerDevicesButton className="now-playing__icon-button" />
-      <TooltipButton label="Up next" className="now-playing__icon-button" onClick={onScrollQueue}>
+      <TooltipButton
+        label={t("Up next")}
+        className="now-playing__icon-button"
+        onClick={onScrollQueue}
+      >
         <List aria-hidden="true" />
       </TooltipButton>
     </div>
@@ -936,30 +951,30 @@ function NowPlayingSheet({
       dragOffset={dragOffset}
       tint={artTint || "var(--aurral-surface)"}
       isDragging={isDragging}
-      label="Now playing"
-      closeLabel="Close now playing"
-      headerCenter={<span className="now-playing__eyebrow">Now playing</span>}
+      label={t("Now playing")}
+      closeLabel={t("Close now playing")}
+      headerCenter={<span className="now-playing__eyebrow">{t("Now playing")}</span>}
       headerActions={
         <>
           <button
             type="button"
             className="now-playing__icon-button"
             onClick={onOpenStage}
-            aria-label="Full screen"
+            aria-label={t("Full screen")}
           >
             <Maximize aria-hidden="true" />
           </button>
           <LibraryItemMenu
-            label={currentTrack.title || "Track"}
+            label={currentTrack.title || t("Track")}
             contextMenu={false}
             triggerIcon={<Ellipsis aria-hidden="true" />}
-            triggerLabel="More"
+            triggerLabel={t("More")}
             triggerClassName="now-playing__icon-button"
             items={[
               ...playerMenuItems,
               {
                 id: "stop",
-                label: "Stop and clear queue",
+                label: t("Stop and clear queue"),
                 icon: Stop,
                 danger: true,
                 separatorBefore: true,
@@ -1061,8 +1076,8 @@ function EmptyPlayerShell({
           dragOffset={sheet.dragOffset}
           tint="var(--aurral-surface)"
           isDragging={sheet.isDragging}
-          label="Lounge"
-          closeLabel="Close Lounge"
+          label={t("Lounge")}
+          closeLabel={t("Close Lounge")}
           onCloseSheet={sheet.closeSheet}
           onPointerDown={sheet.handleSheetPointerDown}
           onPointerMove={sheet.handleSheetPointerMove}
@@ -1144,9 +1159,9 @@ function DesktopPlayerSaveOrFavorite({
     );
   }
   const active = Boolean(favorite?.active);
-  let label = "Only Library tracks can be favorites";
+  let label = t("Only Library tracks can be favorites");
   if (favorite) {
-    label = active ? "Remove from favorites" : "Add to favorites";
+    label = active ? t("Remove from favorites") : t("Add to favorites");
   }
   return (
     <TooltipButton
@@ -1193,12 +1208,12 @@ function DesktopPlayerControls({
   onPlayNext: () => void;
   onToggleRepeat: () => void;
 }) {
-  const playPauseLabel = isPlaying || isStarting ? "Pause" : "Play";
+  const playPauseLabel = isPlaying || isStarting ? t("Pause") : t("Play");
   return (
     <div className="global-player__controls">
       <TooltipButton
         tooltipPlacement="top"
-        label="Stop and clear queue"
+        label={t("Stop and clear queue")}
         onClick={onStop}
         className="btn btn-secondary btn-sm btn-icon global-player__control global-player__stop"
       >
@@ -1206,7 +1221,7 @@ function DesktopPlayerControls({
       </TooltipButton>
       <TooltipButton
         tooltipPlacement="top"
-        label={isShuffleEnabled ? "Disable shuffle" : "Enable shuffle"}
+        label={isShuffleEnabled ? t("Disable shuffle") : t("Enable shuffle")}
         onClick={onToggleShuffle}
         className={`btn btn-secondary btn-sm btn-icon global-player__control global-player__shuffle${isShuffleEnabled ? " is-active" : ""}`}
       >
@@ -1214,8 +1229,8 @@ function DesktopPlayerControls({
       </TooltipButton>
       <TooltipButton
         tooltipPlacement="top"
-        title={`Previous track (${PLAYER_SHORTCUTS.previous.label})`}
-        aria-label="Previous track"
+        title={`${t("Previous track")} (${PLAYER_SHORTCUTS.previous.label})`}
+        aria-label={t("Previous track")}
         aria-keyshortcuts={PLAYER_SHORTCUTS.previous.keys}
         onClick={onPlayPrevious}
         className="btn btn-secondary btn-sm btn-icon global-player__control"
@@ -1235,8 +1250,8 @@ function DesktopPlayerControls({
       </TooltipButton>
       <TooltipButton
         tooltipPlacement="top"
-        title={`Next track (${PLAYER_SHORTCUTS.next.label})`}
-        aria-label="Next track"
+        title={`${t("Next track")} (${PLAYER_SHORTCUTS.next.label})`}
+        aria-label={t("Next track")}
         aria-keyshortcuts={PLAYER_SHORTCUTS.next.keys}
         onClick={onPlayNext}
         className="btn btn-secondary btn-sm btn-icon global-player__control"
@@ -1245,7 +1260,7 @@ function DesktopPlayerControls({
       </TooltipButton>
       <TooltipButton
         tooltipPlacement="top"
-        label={REPEAT_LABELS[repeatMode]}
+        label={t(REPEAT_LABELS[repeatMode])}
         onClick={onToggleRepeat}
         className={`btn btn-secondary btn-sm btn-icon global-player__control global-player__repeat${repeatMode !== "off" ? " is-active" : ""}`}
       >
@@ -1350,19 +1365,19 @@ function DesktopPlayerBar({
       <div className="global-player__side">
         <PlayerDevicesButton className="btn btn-ghost btn-icon btn-xs" showControllingLabel />
         <LibraryItemMenu
-          label={currentTrack.title || "Track"}
+          label={currentTrack.title || t("Track")}
           contextMenu={false}
           tooltipPlacement="top"
           triggerIcon={<Ellipsis aria-hidden="true" />}
-          triggerLabel="More"
+          triggerLabel={t("More")}
           triggerClassName="btn btn-ghost btn-icon btn-xs"
           items={playerMenuItems}
         />
         <PlayerVolumeControl />
         <TooltipButton
           tooltipPlacement="top"
-          title={`Full screen (${PLAYER_SHORTCUTS.fullscreen.label})`}
-          aria-label="Full screen"
+          title={`${t("Full screen")} (${PLAYER_SHORTCUTS.fullscreen.label})`}
+          aria-label={t("Full screen")}
           aria-keyshortcuts={PLAYER_SHORTCUTS.fullscreen.keys}
           onClick={onOpenStage}
           className="btn btn-ghost btn-icon btn-xs"
@@ -1526,11 +1541,11 @@ function buildPlayerMenuItems({
   return groupMenuItems(
     [
       canStartRadio
-        ? { id: "radio", label: "Start radio", icon: Radio, onSelect: onStartRadio }
+        ? { id: "radio", label: t("Start radio"), icon: Radio, onSelect: onStartRadio }
         : null,
       {
         id: "lounge",
-        label: loungeActive ? "Open Lounge" : "Start a Lounge",
+        label: loungeActive ? t("Open Lounge") : t("Start a Lounge"),
         icon: Headphones,
         onSelect: onLoungeAction,
       },
@@ -1539,7 +1554,7 @@ function buildPlayerMenuItems({
       canAddToPlaylist
         ? {
             id: "add-to-playlist",
-            label: "Add to playlist",
+            label: t("Add to playlist"),
             icon: Plus,
             submenuContent: ({ closeMenu }) => (
               <PlayerPlaylistPicker track={meta.playlistPayload} onClose={closeMenu} />
@@ -1549,17 +1564,19 @@ function buildPlayerMenuItems({
       canAddToLibrary
         ? {
             id: "add-to-library",
-            label: "Add to library",
+            label: t("Add to library"),
             icon: Download,
             disabled: savingKeys.has(meta.savePayload.id),
             onSelect: onAddToLibrary,
           }
         : null,
-      canShareTrack ? { id: "share", label: "Share", icon: Share, onSelect: onShareTrack } : null,
+      canShareTrack
+        ? { id: "share", label: t("Share"), icon: Share, onSelect: onShareTrack }
+        : null,
       !currentTrack.isPreview
         ? {
             id: "info",
-            label: "View info",
+            label: t("View info"),
             icon: Info,
             onSelect: onViewInfo,
           }
@@ -1642,7 +1659,11 @@ function GlobalPlayerBar({ minimized, onMinimizedChange, rail }: GlobalPlayerBar
   const stop = () => {
     const undo = audio.clearQueue();
     addToast(
-      { message: "Queue cleared", action: { label: "Undo", onClick: undo }, duration: 8000 },
+      {
+        message: t("Queue cleared"),
+        action: { label: t("Undo"), onClick: undo },
+        duration: 8000,
+      },
       "success",
     );
   };
@@ -1676,7 +1697,7 @@ function GlobalPlayerBar({ minimized, onMinimizedChange, rail }: GlobalPlayerBar
   const canAddToLibrary = canAddTrackToLibrary(meta, hasPermission("addAlbum"));
   const startTrackRadio = () =>
     startRadio(radioSeedFor([currentTrack]), {
-      label: currentTrack.title || "Track",
+      label: currentTrack.title || t("Track"),
       first: currentTrack,
     });
   const shareTrack = () => {
@@ -1724,7 +1745,7 @@ function GlobalPlayerBar({ minimized, onMinimizedChange, rail }: GlobalPlayerBar
     <div
       className={`global-player${minimizedClass}`}
       role="region"
-      aria-label="Global audio player"
+      aria-label={t("Global audio player")}
     >
       <MiniPlayerBar
         currentTrack={currentTrack}
