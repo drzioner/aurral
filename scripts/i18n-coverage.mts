@@ -76,6 +76,22 @@ const SCOPE = [
   "frontend/src/pages/Settings/components/ApiKeyRow.tsx",
   "frontend/src/components/DownloadFolderField.tsx",
   "frontend/src/pages/Settings/sections/FriendLibrariesGroup.tsx",
+  "frontend/src/pages/Settings/sections/ListeningSection.tsx",
+  "frontend/src/pages/Settings/sections/listening",
+  "frontend/src/pages/Settings/sections/ConnectSection.tsx",
+  "frontend/src/pages/Settings/sections/UsersSection.tsx",
+  "frontend/src/pages/Settings/sections/users",
+  "frontend/src/pages/Settings/sections/NotificationsSection.tsx",
+  "frontend/src/pages/Settings/sections/PluginsSection.tsx",
+  "frontend/src/pages/Settings/sections/SystemSection.tsx",
+  "frontend/src/pages/Settings/sections/status",
+  "frontend/src/pages/Settings/sections/MetadataSection.tsx",
+  "frontend/src/pages/Settings/sections/discovery",
+  "frontend/src/pages/Settings/components/HubLinkGroup.tsx",
+  "frontend/src/components/ShareModal.tsx",
+  "frontend/src/components/Select.tsx",
+  "frontend/src/components/ConfirmModal.tsx",
+  "frontend/src/components/TooltipButton.tsx",
 ];
 
 // Props whose value is shown to the user as text.

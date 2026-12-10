@@ -19,6 +19,7 @@
     { "text": "Slskd", "why": "brand name of a download client, never translated" },
     { "text": "Last.fm", "why": "brand name, never translated" },
     { "text": "YouTube", "why": "brand name, never translated" },
-    { "text": "MusicBrainz", "why": "brand name, never translated" }
+    { "text": "MusicBrainz", "why": "brand name, never translated" },
+    { "text": "X-Api-Key", "why": "HTTP header name, not UI copy" }
   ]
 }
