@@ -3,6 +3,7 @@ import { ListEnd, ListStart, Radio } from "../components/icons";
 import { useAudioQueueActions } from "../contexts/audioQueueContext";
 import { useLounge } from "../contexts/LoungeContext";
 import { useToast } from "../contexts/ToastContext";
+import { t } from "../i18n/index.ts";
 import {
   normalizeQueueTrack,
   radioSeedFor,
@@ -18,9 +19,9 @@ export function useStartRadio() {
     (seed: RadioSeed, options: { label: string; first?: QueueTrackInput | null }) =>
       startRadio(seed, options)
         .then((started) => {
-          if (!started) showError("No similar music in your Library yet.");
+          if (!started) showError(t("No similar music in your Library yet."));
         })
-        .catch(() => showError("Couldn't start radio. Try again.")),
+        .catch(() => showError(t("Couldn't start radio. Try again."))),
     [showError, startRadio],
   );
 }
@@ -37,7 +38,7 @@ function buildRadioContext(track: QueueTrackInput | QueueTrackInput[]) {
   const tracks = list.map((entry) => normalizeQueueTrack(entry));
   const [first] = tracks;
   const single = !Array.isArray(track) && first && !first.isPreview ? track : null;
-  const label = (Array.isArray(track) ? first?.album || first?.artist : first?.title) || "Track";
+  const label = (Array.isArray(track) ? first?.album || first?.artist : first?.title) || t("Track");
   return { tracks, label, single };
 }
 
@@ -72,10 +73,10 @@ export function useQueueTrackActions() {
         return [
           {
             id: "queue-add",
-            label: "Add to Lounge",
+            label: t("Add to Lounge"),
             icon: ListEnd,
             disabled: disabled || loungeLocked,
-            onSelect: run(addToQueue, "Added to Lounge"),
+            onSelect: run(addToQueue, t("Added to Lounge")),
           },
         ];
       }
@@ -84,21 +85,21 @@ export function useQueueTrackActions() {
       return [
         {
           id: "queue-next",
-          label: "Play next",
+          label: t("Play next"),
           icon: ListStart,
           disabled,
-          onSelect: run(queueNext, "Playing next"),
+          onSelect: run(queueNext, t("Playing next")),
         },
         {
           id: "queue-add",
-          label: "Add to queue",
+          label: t("Add to queue"),
           icon: ListEnd,
           disabled,
-          onSelect: run(addToQueue, "Added to queue"),
+          onSelect: run(addToQueue, t("Added to queue")),
         },
         {
           id: "radio",
-          label: "Start radio",
+          label: t("Start radio"),
           icon: Radio,
           disabled,
           onSelect: radio,

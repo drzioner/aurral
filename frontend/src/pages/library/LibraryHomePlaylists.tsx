@@ -7,6 +7,7 @@ import { playlistPath } from "../../navigation/playlistPaths";
 import { playlistStatusQueryOptions } from "../../queryOptions.ts";
 import { formatTrackTotal } from "../playlists/playlistPageUtils";
 import { getStaticPlaylistTrackCount } from "../../utils/playlistStats";
+import { t } from "../../i18n/index.ts";
 
 export function LibraryHomePlaylists() {
   const { hasPermission } = useAuth();
@@ -16,7 +17,7 @@ export function LibraryHomePlaylists() {
   const playlists = canSeePlaylists ? (status?.staticPlaylists ?? []) : [];
   if (!playlists.length) return null;
   return (
-    <DiscoverRail title="Playlists" viewAllTo="/library/playlists">
+    <DiscoverRail title={t("Playlists")} viewAllTo="/library/playlists">
       <div className="discover-playlist-cards">
         {playlists.map((playlist) => (
           <PlaylistCard

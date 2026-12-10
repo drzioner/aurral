@@ -20,6 +20,7 @@ import { vibrateDevice } from "../utils/browserCapabilities.ts";
 import { DotLoader } from "./DotLoader";
 import RouteLink from "./RouteLink";
 import { useMediaQuery } from "../hooks/useMediaQuery.ts";
+import { tf } from "../i18n/index.ts";
 
 type MenuIcon = ComponentType<{ className?: string }>;
 
@@ -564,9 +565,9 @@ export const LibraryItemMenu = forwardRef(function LibraryItemMenu(
     onMenuOpen,
     triggerIcon = <MoreVertical aria-hidden="true" />,
     triggerText,
-    triggerLabel = `${label} options`,
+    triggerLabel = tf("{label} options", { label }),
     triggerClassName,
-    menuLabel = `${label} actions`,
+    menuLabel = tf("{label} actions", { label }),
     disabled,
     contextMenu,
     align,

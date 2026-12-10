@@ -1,6 +1,7 @@
 import TooltipButton from "../../components/TooltipButton";
 import { useOptionalAuth } from "../../contexts/AuthContext";
 import { userToggle } from "../../hooks/userToggle.ts";
+import { t, tf } from "../../i18n/index.ts";
 import type { LibraryScanStatus } from "./libraryShared.tsx";
 
 const barOnlyToggle = userToggle("library-scan-bar-only", false);
@@ -11,17 +12,21 @@ function describe(status: LibraryScanStatus | null, subject: string | undefined)
   const progress = status?.progress;
   if (!progress) {
     if (status?.status === "queued")
-      return subject ? `Waiting to rescan ${subject}` : "Waiting to scan";
-    return subject ? `Rescanning ${subject}` : "Starting scan";
+      return subject ? tf("Waiting to rescan {subject}", { subject }) : t("Waiting to scan");
+    return subject ? tf("Rescanning {subject}", { subject }) : t("Starting scan");
   }
   const { stage, done, total } = progress;
   if (stage === "counting")
-    return total ? `Counting files: ${count(done)} of ${count(total)} folders` : "Counting files";
+    return total
+      ? tf("Counting files: {done} of {total} folders", { done: count(done), total: count(total) })
+      : t("Counting files");
   if (stage === "files") {
-    const action = subject ? `Rescanning ${subject}` : "Scanning files";
-    return total ? `${action}: ${count(done)} of ${count(total)}` : action;
+    const action = subject ? tf("Rescanning {subject}", { subject }) : t("Scanning files");
+    return total
+      ? tf("{action}: {done} of {total}", { action, done: count(done), total: count(total) })
+      : action;
   }
-  return "Finishing up";
+  return t("Finishing up");
 }
 
 function resolveScanProgress(status: LibraryScanStatus | null, subject: string | undefined) {
@@ -41,7 +46,7 @@ export function LibraryScanProgress({
   const { percent, label } = resolveScanProgress(status, subject);
   const userId = useOptionalAuth()?.user?.id;
   const barOnly = barOnlyToggle.use();
-  const action = barOnly ? "Show scan details" : "Show only the bar";
+  const action = barOnly ? t("Show scan details") : t("Show only the bar");
   return (
     <TooltipButton
       className={`native-library-scan${barOnly ? " is-bar-only" : ""}`}

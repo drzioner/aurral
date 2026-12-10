@@ -1,6 +1,7 @@
 import { isUnreleased } from "../../../lib/releaseDate.ts";
 import { Download } from "../components/icons";
 import { formatCalendarDate } from "./dateTime.ts";
+import { t, tf } from "../i18n/index.ts";
 
 type ReleaseLibraryInfo = {
   trackCount?: number | null;
@@ -19,7 +20,7 @@ type AlbumRequestResult = {
 };
 
 export const buildAlbumAddAction = (releaseDate?: string | null) => ({
-  label: isUnreleased(releaseDate) ? "Download when it's out" : "Download album",
+  label: isUnreleased(releaseDate) ? t("Download when it's out") : t("Download album"),
   icon: Download,
 });
 
@@ -66,22 +67,30 @@ const describeUnreleasedAlbumMessage = (
   rawReleaseDate: string | null | undefined,
 ) => {
   const releaseDate = formatCalendarDate(rawReleaseDate);
+  const name = title ?? "";
   return releaseDate
-    ? `${title} comes out ${releaseDate}. Aurral will download it then.`
-    : `${title} isn't out yet. Aurral will download it when it comes out.`;
+    ? tf("{title} comes out {date}. Aurral will download it then.", {
+        title: name,
+        date: releaseDate,
+      })
+    : tf("{title} isn't out yet. Aurral will download it when it comes out.", { title: name });
 };
 
 export const describeAlbumRequestResult = (
   result: AlbumRequestResult | null | undefined,
   title: string | null | undefined,
 ) => {
-  if (!result) return { kind: "success", message: `Added ${title} to your library` };
+  const name = title ?? "";
+  if (!result) return { kind: "success", message: tf("Added {name} to your library", { name }) };
   const status = result.status;
   const albumStatus = result.albumStatus?.status;
   if (status === "blocked" || albumStatus === "blocked") {
     return {
       kind: "info",
-      message: `${title} is in your library, but nothing is downloading. Open the album to see why.`,
+      message: tf(
+        "{title} is in your library, but nothing is downloading. Open the album to see why.",
+        { title: name },
+      ),
     };
   }
   if (albumStatus === "unreleased") {
@@ -91,10 +100,10 @@ export const describeAlbumRequestResult = (
     };
   }
   if (result.queued || status === "queued") {
-    return { kind: "success", message: `Downloading ${title}` };
+    return { kind: "success", message: tf("Downloading {name}", { name }) };
   }
   if (result.triggeredSearch || status === "searching") {
-    return { kind: "success", message: `Searching for ${title}` };
+    return { kind: "success", message: tf("Searching for {name}", { name }) };
   }
-  return { kind: "success", message: `Added ${title} to your library` };
+  return { kind: "success", message: tf("Added {name} to your library", { name }) };
 };

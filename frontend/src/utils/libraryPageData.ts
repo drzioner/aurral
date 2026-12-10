@@ -1,4 +1,5 @@
 import { queryClient, queryKeys } from "../queryClient.ts";
+import { t, tf } from "../i18n/index.ts";
 import type {
   LibraryAlbum as BackendLibraryAlbum,
   LibraryArtist as BackendLibraryArtist,
@@ -204,9 +205,14 @@ export const albumCardMeta = (
 ) => {
   const partial = Boolean(total && available < total);
   const unit = total === 1 ? "track" : "tracks";
+  const releaseType = type ? releaseTypeOf(album) : null;
   return {
-    details: [type && releaseTypeOf(album), yearOf(album?.releaseDate)].filter(Boolean).join(" · "),
-    count: partial ? `${available}/${total} ${unit}` : `${total || 0} ${unit}`,
+    details: [releaseType ? t(releaseType) : "", yearOf(album?.releaseDate)]
+      .filter(Boolean)
+      .join(" · "),
+    count: partial
+      ? tf(`{available}/{total} ${unit}`, { available, total: total ?? 0 })
+      : tf(`{count} ${unit}`, { count: total || 0 }),
     partial,
   };
 };

@@ -126,6 +126,8 @@ import {
 import { LibraryScanProgress } from "./library/LibraryScanProgress.tsx";
 import { useLibraryRescan } from "./library/libraryRescans.ts";
 import { getApiErrorMessage, getApiErrorText } from "../utils/api/errors.ts";
+import { t, tf } from "../i18n/index.ts";
+import { translateServerMessage } from "../i18n/serverMessages.ts";
 import { genreKey } from "../../../lib/genreKey.ts";
 
 type LibraryData = LibraryViewLibrary;
@@ -209,16 +211,20 @@ const ALBUM_CARD_DEFAULTS = {
 
 function formatRefreshError(requestError: unknown) {
   return (
-    getApiErrorText(requestError, "message") ||
-    asApiError(requestError)?.message ||
-    "Library refresh failed"
+    translateServerMessage(
+      getApiErrorText(requestError, "message") || asApiError(requestError)?.message || "",
+    ) || t("Library refresh failed")
   );
 }
 
 function formatArtistMbidSavedMessage(previousName: string, result: ArtistMatchResult) {
-  if (result.merged) return `Merged ${previousName} into ${result.name}`;
-  if (result.mbid) return `Matched ${previousName} to ${result.musicbrainzName || "MusicBrainz"}`;
-  return `Removed the match from ${previousName}`;
+  if (result.merged) return tf("Merged {a} into {b}", { a: previousName, b: result.name });
+  if (result.mbid)
+    return tf("Matched {a} to {b}", {
+      a: previousName,
+      b: result.musicbrainzName || "MusicBrainz",
+    });
+  return tf("Removed the match from {name}", { name: previousName });
 }
 
 function resolveLibraryDocumentTitle(
@@ -228,9 +234,9 @@ function resolveLibraryDocumentTitle(
   selectedGenre: string,
   filterArtistName: string | undefined,
 ) {
-  if (isDetail) return artistName || "Library";
+  if (isDetail) return artistName || t("Library");
   if (section === "albums" && selectedGenre) return selectedGenre;
-  return filterArtistName || "Library";
+  return filterArtistName || t("Library");
 }
 
 function resolveLibraryPageTitle(
@@ -239,15 +245,15 @@ function resolveLibraryPageTitle(
   filterArtistName: string | undefined,
   sectionLabel: string,
 ) {
-  if (section === "home") return "Library";
+  if (section === "home") return t("Library");
   if (section === "albums" && selectedGenre) return selectedGenre;
-  return filterArtistName || sectionLabel;
+  return filterArtistName || t(sectionLabel);
 }
 
 function resolveEmptyStateTitle(hasQueryOrFilter: boolean, section: string) {
-  if (hasQueryOrFilter) return "No matches";
-  if (section === "favorites") return "No favorites";
-  return "Your library is empty";
+  if (hasQueryOrFilter) return t("No matches");
+  if (section === "favorites") return t("No favorites");
+  return t("Your library is empty");
 }
 
 function resolveScanProgressBanner(
@@ -669,7 +675,7 @@ function useLibraryRefresh(
         await pollLibraryRefresh(
           queued.jobId,
           attempt,
-          mode === "full" ? "Full scan complete" : "Library refreshed",
+          mode === "full" ? t("Full scan complete") : t("Library refreshed"),
         );
       });
     },
@@ -692,14 +698,14 @@ function LibraryRefreshMenu({
     ? [
         {
           id: "full",
-          label: `Resume full scan from ${unfinishedFullScan.percent}%`,
+          label: tf("Resume full scan from {percent}%", { percent: unfinishedFullScan.percent }),
           icon: ScanSearch,
           disabled: refreshing,
           onSelect: () => onRefresh("full"),
         },
         {
           id: "full-fresh",
-          label: "Start a fresh full scan",
+          label: t("Start a fresh full scan"),
           icon: RotateCcw,
           disabled: refreshing,
           onSelect: () => onRefresh("full", true),
@@ -708,7 +714,7 @@ function LibraryRefreshMenu({
     : [
         {
           id: "full",
-          label: "Full scan (re-read every file)",
+          label: t("Full scan (re-read every file)"),
           icon: ScanSearch,
           disabled: refreshing,
           onSelect: () => onRefresh("full"),
@@ -717,8 +723,8 @@ function LibraryRefreshMenu({
 
   return (
     <LibraryItemMenu
-      label="Library refresh"
-      triggerLabel={refreshing ? "Refreshing library…" : "Refresh library"}
+      label={t("Library refresh")}
+      triggerLabel={refreshing ? t("Refreshing library…") : t("Refresh library")}
       triggerIcon={
         <>
           {refreshing ? <DotLoader size="sm" label={null} /> : <RefreshCw aria-hidden="true" />}
@@ -728,7 +734,7 @@ function LibraryRefreshMenu({
       items={[
         {
           id: "quick",
-          label: "Quick scan",
+          label: t("Quick scan"),
           icon: RefreshCw,
           disabled: refreshing,
           onSelect: () => onRefresh("quick"),
@@ -756,7 +762,7 @@ function LibrarySectionHeader({
       </div>
       {path && (
         <RouteLink to={path} className="section-show-all">
-          Show all
+          {t("Show all")}
         </RouteLink>
       )}
     </div>
@@ -780,7 +786,7 @@ function LibrarySectionSkeleton({
     return (
       <div className="native-library-home">
         <section className="native-library-section">
-          <LibrarySectionHeader title="Genres" />
+          <LibrarySectionHeader title={t("Genres")} />
           <div className="native-library-genre-grid">
             {Array.from({ length: 12 }, (_, index) => (
               <SkeletonShape key={index} className="native-library-genre-card" />
@@ -788,7 +794,7 @@ function LibrarySectionSkeleton({
           </div>
         </section>
         <section className="native-library-section">
-          <LibrarySectionHeader title={HOME_ALBUM_RAILS[0].title} />
+          <LibrarySectionHeader title={t(HOME_ALBUM_RAILS[0].title)} />
           <SkeletonLibraryGrid ref={homeAlbumsGridRef} count={homeAlbumColumns} />
         </section>
       </div>
@@ -798,7 +804,7 @@ function LibrarySectionSkeleton({
     return (
       <div className="native-library-favorites">
         <section className="native-library-section">
-          <LibrarySectionHeader title="Artists" />
+          <LibrarySectionHeader title={t("Artists")} />
           <SkeletonLibraryGrid
             kind="artist"
             className="native-library-grid native-library-grid--artists"
@@ -812,10 +818,10 @@ function LibrarySectionSkeleton({
     return (
       <div className="native-library-genre-list">
         <div className="native-library-genre-row native-library-genre-row--heading">
-          <span>Genre</span>
-          <span>Artists</span>
-          <span>Albums</span>
-          <span>Tracks</span>
+          <span>{t("Genre")}</span>
+          <span>{t("Artists")}</span>
+          <span>{t("Albums")}</span>
+          <span>{t("Tracks")}</span>
         </div>
         {Array.from({ length: 12 }, (_, index) => (
           <div key={index} className="native-library-genre-row">
@@ -876,12 +882,12 @@ function LibraryStatusView({
     if (isDetail) {
       return (
         <div className="native-library-content">
-          <SkeletonLibraryArtist label="Loading library" />
+          <SkeletonLibraryArtist label={t("Loading library")} />
         </div>
       );
     }
     return (
-      <SkeletonStatus label="Loading library" className="native-library-content">
+      <SkeletonStatus label={t("Loading library")} className="native-library-content">
         <LibrarySectionSkeleton
           section={section}
           tab={tab}
@@ -895,7 +901,7 @@ function LibraryStatusView({
   if (!error) return null;
   return (
     <div className="native-library-state" role="alert">
-      <strong>Library unavailable</strong>
+      <strong>{t("Library unavailable")}</strong>
       <span>{error}</span>
       <button
         type="button"
@@ -904,7 +910,7 @@ function LibraryStatusView({
         disabled={refreshing}
       >
         {refreshing ? <DotLoader size="sm" label={null} /> : null}
-        {refreshing ? "Refreshing…" : "Refresh library"}
+        {refreshing ? t("Refreshing…") : t("Refresh library")}
       </button>
     </div>
   );
@@ -930,7 +936,7 @@ function AlbumCardMetaSummary({
     <span className="native-library-card__meta">
       {cardStatus && (
         <span className="native-library-card__status" data-tone={cardStatus.tone}>
-          {cardStatus.label + " · "}
+          {t(cardStatus.label) + " · "}
         </span>
       )}
       {showWarningPartial ? (
@@ -938,7 +944,7 @@ function AlbumCardMetaSummary({
           {meta.details && meta.details + " · "}
           <span className="native-library-card__status" data-tone="warning">
             {meta.count}
-            <span className="sr-only"> available</span>
+            <span className="sr-only">{t("available")}</span>
           </span>
         </>
       ) : (
@@ -973,9 +979,9 @@ function LibraryFilterPanel({
         className="native-library-filter-genre"
         value={selectedGenre}
         onChange={onChangeGenre}
-        aria-label="Filter by genre"
+        aria-label={t("Filter by genre")}
         options={[
-          { value: "", label: "All genres" },
+          { value: "", label: t("All genres") },
           ...genreStats.map((genre) => ({ value: genre.name, label: genre.name })),
         ]}
       />
@@ -983,18 +989,21 @@ function LibraryFilterPanel({
         className="native-library-filter-status"
         value={selectedStatus ?? ""}
         onChange={onChangeStatus}
-        aria-label={tab === "artists" ? "Filter artists by status" : "Filter by status"}
-        options={LIBRARY_STATUS_OPTIONS}
+        aria-label={tab === "artists" ? t("Filter artists by status") : t("Filter by status")}
+        options={LIBRARY_STATUS_OPTIONS.map((option) => ({
+          ...option,
+          label: t(option.label),
+        }))}
       />
       {hasActiveFilters && (
         <button
           type="button"
           className="native-library-filter-reset"
-          aria-label="Clear library filters"
+          aria-label={t("Clear library filters")}
           onClick={onClearFilters}
         >
           <X aria-hidden="true" />
-          Clear
+          {t("Clear")}
         </button>
       )}
     </div>
@@ -1020,12 +1029,12 @@ function LibraryToolbarSearch({
         spellCheck={false}
         value={query}
         onChange={(event) => onChangeQuery(event.target.value)}
-        placeholder={"Search " + lowerLabel}
-        aria-label={"Search " + lowerLabel}
+        placeholder={tf("Search {label}", { label: lowerLabel })}
+        aria-label={tf("Search {label}", { label: lowerLabel })}
         autoFocus
       />
       {query && (
-        <TooltipButton onClick={() => onChangeQuery("")} label="Clear search" className="btn">
+        <TooltipButton onClick={() => onChangeQuery("")} label={t("Clear search")} className="btn">
           <X aria-hidden="true" />
         </TooltipButton>
       )}
@@ -1064,7 +1073,7 @@ function LibraryToolbarSort({
               { replace: true },
             )
           }
-          aria-label={"Sort " + lowerLabel}
+          aria-label={tf("Sort {label}", { label: lowerLabel })}
           options={sortOptions}
         />
       </div>
@@ -1074,8 +1083,8 @@ function LibraryToolbarSort({
         onClick={() =>
           onUpdateParams({ dir: isAsc ? "desc" : null, page: null }, { replace: true })
         }
-        label={isAsc ? "Descending" : "Ascending"}
-        aria-label={isAsc ? "Sort descending" : "Sort ascending"}
+        label={isAsc ? t("Descending") : t("Ascending")}
+        aria-label={isAsc ? t("Sort descending") : t("Sort ascending")}
       >
         {isAsc ? <ArrowDownAZ aria-hidden="true" /> : <ArrowUpZA aria-hidden="true" />}
       </TooltipButton>
@@ -1123,7 +1132,7 @@ function LibraryToolbar({
   ) => void;
   onToggleFilters: () => void;
 }) {
-  const lowerLabel = sectionLabel.toLocaleLowerCase();
+  const lowerLabel = t(sectionLabel).toLocaleLowerCase();
   return (
     <div className="native-library-toolbar">
       {isSearchVisible && (
@@ -1131,7 +1140,10 @@ function LibraryToolbar({
       )}
       {sortOptions.length > 0 && (
         <LibraryToolbarSort
-          sortOptions={sortOptions}
+          sortOptions={sortOptions.map((option) => ({
+            ...option,
+            label: t(option.label),
+          }))}
           sortMode={sortMode}
           defaultSort={defaultSort}
           sortDirection={sortDirection}
@@ -1144,11 +1156,13 @@ function LibraryToolbar({
           ref={filterButtonRef}
           className={`native-library-icon-button${hasActiveFilters ? " is-active" : ""}`}
           onClick={onToggleFilters}
-          label="Filters"
+          label={t("Filters")}
           aria-label={
             appliedFilters.length
-              ? `Filter library, ${appliedFilters.join(", ")} applied`
-              : "Filter library"
+              ? tf("Filter library, {filters} applied", {
+                  filters: appliedFilters.join(", "),
+                })
+              : t("Filter library")
           }
           aria-expanded={filtersVisible}
           aria-controls="library-filters"
@@ -1158,12 +1172,12 @@ function LibraryToolbar({
       )}
       <span className="native-library-toolbar-spacer" aria-hidden="true" />
       {(tab === "artists" || tab === "albums") && (
-        <div className="native-library-view-toggle" aria-label="Library view">
+        <div className="native-library-view-toggle" aria-label={t("Library view")}>
           <TooltipButton
             className={`native-library-icon-button${viewMode === "grid" ? " is-active" : ""}`}
             onClick={() => onUpdateParams({ view: null }, { replace: true })}
-            label="Grid view"
-            aria-label="Grid view"
+            label={t("Grid view")}
+            aria-label={t("Grid view")}
             aria-pressed={viewMode === "grid"}
           >
             <Grid3X3 aria-hidden="true" />
@@ -1171,8 +1185,8 @@ function LibraryToolbar({
           <TooltipButton
             className={`native-library-icon-button${viewMode === "list" ? " is-active" : ""}`}
             onClick={() => onUpdateParams({ view: "list" }, { replace: true })}
-            label="List view"
-            aria-label="List view"
+            label={t("List view")}
+            aria-label={t("List view")}
             aria-pressed={viewMode === "list"}
           >
             <List aria-hidden="true" />
@@ -1227,7 +1241,7 @@ function LibraryHeaderTitleRow({
           className="native-library-title-play"
           onClick={() => onPlay(false)}
           disabled={!libraryPlayable}
-          label={"Play " + pageTitle}
+          label={tf("Play {name}", { name: pageTitle })}
         >
           <Play aria-hidden="true" />
         </TooltipButton>
@@ -1236,7 +1250,7 @@ function LibraryHeaderTitleRow({
             className={`native-library-icon-button${shuffleActive ? " is-active" : ""}`}
             onClick={() => onPlay(true)}
             disabled={!libraryPlayable}
-            label={"Shuffle " + pageTitle}
+            label={tf("Shuffle {name}", { name: pageTitle })}
           >
             <Shuffle aria-hidden="true" />
           </TooltipButton>
@@ -1252,7 +1266,7 @@ function LibraryHeaderTitleRow({
         {showSourceSelect ? (
           <Select
             className="input native-library-source-select"
-            aria-label="Filter library source"
+            aria-label={t("Filter library source")}
             value={activeSourceValue}
             options={librarySourceOptions}
             onChange={onChangeSource}
@@ -1264,16 +1278,18 @@ function LibraryHeaderTitleRow({
             to={"/search?q=" + encodeURIComponent("#" + selectedGenre) + "&type=tag"}
           >
             <Sparkles aria-hidden="true" />
-            Explore in Discover
+            {t("Explore in Discover")}
           </RouteLink>
         )}
         {showToolbar ? (
           <TooltipButton
             className={`native-library-icon-button${isSearchVisible ? " is-active" : ""}`}
             onClick={onToggleSearch}
-            label={isSearchVisible ? "Close search" : "Search"}
+            label={isSearchVisible ? t("Close search") : t("Search")}
             aria-label={
-              isSearchVisible ? "Close search" : "Search " + sectionLabel.toLocaleLowerCase()
+              isSearchVisible
+                ? t("Close search")
+                : tf("Search {label}", { label: t(sectionLabel).toLocaleLowerCase() })
             }
             aria-pressed={isSearchVisible}
           >
@@ -1312,8 +1328,8 @@ function buildAlbumCardModel(
   return {
     downloadState,
     cardStatus,
-    albumTitle: album.title || "Album",
-    albumLabel: album.title || "album",
+    albumTitle: album.title || t("Album"),
+    albumLabel: album.title || t("album"),
     albumLinkState: buildAlbumLinkState(album, artist),
   };
 }
@@ -1336,8 +1352,8 @@ function useLibraryFriendSources(
   );
   const librarySourceOptions = useMemo<SelectOption<string>[]>(
     () => [
-      { value: "", label: "All libraries" },
-      { value: "local", label: "My library" },
+      { value: "", label: t("All libraries") },
+      { value: "local", label: t("My library") },
       ...onlineFriends.map((friend) => ({
         value: `friend:${friend.id}`,
         label: `@${friend.handle}`,
@@ -1411,7 +1427,7 @@ function useLibraryRouteParams(
   const selectedGenre = searchParams.get("genre") || "";
   const forcePreview = import.meta.env.DEV && searchParams.get("preview") === "1";
   const previewQuery = forcePreview ? "?preview=1" : "";
-  const sectionLabel = LIBRARY_VIEWS.find((view) => view.id === section)?.label || "Library";
+  const sectionLabel = LIBRARY_VIEWS.find((view) => view.id === section)?.label || t("Library");
   const sortOptions = librarySortOptions(section);
   const defaultSort = libraryDefaultSort(section);
   const listParams = libraryListParams(section, searchParams);
@@ -1962,7 +1978,7 @@ function LibraryArtistDetailView({
           <div className="library-page native-library-page">
             {modals}
             <div className="native-library-content">
-              <SkeletonLibraryArtist label="Loading library" />
+              <SkeletonLibraryArtist label={t("Loading library")} />
             </div>
           </div>
         }
@@ -1984,7 +2000,7 @@ function LibraryArtistDetailView({
               ? [
                   {
                     id: "manage",
-                    label: "Manage",
+                    label: t("Manage"),
                     icon: SlidersHorizontal,
                     submenuItems: manageItems,
                   },
@@ -1995,7 +2011,7 @@ function LibraryArtistDetailView({
               ? [
                   {
                     id: "delete",
-                    label: "Delete artist…",
+                    label: t("Delete artist…"),
                     icon: Trash2,
                     danger: true,
                     onSelect: () =>
@@ -2013,7 +2029,7 @@ function LibraryArtistDetailView({
       {modals}
       {statusView}
       {!loading && !error && !libraryArtist && (
-        <EmptyState title="Not found" message="This item is no longer in the Library." />
+        <EmptyState title={t("Not found")} message={t("This item is no longer in the Library.")} />
       )}
     </div>
   );
@@ -2163,7 +2179,7 @@ function LibraryPage() {
   const handleArtistMbidSaved = (result: ArtistMatchResult) => {
     const previousId = mbidArtist?.id;
     setMbidArtist(null);
-    const previousName = mbidArtist?.name || "Artist";
+    const previousName = mbidArtist?.name || t("Artist");
     showSuccess(formatArtistMbidSavedMessage(previousName, result));
     if (
       routeArtistId &&
@@ -2180,7 +2196,7 @@ function LibraryPage() {
       ? [
           {
             id: "mbid",
-            label: "Match artist",
+            label: t("Match artist"),
             icon: Fingerprint,
             onSelect: () => setMbidArtist(artist),
           },
@@ -2190,8 +2206,8 @@ function LibraryPage() {
   const artistAddToPlaylistItem = (artist: LibraryArtist) =>
     actions.collectionAddToPlaylistItem({
       key: "artist:" + artist.id,
-      label: artist.name || "Artist",
-      defaultName: `${artist.name || "Artist"} Picks`,
+      label: artist.name || t("Artist"),
+      defaultName: tf("{name} Picks", { name: artist.name || t("Artist") }),
       load: () => loadArtistTracks(artist),
     });
 
@@ -2199,7 +2215,7 @@ function LibraryPage() {
     hasMbid(artist)
       ? {
           id: "discover",
-          label: "Open in Discover",
+          label: t("Open in Discover"),
           icon: Sparkles,
           onSelect: () => {
             navigate("/artist/" + encodeURIComponent(artist.mbid), {
@@ -2244,12 +2260,12 @@ function LibraryPage() {
             to={actions.libraryArtistPath(artist)}
             className="native-library-card__cover native-library-card__cover--round"
             data-artwork
-            aria-label={"Open " + (artist.name || "artist")}
+            aria-label={tf("Open {name}", { name: artist.name || t("artist") })}
           >
             <Cover src={artist.coverUrl} label={artist.name} round />
           </RouteLink>
           <LibraryItemMenu
-            label={artist.name || "Artist"}
+            label={artist.name || t("Artist")}
             onMenuOpen={actions.loadStaticPlaylists}
             items={(() => {
               const manageItems = groupMenuItems(
@@ -2259,7 +2275,7 @@ function LibraryPage() {
               return groupMenuItems(
                 actions.collectionQueueItems(() => loadArtistTracks(artist), false, {
                   seed: { artists: [{ id: String(artist.id) }] },
-                  label: artist.name || "Artist",
+                  label: artist.name || t("Artist"),
                 }),
                 [
                   artistAddToPlaylistItem(artist),
@@ -2267,7 +2283,7 @@ function LibraryPage() {
                   actions.shareMenuItem({ kind: "artist", entity: artist }),
                   {
                     id: "info",
-                    label: "View info",
+                    label: t("View info"),
                     icon: Info,
                     onSelect: () => actions.openLibraryInfo({ kind: "artist", entity: artist }),
                   },
@@ -2276,7 +2292,7 @@ function LibraryPage() {
                   manageItems.length > 0
                     ? {
                         id: "manage",
-                        label: "Manage",
+                        label: t("Manage"),
                         icon: SlidersHorizontal,
                         submenuItems: manageItems,
                       }
@@ -2285,7 +2301,7 @@ function LibraryPage() {
                   actions.canDeleteArtist && canRemoveLibraryArtist(artist)
                     ? {
                         id: "delete",
-                        label: "Delete artist…",
+                        label: t("Delete artist…"),
                         icon: Trash2,
                         danger: true,
                         onSelect: () =>
@@ -2304,13 +2320,13 @@ function LibraryPage() {
                 to={actions.libraryArtistPath(artist)}
                 className="native-library-card__title"
               >
-                {artist.name || "Unknown Artist"}
+                {artist.name || t("Unknown Artist")}
               </RouteLink>
             </Tooltip>
             <FavoriteButton
               active={isFavorite}
               pending={Boolean(actions.pendingFavorite)}
-              label={artist.name || "artist"}
+              label={artist.name || t("artist")}
               onClick={() => actions.toggleFavorite("artist", artist)}
             />
           </div>
@@ -2319,7 +2335,7 @@ function LibraryPage() {
               <FriendSourceDot handle={friend.handle} colorSlot={friend.colorSlot} />
             ) : null}
             <span>
-              {albumTotal} album{albumTotal === 1 ? "" : "s"}
+              {tf(albumTotal === 1 ? "{count} album" : "{count} albums", { count: albumTotal })}
             </span>
           </span>
         </div>
@@ -2341,7 +2357,7 @@ function LibraryPage() {
           </RouteLink>
         ) : (
           <span className="native-library-card__artist">
-            {album.albumArtist || "Unknown Artist"}
+            {album.albumArtist || t("Unknown Artist")}
           </span>
         )}
       </div>
@@ -2373,7 +2389,7 @@ function LibraryPage() {
             state={albumLinkState}
             className="native-library-card__cover"
             data-artwork
-            aria-label={"Open " + albumLabel}
+            aria-label={tf("Open {name}", { name: albumLabel })}
           >
             <Cover src={album.coverUrl} label={album.title} />
           </RouteLink>
@@ -2381,8 +2397,8 @@ function LibraryPage() {
             className="native-library-card__play"
             onClick={() => actions.playCollection(loadAlbum)}
             disabled={albumEmpty}
-            label={"Play " + albumLabel}
-            aria-label={"Play " + albumLabel}
+            label={tf("Play {name}", { name: albumLabel })}
+            aria-label={tf("Play {name}", { name: albumLabel })}
           >
             <Play aria-hidden="true" />
           </TooltipButton>
@@ -2407,7 +2423,7 @@ function LibraryPage() {
                 state={albumLinkState}
                 className="native-library-card__title"
               >
-                {album.title || "Unknown Album"}
+                {album.title || t("Unknown Album")}
               </RouteLink>
             </Tooltip>
             <FavoriteButton
@@ -2433,7 +2449,7 @@ function LibraryPage() {
     <div className="native-library-home">
       {collections.homeGenres.length > 0 && (
         <section className="native-library-section">
-          <LibrarySectionHeader title="Genres" path={"/library/genres" + route.previewQuery} />
+          <LibrarySectionHeader title={t("Genres")} path={"/library/genres" + route.previewQuery} />
           <div className="native-library-genre-grid">
             {collections.homeGenres.map((genre) => (
               <Link
@@ -2455,7 +2471,7 @@ function LibraryPage() {
         rail.albums.length > 0 ? (
           <DiscoverRail
             key={rail.title}
-            title={rail.title}
+            title={t(rail.title)}
             viewAllTo={
               "path" in rail ? rail.path + (route.forcePreview ? "&preview=1" : "") : undefined
             }
@@ -2479,13 +2495,15 @@ function LibraryPage() {
 
   const renderFavorites = () => {
     if (!collections.favoriteCount) {
-      return <EmptyState title="No favorites" message="Favorite music to find it here." />;
+      return (
+        <EmptyState title={t("No favorites")} message={t("Favorite music to find it here.")} />
+      );
     }
     return (
       <div className="native-library-favorites">
         {collections.favoriteArtists.length > 0 && (
           <section className="native-library-section">
-            <LibrarySectionHeader title="Artists" count={collections.favoriteTotals.artists} />
+            <LibrarySectionHeader title={t("Artists")} count={collections.favoriteTotals.artists} />
             <div className="native-library-grid native-library-grid--artists">
               {collections.favoriteArtists.map(renderArtistCard)}
             </div>
@@ -2493,7 +2511,7 @@ function LibraryPage() {
         )}
         {collections.favoriteAlbums.length > 0 && (
           <section className="native-library-section">
-            <LibrarySectionHeader title="Albums" count={collections.favoriteTotals.albums} />
+            <LibrarySectionHeader title={t("Albums")} count={collections.favoriteTotals.albums} />
             <div className="native-library-grid">
               {collections.favoriteAlbums.map((album) => renderAlbumCard(album))}
             </div>
@@ -2501,8 +2519,8 @@ function LibraryPage() {
         )}
         {collections.favoriteTracks.length > 0 && (
           <section className="native-library-section">
-            <LibrarySectionHeader title="Tracks" count={collections.favoriteTotals.tracks} />
-            {renderTrackList(collections.favoriteTracks, "Favorite tracks")}
+            <LibrarySectionHeader title={t("Tracks")} count={collections.favoriteTotals.tracks} />
+            {renderTrackList(collections.favoriteTracks, t("Favorite tracks"))}
           </section>
         )}
       </div>
@@ -2515,12 +2533,12 @@ function LibraryPage() {
         className="native-library-genre-row native-library-genre-row--heading"
         aria-hidden="true"
       >
-        <span>Genre</span>
-        <span>Artists</span>
-        <span>Albums</span>
-        <span>Tracks</span>
+        <span>{t("Genre")}</span>
+        <span>{t("Artists")}</span>
+        <span>{t("Albums")}</span>
+        <span>{t("Tracks")}</span>
       </div>
-      <div role="list" aria-label="Library genres">
+      <div role="list" aria-label={t("Library genres")}>
         {collections.sortedGenres.map((genre) => (
           <div role="listitem" key={genre.name}>
             <RouteLink
@@ -2595,7 +2613,7 @@ function LibraryPage() {
       );
     }
     if (route.tab === "tracks")
-      return renderTrackList(collections.filteredTracks, "Library tracks");
+      return renderTrackList(collections.filteredTracks, t("Library tracks"));
     return renderGenres();
   };
 
@@ -2678,7 +2696,7 @@ function LibraryMainHeader({
     (route.filtersOpen ?? Boolean(route.selectedGenre || route.selectedStatus));
   const appliedFilters = [
     route.selectedGenre,
-    route.selectedStatus && LIBRARY_STATUS_LABELS[route.selectedStatus],
+    route.selectedStatus && t(LIBRARY_STATUS_LABELS[route.selectedStatus]),
     filterArtistName,
   ].filter((entry): entry is string => Boolean(entry));
   const showLibraryShuffle =
@@ -2791,8 +2809,8 @@ function LibraryMainBody({
           title={resolveEmptyStateTitle(hasSearchOrFilter, route.section)}
           message={
             hasSearchOrFilter
-              ? "Try a different search or clear the filter."
-              : "Music appears here after a Library scan."
+              ? t("Try a different search or clear the filter.")
+              : t("Music appears here after a Library scan.")
           }
         />
       )}
@@ -2807,7 +2825,7 @@ function LibraryMainBody({
       {ready && listTotal > LIBRARY_PAGE_SIZES[0] && (
         <Suspense fallback={null}>
           <Pagination
-            label={route.sectionLabel + " pages"}
+            label={tf("{view} pages", { view: t(route.sectionLabel) })}
             page={route.pageIndex}
             pageCount={lastPage}
             onChange={route.setPageIndex}

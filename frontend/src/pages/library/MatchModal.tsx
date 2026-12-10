@@ -20,6 +20,8 @@ import {
   updateLibraryTrackRecording,
 } from "../../utils/api/endpoints/library.ts";
 import type { LibraryAlbum, LibraryArtist, LibraryTrack } from "../../utils/libraryPageData.ts";
+import { t, tf } from "../../i18n/index.ts";
+import { translateServerMessage } from "../../i18n/serverMessages.ts";
 import { formatDuration } from "./libraryShared.tsx";
 
 const MBID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -36,7 +38,6 @@ const nameKey = (value: string) =>
     .normalize("NFKD")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "");
-const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 type MatchRow = { id: string; title: string; detail: string; art: ReactNode };
 type MatchGroup = { label: string | null; rows: MatchRow[] };
@@ -79,7 +80,12 @@ function MatchModal({
   const pasted = pastedMbid(query);
   const chosen = pasted ?? picked ?? suggested ?? current;
   const groups: MatchGroup[] = pasted
-    ? [{ label: null, rows: [{ id: pasted, title: "MusicBrainz ID", detail: pasted, art: null }] }]
+    ? [
+        {
+          label: null,
+          rows: [{ id: pasted, title: t("MusicBrainz ID"), detail: pasted, art: null }],
+        },
+      ]
     : list.groups.filter((group) => group.rows.length > 0);
 
   const submit = async (mbid: string | null) => {
@@ -88,7 +94,10 @@ function MatchModal({
     try {
       await save(mbid);
     } catch (saveError) {
-      setError(getApiErrorText(saveError, "error") || "Could not save the match");
+      setError(
+        translateServerMessage(getApiErrorText(saveError, "error") || "") ||
+          t("Could not save the match"),
+      );
       setSaving(null);
     }
   };
@@ -98,7 +107,7 @@ function MatchModal({
     if (list.loading) {
       return (
         <div className="match-modal__state">
-          <DotLoader size="sm" label="Searching" />
+          <DotLoader size="sm" label={t("Searching")} />
         </div>
       );
     }
@@ -106,14 +115,14 @@ function MatchModal({
       return (
         <div className="match-modal__state" role="alert">
           <AlertCircle className="artist-icon-sm" aria-hidden="true" />
-          <span>{"Couldn't load matches"}</span>
+          <span>{t("Couldn't load matches")}</span>
           <button type="button" className="btn btn-secondary" onClick={list.retry}>
-            Try again
+            {t("Try again")}
           </button>
         </div>
       );
     }
-    if (groups.length === 0) return <div className="match-modal__state">No matches</div>;
+    if (groups.length === 0) return <div className="match-modal__state">{t("No matches")}</div>;
     return null;
   };
 
@@ -135,7 +144,7 @@ function MatchModal({
               disabled={saving !== null}
             >
               {saving === "clear" ? <DotLoader size="sm" label={null} /> : null}
-              Remove match
+              {t("Remove match")}
             </button>
           ) : null}
           <button
@@ -144,7 +153,7 @@ function MatchModal({
             onClick={onClose}
             disabled={saving !== null}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -153,7 +162,7 @@ function MatchModal({
             disabled={saving !== null || !chosen || chosen === current}
           >
             {saving === "save" ? <DotLoader size="sm" label={null} /> : null}
-            Save
+            {t("Save")}
           </button>
         </>
       }
@@ -252,10 +261,10 @@ export function ArtistMatchModal({
     title: item.name,
     detail: joinDetail(
       item.disambiguation,
-      item.type,
+      item.type ? t(item.type) : "",
       item.libraryArtistId != null &&
         String(item.libraryArtistId) !== String(artist.id) &&
-        "In your Library",
+        t("In your Library"),
     ),
     art: (
       <span className="match-modal__art match-modal__art--round">
@@ -265,11 +274,11 @@ export function ArtistMatchModal({
   }));
   return (
     <MatchModal
-      title="Match artist"
-      description={artist.name || "Artist"}
+      title={t("Match artist")}
+      description={artist.name || t("Artist")}
       query={query}
       onQueryChange={setQuery}
-      placeholder="Search or paste a MusicBrainz link"
+      placeholder={t("Search or paste a MusicBrainz link")}
       list={{
         groups: [{ label: null, rows }],
         loading: matches.isPending,
@@ -306,11 +315,11 @@ function buildAlbumMatchGroups(
     title: item.title,
     detail: joinDetail(
       item.year,
-      !fromDiscography && item.type,
+      !fromDiscography && item.type ? t(item.type) : "",
       ...item.secondaryTypes,
       item.libraryAlbumId != null &&
         String(item.libraryAlbumId) !== String(albumId) &&
-        "In your Library",
+        t("In your Library"),
     ),
     art: albumArt(resolveAuthenticatedApiAssetUrl(item.coverUrl)),
   });
@@ -318,18 +327,19 @@ function buildAlbumMatchGroups(
   const known = new Set<string>(GROUPS.map(([type]) => type));
   return [
     ...GROUPS.map(([type, label]) => ({
-      label,
+      label: t(label),
       rows: items.filter((item) => item.type === type).map(toRow),
     })),
-    { label: "Other", rows: items.filter((item) => !known.has(item.type)).map(toRow) },
+    { label: t("Other"), rows: items.filter((item) => !known.has(item.type)).map(toRow) },
   ];
 }
 
 function albumMatchDescription(album: LibraryAlbum, artist: LibraryArtist | null) {
+  const songTotal = album.availableTrackCount ?? album.trackIds.length;
   return joinDetail(
     album.title,
     artist?.name || album.albumArtist,
-    plural(album.availableTrackCount ?? album.trackIds.length, "song"),
+    `${songTotal} ${songTotal === 1 ? t("song") : t("songs")}`,
   );
 }
 
@@ -371,14 +381,14 @@ export function AlbumMatchModal({
 
   return (
     <MatchModal
-      title="Match album"
+      title={t("Match album")}
       description={albumMatchDescription(album, artist)}
       query={query}
       onQueryChange={setQuery}
       placeholder={
         fromDiscography
-          ? "Filter or paste a MusicBrainz link"
-          : "Search or paste a MusicBrainz link"
+          ? t("Filter or paste a MusicBrainz link")
+          : t("Search or paste a MusicBrainz link")
       }
       list={{
         groups,
@@ -428,10 +438,10 @@ export function TrackMatchModal({
       id: item.id,
       title: item.title,
       detail: joinDetail(
-        discs > 1 && `Disc ${item.discNumber}`,
-        item.trackNumber ? `Track ${item.trackNumber}` : null,
+        discs > 1 ? tf("Disc {n}", { n: item.discNumber }) : "",
+        item.trackNumber ? tf("Track {n}", { n: item.trackNumber }) : null,
         formatDuration(item.durationMs),
-        item.inLibrary && "Already has a file",
+        item.inLibrary && t("Already has a file"),
       ),
       art: null,
     }));
@@ -441,11 +451,11 @@ export function TrackMatchModal({
   );
   return (
     <MatchModal
-      title="Match track"
+      title={t("Match track")}
       description={joinDetail(track.title, matches.data?.album || album.title)}
       query={query}
       onQueryChange={setQuery}
-      placeholder="Filter or paste a MusicBrainz link"
+      placeholder={t("Filter or paste a MusicBrainz link")}
       list={{
         groups: [{ label: null, rows }],
         loading: matches.isPending,

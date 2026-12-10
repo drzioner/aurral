@@ -4,6 +4,7 @@ import { useToast } from "../contexts/ToastContext";
 import { downloadTrackToLibrary } from "../utils/api/endpoints/library.ts";
 import { type buildStaticPlaylistTrackPayload } from "../utils/staticPlaylists.ts";
 import { getApiErrorMessage } from "../utils/api/errors.ts";
+import { t, tf } from "../i18n/index.ts";
 
 type AddTrackRequest = {
   payload: ReturnType<typeof buildStaticPlaylistTrackPayload>;
@@ -29,19 +30,21 @@ export function useAddTrackToLibrary() {
 
   const addTrackToLibrary = async (payload: AddTrackRequest["payload"], savingKey: string) => {
     if (!payload.artistName || !payload.trackName) {
-      showError("Track details are incomplete");
+      showError(t("Track details are incomplete"));
       return;
     }
     if (!savingKey || sending.has(savingKey)) return;
     sending.add(savingKey);
     try {
       const result = await downloadTrack({ payload, savingKey });
-      let message = `Added ${payload.trackName} to your library`;
-      if (result.alreadyOwned) message = `${payload.trackName} is already in your library`;
-      else if (result.queued) message = `Queued ${payload.trackName} for your library`;
+      let message = tf("Added {name} to your library", { name: payload.trackName });
+      if (result.alreadyOwned)
+        message = tf("{name} is already in your library", { name: payload.trackName });
+      else if (result.queued)
+        message = tf("Queued {name} for your library", { name: payload.trackName });
       showSuccess(message);
     } catch (err) {
-      showError(getApiErrorMessage(err, "Failed to add track to library"));
+      showError(getApiErrorMessage(err, t("Failed to add track to library")));
     } finally {
       sending.delete(savingKey);
     }

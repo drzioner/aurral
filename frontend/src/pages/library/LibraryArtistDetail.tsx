@@ -13,6 +13,7 @@ import TooltipButton from "../../components/TooltipButton";
 import RouteLink from "../../components/RouteLink";
 import { useSharedArtworkStyle } from "../../navigation/viewTransitions.ts";
 import { libraryArtistPlaysQueryOptions } from "../../utils/api/endpoints/library.ts";
+import { t, tf } from "../../i18n/index.ts";
 import {
   firstAvailableFile,
   newestReleaseFirst,
@@ -33,7 +34,8 @@ type RenderAlbumCard = (album: LibraryAlbum, options?: AlbumCardOptions) => Reac
 
 const MOST_PLAYED = 10;
 
-const count = (total: number, unit: string) => `${total} ${unit}${total === 1 ? "" : "s"}`;
+const countMeta = (total: number, singular: string, plural: string) =>
+  tf(total === 1 ? singular : plural, { count: total });
 
 const isSingle = (album: LibraryAlbum) => ["Single", "EP"].includes(releaseTypeOf(album) ?? "");
 
@@ -54,7 +56,7 @@ function ReleaseSection({
   return (
     <section className="library-artist__section">
       <div className="native-library-section-heading">
-        <h2>{title}</h2>
+        <h2>{t(title)}</h2>
         {action}
       </div>
       <div className="native-library-grid library-artist__grid">
@@ -107,7 +109,7 @@ function ArtistDetailHero({
           <TooltipButton
             className="btn btn-accent btn-round-lg library-artist__play"
             disabled={!playable}
-            label={`${isPlaying ? "Pause" : "Play"} ${name}`}
+            label={tf(isPlaying ? "Pause {name}" : "Play {name}", { name })}
             onClick={() =>
               isCurrent ? actions.togglePlayPause() : actions.playCollection(loadTracks)
             }
@@ -117,7 +119,7 @@ function ArtistDetailHero({
           <TooltipButton
             className="native-library-favorite"
             disabled={!playable}
-            label={`Shuffle ${name}`}
+            label={tf("Shuffle {name}", { name })}
             onClick={() => actions.playCollection(loadTracks, true)}
           >
             <Shuffle aria-hidden="true" />
@@ -141,7 +143,7 @@ function ArtistDetailHero({
                 actions.shareMenuItem({ kind: "artist", entity: artist }),
                 {
                   id: "info",
-                  label: "View info",
+                  label: t("View info"),
                   icon: Info,
                   onSelect: () => actions.openLibraryInfo({ kind: "artist", entity: artist }),
                 },
@@ -156,7 +158,7 @@ function ArtistDetailHero({
               className="btn btn-ghost library-artist__discover"
             >
               <Sparkles aria-hidden="true" />
-              <span>Discover</span>
+              <span>{t("Discover")}</span>
             </RouteLink>
           ) : null}
         </div>
@@ -217,7 +219,7 @@ export function LibraryArtistDetail({
     ...libraryArtistPlaysQueryOptions(String(artist.id)),
     enabled: topTracks !== null,
   });
-  const name = artist.name || "Unknown Artist";
+  const name = artist.name || t("Unknown Artist");
   const { owned, releases, sections } = buildArtistSections(artist, albums);
   const tracks = owned.flatMap(actions.getAlbumTracks);
   const playable = tracks.some((track) => firstAvailableFile(track));
@@ -230,9 +232,9 @@ export function LibraryArtistDetail({
     tracks.some((track) => String(track.id) === String(actions.currentTrack?.id));
   const isPlaying = isCurrent && actions.isRunning;
   const meta = [
-    releases.length ? count(releases.length, "album") : "",
-    trackTotal ? count(trackTotal, "track") : "",
-    plays ? count(plays, "play") : "",
+    releases.length ? countMeta(releases.length, "{count} album", "{count} albums") : "",
+    trackTotal ? countMeta(trackTotal, "{count} track", "{count} tracks") : "",
+    plays ? countMeta(plays, "{count} play", "{count} plays") : "",
   ].filter(Boolean);
 
   return (
@@ -261,18 +263,18 @@ export function LibraryArtistDetail({
           {mostPlayed.length ? (
             <section className="library-artist__section">
               <div className="native-library-section-heading">
-                <h2>Most played</h2>
+                <h2>{t("Most played")}</h2>
                 {trackTotal > mostPlayed.length ? (
                   <RouteLink
                     to={"/library/tracks?artist=" + encodeURIComponent(String(artist.id))}
                     className="section-show-all"
                   >
-                    All tracks
+                    {t("All tracks")}
                   </RouteLink>
                 ) : null}
               </div>
               <TrackList
-                label={`${name} most played`}
+                label={tf("{name} most played", { name })}
                 variant="compact"
                 highlightKey={searchParams.get("track")}
                 rows={mostPlayed.map((track, index) => {
@@ -294,14 +296,14 @@ export function LibraryArtistDetail({
                     state={actions.discoverArtistState(artist)}
                     className="section-show-all"
                   >
-                    Full discography
+                    {t("Full discography")}
                   </RouteLink>
                 ) : null
               }
             />
           ))}
           {sections.length ? null : (
-            <EmptyState title="No albums" message="No albums for this artist." />
+            <EmptyState title={t("No albums")} message={t("No albums for this artist.")} />
           )}
         </section>
       </div>

@@ -147,6 +147,7 @@ import {
   reserveUniquePlaylistName,
 } from "../../utils/staticPlaylists.ts";
 import { trackDownloadActionLabel } from "../../utils/trackDownloadLabel.ts";
+import { t, tf } from "../../i18n/index.ts";
 
 type LibraryInfoState = LibraryTarget & {
   artist?: LibraryArtist | null;
@@ -284,21 +285,23 @@ function formatRemovalSuccessMessage(
 ) {
   if (removal.kind === "artist") {
     if (artistRemains) {
-      return `${removal.entity.name} stays in the Library. Its music is in a read-only folder.`;
+      return tf("{name} stays in the Library. Its music is in a read-only folder.", {
+        name: removal.entity.name,
+      });
     }
-    return "Artist deleted";
+    return t("Artist deleted");
   }
-  if (removal.kind === "album") return "Album deleted";
-  return trackHasFile ? "Track deleted" : "Track removed from library";
+  if (removal.kind === "album") return t("Album deleted");
+  return trackHasFile ? t("Track deleted") : t("Track removed from library");
 }
 
 function formatTrackDownloadMessage(
   trackName: string,
   result: { alreadyOwned?: boolean; queued?: boolean },
 ) {
-  if (result.alreadyOwned) return `${trackName} is already in your library`;
-  if (result.queued) return `Queued ${trackName} for your library`;
-  return `Added ${trackName} to your library`;
+  if (result.alreadyOwned) return tf("{name} is already in your library", { name: trackName });
+  if (result.queued) return tf("Queued {name} for your library", { name: trackName });
+  return tf("Added {name} to your library", { name: trackName });
 }
 
 function resolveLibraryStreamUrl(
@@ -372,10 +375,17 @@ function applyFavoriteSetChange(current: Set<string>, ids: string[], starred: bo
 }
 
 function formatFavoriteErrorMessage(nextStarred: boolean, name: string, requestError: unknown) {
-  const verb = nextStarred ? "add" : "remove";
-  const prep = nextStarred ? "to" : "from";
-  const detail = getApiErrorText(requestError, "message") || "Try again.";
-  return `Could not ${verb} ${name || "this item"} ${prep} favorites. Nothing changed. ${detail}`;
+  const detail = getApiErrorText(requestError, "message") || t("Try again.");
+  const displayName = name || t("this item");
+  return nextStarred
+    ? tf("Could not add {name} to favorites. Nothing changed. {detail}", {
+        name: displayName,
+        detail,
+      })
+    : tf("Could not remove {name} from favorites. Nothing changed. {detail}", {
+        name: displayName,
+        detail,
+      });
 }
 
 function formatAlbumMatchMessage(
@@ -387,12 +397,15 @@ function formatAlbumMatchMessage(
     musicbrainzTitle?: string | null;
   },
 ) {
-  const label = albumTitle || "Album";
-  if (result.merged) return `Merged ${label} into ${result.title}`;
+  const label = albumTitle || t("Album");
+  if (result.merged) return tf("Merged {a} into {b}", { a: label, b: String(result.title) });
   if (result.releaseGroupMbid) {
-    return `Matched ${label} to ${result.musicbrainzTitle || "MusicBrainz"}`;
+    return tf("Matched {a} to {b}", {
+      a: label,
+      b: result.musicbrainzTitle || "MusicBrainz",
+    });
   }
-  return `Removed the match from ${label}`;
+  return tf("Removed the match from {name}", { name: label });
 }
 
 function buildAlbumShareInput(
@@ -463,7 +476,7 @@ const pageSize = LIBRARY_PAGE_SIZE;
 
 type PlaylistTrackPayload = ReturnType<typeof buildStaticPlaylistTrackPayload>;
 
-export const LIBRARY_SOURCE = { type: "native-library", id: "library", label: "Library" };
+export const LIBRARY_SOURCE = { type: "native-library", id: "library", label: t("Library") };
 
 export type LibraryActions = ReturnType<typeof useLibraryActions>;
 
@@ -668,7 +681,9 @@ export function useLibraryActions({
     (track: LibraryPageTrack) =>
       reserveUniquePlaylistName(
         staticPlaylists,
-        `${track.artistName || getArtistForAlbum(getAlbumForTrack(track))?.name || "Artist"} Picks`,
+        tf("{name} Picks", {
+          name: track.artistName || getArtistForAlbum(getAlbumForTrack(track))?.name || t("Artist"),
+        }),
       ),
     [getAlbumForTrack, getArtistForAlbum, staticPlaylists],
   );
@@ -687,7 +702,7 @@ export function useLibraryActions({
           await parseResponse(
             staticPlaylistsClient["static-playlists"].$post({ json: { name, tracks: payloads } }),
           );
-          showSuccess(`${label} saved to ${name}`);
+          showSuccess(tf("{label} saved to {name}", { label, name }));
         } else {
           const playlist = staticPlaylists.find((candidate) => candidate.id === target.playlistId);
           await parseResponse(
@@ -696,12 +711,14 @@ export function useLibraryActions({
               json: { tracks: payloads },
             }),
           );
-          showSuccess(`${label} added to ${playlist?.name || "playlist"}`);
+          showSuccess(
+            tf("{label} added to {name}", { label, name: playlist?.name || t("playlist") }),
+          );
         }
         const nextPlaylists = await loadStaticPlaylists();
         if (nextPlaylists) setStaticPlaylists(nextPlaylists);
       } catch (requestError) {
-        const message = getApiErrorMessage(requestError, "Failed to save to playlist");
+        const message = getApiErrorMessage(requestError, t("Failed to save to playlist"));
         setPlaylistsError(message);
         showError(message);
       } finally {
@@ -733,7 +750,7 @@ export function useLibraryActions({
         .filter((payload) => payload.artistName && payload.trackName);
       if (!payloads.length) {
         showError(
-          tracks.length === 1 ? "Track details are incomplete" : "No Library tracks to add",
+          tracks.length === 1 ? t("Track details are incomplete") : t("No Library tracks to add"),
         );
         return;
       }
@@ -746,7 +763,7 @@ export function useLibraryActions({
     (track: LibraryPageTrack, target: PlaylistTarget) =>
       saveLibraryTracksToPlaylist([track], target, {
         key: String(track.id || ""),
-        label: "Track",
+        label: t("Track"),
         defaultName: getDefaultTrackPlaylistName(track),
       }),
     [getDefaultTrackPlaylistName, saveLibraryTracksToPlaylist],
@@ -809,7 +826,7 @@ export function useLibraryActions({
         );
       }
       await invalidateLibraryViews();
-      showSuccess("Artwork updated");
+      showSuccess(t("Artwork updated"));
     },
     [artworkEditor, showSuccess, updateQueueArtwork],
   );
@@ -873,7 +890,7 @@ export function useLibraryActions({
       showSuccess(formatRemovalSuccessMessage(removal, artistRemains, trackHasFile));
       onRemoved?.(removal);
     } catch (requestError) {
-      showError(getApiErrorMessage(requestError, "Failed to update library"));
+      showError(getApiErrorMessage(requestError, t("Failed to update library")));
     } finally {
       setDeletingLibraryEntity(false);
     }
@@ -895,7 +912,7 @@ export function useLibraryActions({
       const artist = getArtistForAlbum(album);
       const payload = buildTrackDownloadPayload(track, album, artist);
       if (!payload.artistName || !payload.trackName) {
-        showError("Track details are incomplete");
+        showError(t("Track details are incomplete"));
         return null;
       }
       const key = trackDownloadIdentity(track, payload.trackName);
@@ -918,7 +935,7 @@ export function useLibraryActions({
         return result;
       } catch (requestError) {
         setTrackDownloadStates(({ [key]: _, ...rest }) => rest);
-        showError(getApiErrorMessage(requestError, "Failed to add track to library"));
+        showError(getApiErrorMessage(requestError, t("Failed to add track to library")));
         return null;
       }
     },
@@ -937,13 +954,19 @@ export function useLibraryActions({
           );
         } else {
           await reSearchLibraryTrack(track.id, { albumId: album.id });
-          showSuccess(`Queued a replacement search for ${track.title || "track"}`);
+          showSuccess(
+            tf("Queued a replacement search for {name}", {
+              name: track.title || t("track"),
+            }),
+          );
         }
       } catch (requestError) {
         showError(
           getApiErrorMessage(
             requestError,
-            manual ? "Failed to start a manual search" : "Failed to queue a replacement search",
+            manual
+              ? t("Failed to start a manual search")
+              : t("Failed to queue a replacement search"),
           ),
         );
       } finally {
@@ -963,11 +986,13 @@ export function useLibraryActions({
       const result = await reSearchLibraryAlbum(album.id);
       showSuccess(
         result.queued
-          ? `Queued replacement searches for ${album.title || "album"}`
-          : "No tracks have a known source to re-search",
+          ? tf("Queued replacement searches for {name}", {
+              name: album.title || t("album"),
+            })
+          : t("No tracks have a known source to re-search"),
       );
     } catch (requestError) {
-      showError(getApiErrorMessage(requestError, "Failed to queue album replacement searches"));
+      showError(getApiErrorMessage(requestError, t("Failed to queue album replacement searches")));
     } finally {
       setAlbumResearchStates(({ [album.id]: _, ...rest }) => rest);
     }
@@ -978,19 +1003,28 @@ export function useLibraryActions({
     albums = 1,
   ) => {
     if (retag.updated > 0) {
-      const tracks = `${retag.updated} track${retag.updated === 1 ? "" : "s"}`;
-      const scope = albums > 1 ? ` across ${albums} albums` : "";
-      const failures = retag.failed.length ? ` (${retag.failed.length} failed)` : "";
-      showSuccess(`Updated tags on ${tracks}${scope}${failures}`);
+      const tracks = tf(retag.updated === 1 ? "{count} track" : "{count} tracks", {
+        count: retag.updated,
+      });
+      const scope = albums > 1 ? tf(" across {count} albums", { count: albums }) : "";
+      const failures = retag.failed.length
+        ? tf(" ({count} failed)", { count: retag.failed.length })
+        : "";
+      showSuccess(tf("Updated tags on {tracks}{scope}{failures}", { tracks, scope, failures }));
       return;
     }
     if (retag.failed.length > 0) {
       showError(
-        `Could not update tags on ${retag.failed.length} track${retag.failed.length === 1 ? "" : "s"}`,
+        tf(
+          retag.failed.length === 1
+            ? "Could not update tags on {count} track"
+            : "Could not update tags on {count} tracks",
+          { count: retag.failed.length },
+        ),
       );
       return;
     }
-    showInfo("No writable matched tracks needed tag updates");
+    showInfo(t("No writable matched tracks needed tag updates"));
   };
 
   const invalidateAfterTagRefresh = () => {
@@ -1007,7 +1041,7 @@ export function useLibraryActions({
       invalidateAfterTagRefresh();
       reportTagRefresh(result.retag);
     } catch (requestError) {
-      showError(getApiErrorMessage(requestError, "Failed to refresh album tags"));
+      showError(getApiErrorMessage(requestError, t("Failed to refresh album tags")));
     } finally {
       setAlbumTagRefreshStates(({ [album.id]: _, ...rest }) => rest);
     }
@@ -1021,7 +1055,7 @@ export function useLibraryActions({
       invalidateAfterTagRefresh();
       reportTagRefresh(result.retag, result.albums);
     } catch (requestError) {
-      showError(getApiErrorMessage(requestError, "Failed to refresh artist tags"));
+      showError(getApiErrorMessage(requestError, t("Failed to refresh artist tags")));
     } finally {
       setArtistTagRefreshStates(({ [artist.id]: _, ...rest }) => rest);
     }
@@ -1035,7 +1069,7 @@ export function useLibraryActions({
       ? [
           {
             id: "refresh-tags",
-            label: "Refresh tags",
+            label: t("Refresh tags"),
             icon: Tag,
             disabled: artistTagRefreshStates[artist.id] === true,
             onSelect: () => void handleRefreshArtistTags(artist),
@@ -1122,7 +1156,7 @@ export function useLibraryActions({
   } | null>(null);
   const toggleArtistMonitoring = async (artist: LibraryArtist, nextMonitored: boolean) => {
     if (!artist.mbid || pendingArtistMonitoring) return;
-    const name = artist.name || "this artist";
+    const name = artist.name || t("this artist");
     const request = { monitoring: { monitored: nextMonitored } };
     setPendingArtistMonitoring({ id: artist.id, monitored: nextMonitored });
     try {
@@ -1148,7 +1182,10 @@ export function useLibraryActions({
       refreshLibraryActivity();
     } catch (error) {
       showError(
-        `Could not change monitoring for ${name}. Nothing changed. ${describeMonitoringError(error, "Try again.")}`,
+        tf("Could not change monitoring for {name}. Nothing changed. {detail}", {
+          name,
+          detail: describeMonitoringError(error, t("Try again.")),
+        }),
       );
     } finally {
       setPendingArtistMonitoring(null);
@@ -1177,7 +1214,7 @@ export function useLibraryActions({
         : savedMonitored;
     return {
       id: "monitoring",
-      label: monitored ? "Stop monitoring artist" : "Monitor artist",
+      label: monitored ? t("Stop monitoring artist") : t("Monitor artist"),
       icon: monitored ? EyeOff : Eye,
       separatorBefore: true,
       disabled: pendingArtistMonitoring !== null,
@@ -1200,7 +1237,7 @@ export function useLibraryActions({
       const playable = tracks
         .map((track) => buildPlayableTrack(track, lookup))
         .filter((track) => track.src);
-      if (!playable.length) showError("No playable tracks in this selection.");
+      if (!playable.length) showError(t("No playable tracks in this selection."));
       return playable;
     },
     [buildPlayableTrack, showError],
@@ -1244,9 +1281,9 @@ export function useLibraryActions({
           initialTracks,
           startTrackId: playableStart?.id ?? null,
         });
-        if (!started) showError("No playable tracks in this selection.");
+        if (!started) showError(t("No playable tracks in this selection."));
       } catch (requestError) {
-        showError(getApiErrorText(requestError, "message") || "Failed to load tracks");
+        showError(getApiErrorText(requestError, "message") || t("Failed to load tracks"));
       }
     },
     [buildPlayableTrack, isShuffleEnabled, showError, startLibraryQueue],
@@ -1290,7 +1327,7 @@ export function useLibraryActions({
       try {
         collection = await load();
       } catch (requestError) {
-        showError(getApiErrorText(requestError, "message") || "Failed to load tracks");
+        showError(getApiErrorText(requestError, "message") || t("Failed to load tracks"));
         return;
       }
       await action(collection);
@@ -1311,7 +1348,7 @@ export function useLibraryActions({
         if (!playable.length) return;
         const insert = position === "next" ? queueNext : addToQueue;
         if (insert(playable, { source: LIBRARY_SOURCE }) === "queued") {
-          showSuccess(position === "next" ? "Playing next" : "Added to queue");
+          showSuccess(position === "next" ? t("Playing next") : t("Added to queue"));
         }
       }),
     [addToQueue, playableTracks, queueNext, showSuccess, withCollection],
@@ -1421,7 +1458,7 @@ export function useLibraryActions({
     context?: { artist?: LibraryArtist | null; album?: LibraryAlbum | null },
   ) => ({
     id: "share",
-    label: "Share",
+    label: t("Share"),
     icon: Share,
     onSelect: () => shareLibraryItem(target, context),
     disabled: isPreviewLibrary,
@@ -1433,11 +1470,11 @@ export function useLibraryActions({
   ): LibraryMenuItem[] => {
     if (isPreviewLibrary) return [];
     if (!item.sources?.some((source) => source === "aurral" || source === "readonly")) return [];
-    const label = item.title || item.name || "files";
+    const label = item.title || item.name || t("files");
     return [
       {
         id: "rescan",
-        label: "Rescan files",
+        label: t("Rescan files"),
         icon: ScanSearch,
         closeBeforeSelect: true,
         onSelect: async () => {
@@ -1445,9 +1482,11 @@ export function useLibraryActions({
           try {
             const queued = await parseResponse(libraryClient.refresh.$post({ json: scope }));
             if (await waitForLibraryScan(queued.jobId, undefined, rescan.update))
-              showSuccess(`Rescanned ${label}`);
+              showSuccess(tf("Rescanned {name}", { name: label }));
           } catch (requestError) {
-            showError(getApiErrorMessage(requestError, `Could not rescan ${label}`));
+            showError(
+              getApiErrorMessage(requestError, tf("Could not rescan {name}", { name: label })),
+            );
           } finally {
             rescan.end();
           }
@@ -1462,14 +1501,14 @@ export function useLibraryActions({
     return [
       {
         id: "copy-from-friend",
-        label: `Copy from @${friend.handle}`,
+        label: tf("Copy from @{handle}", { handle: friend.handle }),
         icon: DownloadCloud,
         disabled: friendCopyBusyKey === String(album.id),
         onSelect: () =>
           void copyFromFriend({
             albumId: album.id,
             friendLibraryId: friend.id,
-            label: album.title || "album",
+            label: album.title || t("album"),
           }),
       },
     ];
@@ -1486,7 +1525,7 @@ export function useLibraryActions({
         ? [
             {
               id: "artwork",
-              label: "Change artwork",
+              label: t("Change artwork"),
               icon: ImagePlus,
               onSelect: () =>
                 openArtworkEditor(
@@ -1502,7 +1541,7 @@ export function useLibraryActions({
         ? [
             {
               id: "match",
-              label: "Match album",
+              label: t("Match album"),
               icon: Fingerprint,
               onSelect: () => setMatchAlbum({ album, artist: artist ?? null }),
             },
@@ -1515,7 +1554,7 @@ export function useLibraryActions({
         ? [
             {
               id: "refresh-tags",
-              label: "Refresh tags",
+              label: t("Refresh tags"),
               icon: Tag,
               disabled: albumTagRefreshStates[album.id] === true,
               onSelect: () => void handleRefreshAlbumTags(album),
@@ -1526,7 +1565,7 @@ export function useLibraryActions({
         ? [
             {
               id: "research",
-              label: "Re-search",
+              label: t("Re-search"),
               icon: RefreshCw,
               disabled: albumResearchStates[album.id] === true,
               onSelect: () => handleReSearchLibraryAlbum(album),
@@ -1555,7 +1594,7 @@ export function useLibraryActions({
       canDeleteAlbum && album.managed && !friendOnly
         ? {
             id: "delete",
-            label: "Delete album…",
+            label: t("Delete album…"),
             icon: Trash2,
             danger: true,
             onSelect: () => openLibraryRemoval({ kind: "album", entity: album }),
@@ -1569,7 +1608,7 @@ export function useLibraryActions({
         !friendOnly ? shareMenuItem({ kind: "album", entity: album }, { artist }) : null,
         {
           id: "info",
-          label: "View info",
+          label: t("View info"),
           icon: Info,
           onSelect: () => openLibraryInfo({ kind: "album", entity: album }, { artist }),
         },
@@ -1579,7 +1618,7 @@ export function useLibraryActions({
         manageItems.length > 0
           ? {
               id: "manage",
-              label: "Manage",
+              label: t("Manage"),
               icon: SlidersHorizontal,
               submenuItems: manageItems,
             }
@@ -1599,7 +1638,7 @@ export function useLibraryActions({
       ? [
           {
             id: "queue-add",
-            label: "Add to Lounge",
+            label: t("Add to Lounge"),
             icon: ListEnd,
             disabled: disabled || !lounge?.guestQueueEnabled,
             onSelect: () => queueCollection(load, "end"),
@@ -1608,14 +1647,14 @@ export function useLibraryActions({
       : [
           {
             id: "queue-next",
-            label: "Play next",
+            label: t("Play next"),
             icon: ListStart,
             disabled,
             onSelect: () => queueCollection(load, "next"),
           },
           {
             id: "queue-add",
-            label: "Add to queue",
+            label: t("Add to queue"),
             icon: ListEnd,
             disabled,
             onSelect: () => queueCollection(load, "end"),
@@ -1624,7 +1663,7 @@ export function useLibraryActions({
             ? [
                 {
                   id: "radio",
-                  label: "Start radio",
+                  label: t("Start radio"),
                   icon: Radio,
                   disabled,
                   onSelect: () => startRadio(radio.seed, { label: radio.label }),
@@ -1645,7 +1684,7 @@ export function useLibraryActions({
     load: () => Promise<LibraryCollection>;
   }): LibraryMenuItem => ({
     id: "add-to-playlist",
-    label: "Add to playlist",
+    label: t("Add to playlist"),
     icon: Plus,
     submenuContent: ({ closeMenu }) => (
       <Suspense fallback={null}>
@@ -1673,8 +1712,8 @@ export function useLibraryActions({
   const albumAddToPlaylistItem = (album: LibraryAlbum, load: () => Promise<LibraryCollection>) =>
     collectionAddToPlaylistItem({
       key: "album:" + album.id,
-      label: album.title || "Album",
-      defaultName: album.title || "Album",
+      label: album.title || t("Album"),
+      defaultName: album.title || t("Album"),
       load,
     });
 
@@ -1727,8 +1766,8 @@ export function useLibraryActions({
     const backgroundDownload =
       !file && isTrackDownloading({ ...track, artistName: artist?.name || track.artistName });
     const downloadPending = TRACK_DOWNLOAD_ACTIVE_STATUSES.has(status) || backgroundDownload;
-    const downloadLabel = trackDownloadActionLabel(
-      status || (backgroundDownload ? "downloading" : null),
+    const downloadLabel = t(
+      trackDownloadActionLabel(status || (backgroundDownload ? "downloading" : null)),
     );
     return { awaitingRelease, downloadPending, downloadLabel };
   };
@@ -1744,14 +1783,14 @@ export function useLibraryActions({
       return [
         {
           id: "research",
-          label: "Re-search",
+          label: t("Re-search"),
           icon: RefreshCw,
           disabled: researchDisabled,
           onSelect: () => handleReSearchLibraryTrack(track, researchAlbum),
         },
         {
           id: "research-manual",
-          label: "Find a file manually",
+          label: t("Find a file manually"),
           icon: Search,
           disabled: researchDisabled,
           onSelect: () => handleReSearchLibraryTrack(track, researchAlbum, { manual: true }),
@@ -1761,7 +1800,7 @@ export function useLibraryActions({
     return [
       {
         id: "research",
-        label: "Re-search",
+        label: t("Re-search"),
         icon: RefreshCw,
         disabled: researchDisabled,
         onSelect: () => handleReSearchLibraryTrack(track, researchAlbum),
@@ -1782,7 +1821,7 @@ export function useLibraryActions({
     return [
       {
         id: "copy-from-friend",
-        label: `Copy from @${trackFriend.handle}`,
+        label: tf("Copy from @{handle}", { handle: trackFriend.handle }),
         icon: DownloadCloud,
         disabled: friendCopyBusy,
         onSelect: () =>
@@ -1790,7 +1829,7 @@ export function useLibraryActions({
             albumId: album.id,
             trackId: numericTrackId,
             friendLibraryId: trackFriend.id,
-            label: track.title || "track",
+            label: track.title || t("track"),
           }),
       },
     ];
@@ -1806,7 +1845,7 @@ export function useLibraryActions({
       ? [
           {
             id: "artwork",
-            label: "Change artwork",
+            label: t("Change artwork"),
             icon: ImagePlus,
             onSelect: () =>
               openArtworkEditor(
@@ -1822,7 +1861,7 @@ export function useLibraryActions({
       ? [
           {
             id: "match",
-            label: "Match track",
+            label: t("Match track"),
             icon: Fingerprint,
             onSelect: () => setMatchTrack({ track, album: researchAlbum }),
           },
@@ -1839,7 +1878,7 @@ export function useLibraryActions({
     }
     return {
       id: "delete",
-      label: file ? "Delete track file…" : "Remove track from library…",
+      label: file ? t("Delete track file…") : t("Remove track from library…"),
       icon: Trash2,
       danger: true,
       onSelect: () => openLibraryRemoval({ kind: "track", entity: track }),
@@ -1854,7 +1893,7 @@ export function useLibraryActions({
     friendCopyBusy: boolean,
   ) => {
     if (!album?.id || !canAddTracks || !Number.isSafeInteger(numericTrackId)) return null;
-    const label = track.title || "track";
+    const label = track.title || t("track");
     return (
       <TooltipButton
         className="native-library-track__download friend-copy-btn"
@@ -1868,8 +1907,8 @@ export function useLibraryActions({
           })
         }
         disabled={friendCopyBusy}
-        label={`Copy from @${trackFriend.handle}`}
-        aria-label={`Copy ${label} from @${trackFriend.handle}`}
+        label={tf("Copy from @{handle}", { handle: trackFriend.handle })}
+        aria-label={tf("Copy {name} from @{handle}", { name: label, handle: trackFriend.handle })}
       >
         {friendCopyBusy ? (
           <DotLoader size="sm" label={null} />
@@ -1931,7 +1970,7 @@ export function useLibraryActions({
 
   const buildTrackAddToPlaylistItem = (track: LibraryPageTrack): LibraryMenuItem => ({
     id: "add-to-playlist",
-    label: "Add to playlist",
+    label: t("Add to playlist"),
     icon: Plus,
     submenuContent: ({ closeMenu }) => (
       <Suspense fallback={null}>
@@ -2053,7 +2092,7 @@ export function useLibraryActions({
         artistLink
           ? {
               id: "go-to-artist",
-              label: "Go to artist",
+              label: t("Go to artist"),
               icon: User,
               to: artistLink,
             }
@@ -2061,7 +2100,7 @@ export function useLibraryActions({
         albumPath
           ? {
               id: "go-to-album",
-              label: "Go to album",
+              label: t("Go to album"),
               icon: Music,
               to: albumPath,
             }
@@ -2069,7 +2108,7 @@ export function useLibraryActions({
         !trackFriend ? shareMenuItem({ kind: "track", entity: track }, { artist, album }) : null,
         {
           id: "info",
-          label: "View info",
+          label: t("View info"),
           icon: Info,
           onSelect: () =>
             openLibraryInfo({ kind: "track", entity: track }, { artist, album, trackNumber }),
@@ -2079,7 +2118,7 @@ export function useLibraryActions({
         manageItems.length > 0
           ? {
               id: "manage",
-              label: "Manage",
+              label: t("Manage"),
               icon: SlidersHorizontal,
               submenuItems: manageItems,
             }
@@ -2107,9 +2146,9 @@ export function useLibraryActions({
     album: LibraryAlbum | null | undefined,
     artist: LibraryArtist | null | undefined,
   ) => ({
-    title: track.title || "Unknown Track",
-    artistName: track.artistName || artist?.name || "Unknown Artist",
-    albumName: album?.title || track.albumName || "Unknown Album",
+    title: track.title || t("Unknown Track"),
+    artistName: track.artistName || artist?.name || t("Unknown Artist"),
+    albumName: album?.title || track.albumName || t("Unknown Album"),
     coverSrc: track.artworkUrl || album?.coverUrl || "",
   });
 
@@ -2123,7 +2162,8 @@ export function useLibraryActions({
     const trackNumber = resolveTrackRelation(track, album)?.trackNumber;
     const albumPath = libraryAlbumPath(album);
     const artistLink = resolveTrackArtistLink(track, album, artist, libraryArtistPath);
-    const time = formatDuration(trackDurationMs(track)) || (awaitingRelease ? "—" : "Unavailable");
+    const time =
+      formatDuration(trackDurationMs(track)) || (awaitingRelease ? "—" : t("Unavailable"));
     return { ...names, trackNumber, albumPath, artistLink, time };
   };
 
@@ -2133,7 +2173,11 @@ export function useLibraryActions({
   ) => {
     if (trackFriend || trackMonitoring.isMonitored(track)) return null;
     return (
-      <span className="native-library-track__unmonitored" role="img" aria-label="Not monitored">
+      <span
+        className="native-library-track__unmonitored"
+        role="img"
+        aria-label={t("Not monitored")}
+      >
         <EyeOff aria-hidden="true" />
       </span>
     );
@@ -2282,7 +2326,7 @@ export function useLibraryActions({
       <Suspense fallback={null}>
         <ArtworkEditorModal
           open
-          title={artworkEditor.title || "Library item"}
+          title={artworkEditor.title || t("Library item")}
           currentArtwork={artworkEditor.currentArtwork}
           hasCustomArtwork={artworkEditor.hasCustomArtwork}
           onClose={() => setArtworkEditor(null)}
@@ -2338,7 +2382,12 @@ export function useLibraryActions({
             onSaved={(result) => {
               setMatchTrack(null);
               void invalidateLibraryViews();
-              showSuccess(`Matched ${matchTrack.track.title || "Track"} to ${result.title}`);
+              showSuccess(
+                tf("Matched {a} to {b}", {
+                  a: matchTrack.track.title || t("Track"),
+                  b: result.title,
+                }),
+              );
             }}
           />
         </Suspense>
@@ -2357,7 +2406,7 @@ export function useLibraryActions({
             mode="replacement"
             onClose={() => setManualReplacement(null)}
             onQueued={(job) => {
-              showSuccess(`Replacing ${job.trackName || "selected track"}`);
+              showSuccess(tf("Replacing {name}", { name: job.trackName || t("selected track") }));
               refreshLibraryActivity();
             }}
           />

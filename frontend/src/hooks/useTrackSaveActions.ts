@@ -10,6 +10,7 @@ import {
   reserveUniquePlaylistName,
   normalizePlaylistTrackEntry,
 } from "../utils/staticPlaylists.ts";
+import { t, tf } from "../i18n/index.ts";
 
 type SaveTrack = {
   id: string;
@@ -39,7 +40,10 @@ export function useTrackSaveActions() {
 
   const getDefaultPlaylistName = useCallback(
     (track: Pick<SaveTrack, "artistName"> | undefined) =>
-      reserveUniquePlaylistName(staticPlaylists, `${track?.artistName || "Artist"} Picks`),
+      reserveUniquePlaylistName(
+        staticPlaylists,
+        tf("{name} Picks", { name: track?.artistName || t("Artist") }),
+      ),
     [staticPlaylists],
   );
 
@@ -49,7 +53,7 @@ export function useTrackSaveActions() {
         .map(normalizePlaylistTrackEntry)
         .filter((payload) => payload !== null);
       if (payloads.length === 0) {
-        showError("No valid tracks to add");
+        showError(t("No valid tracks to add"));
         return;
       }
       setPlaylistsError("");
@@ -71,20 +75,23 @@ export function useTrackSaveActions() {
             }),
           );
           name =
-            staticPlaylists.find((entry) => entry.id === target.playlistId)?.name || "playlist";
+            staticPlaylists.find((entry) => entry.id === target.playlistId)?.name || t("playlist");
         }
         const [only] = payloads;
         showSuccess(
           payloads.length === 1 && only
-            ? `Added ${only.trackName} to ${name}`
-            : `Added ${payloads.length} tracks to ${name}`,
+            ? tf("Added {track} to {playlist}", { track: only.trackName, playlist: name })
+            : tf("Added {count} tracks to {playlist}", {
+                count: payloads.length,
+                playlist: name,
+              }),
         );
         const nextPlaylists = await loadStaticPlaylists();
         if (nextPlaylists) setStaticPlaylists(nextPlaylists);
       } catch (error) {
         const message = getApiErrorMessage(
           error,
-          "Couldn't add to the playlist. Nothing was added.",
+          t("Couldn't add to the playlist. Nothing was added."),
         );
         setPlaylistsError(message);
         showError(message);
@@ -130,7 +137,7 @@ export function useTrackSaveActions() {
       if (libraryTrackSavingKey) return;
       const payload = normalizePlaylistTrackEntry(track);
       if (!payload) {
-        showError("Track details are incomplete");
+        showError(t("Track details are incomplete"));
         return;
       }
       setLibraryTrackSavingKey(String(track.id));
@@ -138,11 +145,11 @@ export function useTrackSaveActions() {
         const result = await downloadTrackToLibrary(payload);
         showSuccess(
           result.alreadyOwned
-            ? `${payload.trackName} is already in your library`
-            : `Queued ${payload.trackName} for your library`,
+            ? tf("{name} is already in your library", { name: payload.trackName })
+            : tf("Queued {name} for your library", { name: payload.trackName }),
         );
       } catch (error) {
-        showError(getApiErrorMessage(error, "Couldn't add the track to your library"));
+        showError(getApiErrorMessage(error, t("Couldn't add the track to your library")));
       } finally {
         setLibraryTrackSavingKey("");
       }
@@ -172,14 +179,27 @@ export function useTrackSaveActions() {
       setBulkActionLoading(false);
       const parts = [];
       if (queued)
-        parts.push(`Queued ${queued} ${queued === 1 ? "track" : "tracks"} for your library`);
-      if (owned) parts.push(`${owned} already in your library`);
+        parts.push(
+          tf(
+            queued === 1
+              ? "Queued {count} track for your library"
+              : "Queued {count} tracks for your library",
+            {
+              count: queued,
+            },
+          ),
+        );
+      if (owned) parts.push(tf("{count} already in your library", { count: owned }));
       if (failed) {
+        const summary = tf(
+          failed === 1 ? "{count} track couldn't be added" : "{count} tracks couldn't be added",
+          { count: failed },
+        );
         showError(
-          `${failed} ${failed === 1 ? "track" : "tracks"} couldn't be added.${parts.length ? ` ${parts.join(". ")}.` : ""}`,
+          summary + (parts.length ? " " + tf("{parts}.", { parts: parts.join(". ") }) : ""),
         );
       } else {
-        showSuccess(`${parts.join(". ")}.`);
+        showSuccess(tf("{parts}.", { parts: parts.join(". ") }));
       }
     },
     [showError, showSuccess],
@@ -197,7 +217,7 @@ export function useTrackSaveActions() {
     onAddTrackToPlaylist: canUsePlaylists ? handleAddTrackToPlaylist : undefined,
     allowBulkEdit: canUsePlaylists || canAddToLibrary,
     onBulkAddToPlaylist: canUsePlaylists ? handleBulkAddToPlaylist : undefined,
-    bulkAddLabel: "Add to playlist",
+    bulkAddLabel: t("Add to playlist"),
     onBulkAddToLibrary: canAddToLibrary ? handleBulkAddToLibrary : undefined,
     bulkActionLoading,
     onAddTrackToLibrary: canAddToLibrary ? handleAddTrackToLibrary : undefined,

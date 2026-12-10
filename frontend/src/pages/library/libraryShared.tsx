@@ -8,6 +8,7 @@ import { libraryClient } from "../../utils/api/clients/library.ts";
 import { invalidateLibraryViews } from "../../utils/api/endpoints/library.ts";
 import { EMPTY_LIBRARY } from "../../utils/libraryPageData.ts";
 import { libraryPreviewData, libraryPreviewFavorites } from "../../utils/libraryPreviewData";
+import { t, tf } from "../../i18n/index.ts";
 import type { LibraryViewData } from "../../utils/libraryViewQuery.ts";
 import type { WebSocketChannelMessage } from "../../../../backend/services/websocketService.ts";
 import type { LibraryAlbum, LibraryArtist, LibraryTrack } from "../../utils/libraryPageData.ts";
@@ -61,8 +62,8 @@ export const formatAlbumDuration = (durationMs: number) => {
   const totalSeconds = Math.floor(durationMs / 1000);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
-  if (hours > 0) return `${hours} hr ${minutes} min`;
-  return `${minutes} min`;
+  if (hours > 0) return tf("{h} hr {m} min", { h: hours, m: minutes });
+  return tf("{m} min", { m: minutes });
 };
 
 export const TRACK_DOWNLOAD_ACTIVE_STATUSES = new Set([
@@ -151,7 +152,7 @@ export function Cover(rawProps: {
         type="button"
         className="native-library-cover-button"
         onClick={onOpen}
-        aria-label={`View ${label || "album"} artwork larger`}
+        aria-label={tf("View {name} artwork larger", { name: label || t("album") })}
       >
         {image}
       </button>
@@ -166,7 +167,7 @@ export function Cover(rawProps: {
         (compact ? " is-compact" : "")
       }
       role="img"
-      aria-label={label || "Unknown artwork"}
+      aria-label={label || t("Unknown artwork")}
     >
       {text(label).slice(0, 1).toUpperCase() || "—"}
     </span>
