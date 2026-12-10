@@ -24,11 +24,12 @@ import TooltipButton from "../components/TooltipButton";
 import type { DiscoverSection } from "../utils/discoverUtils";
 import { isStyledSection, type DiscoverFeedStyle } from "../../../lib/discoverLayout.ts";
 import { ModalBackdrop } from "../components/ModalBackdrop";
+import { t, tf } from "../i18n/index.ts";
 
 const FEED_STYLE_OPTIONS = [
-  { value: "list", label: "List", name: "List" },
-  { value: "square", label: "1:1", name: "Square" },
-  { value: "wide", label: "16:9", name: "Wide" },
+  { value: "list", label: t("List"), name: t("List") },
+  { value: "square", label: "1:1", name: t("Square") },
+  { value: "wide", label: "16:9", name: t("Wide") },
 ] as const satisfies readonly { value: DiscoverFeedStyle; label: string; name: string }[];
 
 function SortableSectionRow({
@@ -73,7 +74,7 @@ function SortableSectionRow({
         type="button"
         ref={setActivatorNodeRef}
         className="artist-customize-drag-handle"
-        aria-label={`Reorder ${item.label}`}
+        aria-label={tf("Reorder {label}", { label: item.label })}
         {...attributes}
         {...listeners}
       >
@@ -82,14 +83,14 @@ function SortableSectionRow({
       <div className="artist-customize-section-content">
         <span className="artist-customize-section-title">{item.label}</span>
         {showUnavailable && (
-          <span className="artist-customize-section-subtitle">Not enough data yet</span>
+          <span className="artist-customize-section-subtitle">{t("Not enough data yet")}</span>
         )}
       </div>
       {isStyledSection(item.id) ? (
         <div
           className="artist-segmented discover-feed-style-picker"
           role="group"
-          aria-label={`${item.label} style`}
+          aria-label={tf("{label} style", { label: item.label })}
         >
           {FEED_STYLE_OPTIONS.map((option) => {
             const active = (item.style ?? "list") === option.value;
@@ -113,9 +114,13 @@ function SortableSectionRow({
         onClick={() => onToggle(item.id)}
         className={`btn btn-xs artist-customize-section-toggle${item.enabled ? " is-active" : ""}`}
         aria-pressed={item.enabled}
-        aria-label={`${item.enabled ? "Hide" : "Show"} ${item.label}`}
+        aria-label={
+          item.enabled
+            ? tf("Hide {label}", { label: item.label })
+            : tf("Show {label}", { label: item.label })
+        }
       >
-        {item.enabled ? "Active" : "Hidden"}
+        {item.enabled ? t("Active") : t("Hidden")}
       </button>
     </div>
   );
@@ -182,17 +187,17 @@ export function DiscoverLayoutModal({
         <div className="artist-customize-modal__header">
           <div>
             <h3 id="discover-layout-modal-title" className="artist-customize-modal__title">
-              Customize Discover
+              {t("Customize Discover")}
             </h3>
-            <p className="artist-customize-modal__subtitle">Drag to reorder.</p>
+            <p className="artist-customize-modal__subtitle">{t("Drag to reorder.")}</p>
           </div>
           <TooltipButton
             type="button"
             className="btn btn-ghost btn-icon-square"
             onClick={onClose}
             disabled={isSaving}
-            aria-label="Close"
-            title="Close"
+            aria-label={t("Close")}
+            title={t("Close")}
           >
             <X className="artist-icon-md" />
           </TooltipButton>
@@ -235,7 +240,7 @@ export function DiscoverLayoutModal({
 
         <div className="artist-customize-modal__footer">
           <button type="button" onClick={onReset} className="btn btn-ghost" disabled={isSaving}>
-            Reset to default
+            {t("Reset to default")}
           </button>
           <div className="artist-customize-modal__actions">
             <button
@@ -244,11 +249,11 @@ export function DiscoverLayoutModal({
               className="btn btn-secondary"
               disabled={isSaving}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button type="button" onClick={onSave} className="btn btn-primary" disabled={isSaving}>
               {isSaving ? <DotLoader size="sm" label={null} /> : null}
-              {isSaving ? "Saving..." : "Save layout"}
+              {isSaving ? t("Saving...") : t("Save layout")}
             </button>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { getLanguage } from "../i18n/index.ts";
+
 export const DATE_TIME_FORMATS: readonly string[] = ["browser", "day-first", "year-first"];
 
 let currentFormat = "browser";
@@ -61,7 +63,9 @@ export const formatDateTime = (date: Date, options?: Intl.DateTimeFormatOptions)
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-const relativeFormatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+// The app reloads on a language change, so the active language at module load is
+// the one the formatter words its output in ("2 days ago" / "hace 2 días").
+const relativeFormatter = new Intl.RelativeTimeFormat(getLanguage(), { numeric: "auto" });
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
